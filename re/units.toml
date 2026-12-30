@@ -1,0 +1,575 @@
+# Turbo Pascal unit registry (generated/maintained by Exhume turbo-pascal profile)
+
+[[unit]]
+id = "TELEGARD"
+kind = "program"
+segment = 0x0000
+size = 0x20D0
+source = "TELEGARD.PAS"
+init_offset = 0x0EB7
+# Keep public and segment maps while reducing the padded link\'s DOS memory use.
+opts = "/B /GS /GP /$D- /$L-"
+
+[[unit]]
+id = "COMMON"
+kind = "resident"
+segment = 0x021D
+size = 0x4DC0
+source = "COMMON.PAS"
+
+[[unit]]
+id = "STRUTIL"
+kind = "resident"
+segment = 0x072B
+size = 0x1760
+source = "STRUTIL.PAS"
+
+[[unit]]
+id = "MENUS"
+kind = "resident"
+segment = 0x08A7
+size = 0x2E80
+source = "MENUS.PAS"
+
+[[unit]]
+id = "BBSUTIL"
+kind = "resident"
+segment = 0x0C2F
+size = 0x40B0
+source = "BBSUTIL.PAS"
+
+[[unit]]
+id = "EVENTS"
+kind = "resident"
+segment = 0x103A
+size = 0x7C0
+source = "EVENTS.PAS"
+
+[[unit]]
+id = "BASECODE"
+kind = "resident"
+segment = 0x10BF
+size = 0x260
+source = "BASECODE.PAS"
+opts = "/B /GS /GP /DMATCHDS"
+
+[[unit]]
+id = "SPAWNO"
+kind = "resident"
+segment = 0x110C
+size = 0x1220
+source = "SPAWNO.PAS"
+
+[[unit]]
+id = "SYSOPLOG"
+kind = "resident"
+segment = 0x122E
+size = 0x620
+source = "SYSOPLOG.PAS"
+
+[[unit]]
+id = "TIMEJUNK"
+kind = "resident"
+segment = 0x1290
+size = 0xF00
+source = "TIMEJUNK.PAS"
+# Code is byte-identical up to relocation; tpmatch cannot resolve dtable-1 / mlong-26
+# array-base displacements that point before the symbol (see build notes).
+
+[[unit]]
+id = "FOSSIL"
+kind = "resident"
+segment = 0x1380
+size = 0xC40
+source = "FOSSIL.PAS"
+init_offset = 0x0C13
+
+[[unit]]
+id = "OVERLAY"
+kind = "rtl"
+segment = 0x1444
+size = 0x750
+
+[[unit]]
+id = "DOS"
+kind = "rtl"
+segment = 0x14B9
+size = 0x570
+
+[[unit]]
+id = "CRT"
+kind = "rtl"
+segment = 0x1510
+size = 0x620
+init_offset = 0x000D
+
+[[unit]]
+id = "SYSTEM"
+kind = "rtl"
+segment = 0x1572
+size = 0x1DE0
+init_offset = 0x0000
+
+[[unit]]
+id = "LOGON1"
+kind = "overlay"
+segment = 0x020D
+size = 0x2D1E
+source = "LOGON1.PAS"
+overlay_index = 0
+
+[[unit]]
+id = "NEWUSERS"
+kind = "overlay"
+segment = 0x0210
+size = 0xCA1
+source = "NEWUSERS.PAS"
+overlay_index = 1
+
+[[unit]]
+id = "INIT"
+kind = "overlay"
+segment = 0x0213
+size = 0x224E
+source = "INIT.PAS"
+overlay_index = 2
+
+[[unit]]
+id = "UNPACK"
+kind = "overlay"
+segment = 0x0216
+size = 0x121A
+source = "UNPACK.PAS"
+overlay_index = 3
+
+[[unit]]
+id = "INITP"
+kind = "overlay"
+segment = 0x0219
+size = 0x64DD
+source = "INITP.PAS"
+overlay_index = 4
+
+[[unit]]
+id = "COMMON1"
+kind = "overlay"
+segment = 0x06F9
+size = 0x1EFB
+source = "COMMON1.PAS"
+overlay_index = 5
+
+[[unit]]
+id = "COMMON2"
+kind = "overlay"
+segment = 0x0700
+size = 0x3659
+source = "COMMON2.PAS"
+overlay_index = 6
+
+[[unit]]
+id = "WFCMENU"
+kind = "overlay"
+segment = 0x0705
+size = 0x3C3D
+source = "WFCMENU.PAS"
+overlay_index = 7
+
+[[unit]]
+id = "COMMON3"
+kind = "overlay"
+segment = 0x0709
+size = 0x2404
+source = "COMMON3.PAS"
+overlay_index = 8
+
+[[unit]]
+id = "FILEUTIL"
+kind = "overlay"
+segment = 0x0713
+size = 0x2BFF
+source = "FILEUTIL.PAS"
+overlay_index = 9
+
+[[unit]]
+id = "SQUISH"
+kind = "overlay"
+segment = 0x071C
+size = 0x2F26
+source = "SQUISH.PAS"
+overlay_index = 10
+
+[[unit]]
+id = "FILEQUE"
+kind = "overlay"
+segment = 0x0723
+size = 0x22F5
+source = "FILEQUE.PAS"
+overlay_index = 11
+
+[[unit]]
+id = "SCRIPT"
+kind = "overlay"
+segment = 0x08A1
+size = 0x3063
+source = "SCRIPT.PAS"
+overlay_index = 12
+
+[[unit]]
+id = "SYSOP7"
+kind = "overlay"
+segment = 0x08A4
+size = 0x3E99
+source = "SYSOP7.PAS"
+overlay_index = 13
+
+[[unit]]
+id = "SHORTMSG"
+kind = "overlay"
+segment = 0x0B8F
+size = 0x438
+source = "SHORTMSG.PAS"
+overlay_index = 14
+
+[[unit]]
+id = "MISCX"
+kind = "overlay"
+segment = 0x0B92
+size = 0x1B20
+source = "MISCX.PAS"
+overlay_index = 15
+
+[[unit]]
+id = "MENUS2"
+# MENUS2 is the name of the corresponding Telegard 2.5 and Renegade unit.
+kind = "overlay"
+segment = 0x0B96
+size = 0xABA
+source = "MENUS2.PAS"
+overlay_index = 16
+
+[[unit]]
+id = "FILETEST"
+kind = "overlay"
+segment = 0x0B9A
+size = 0x1A13
+source = "FILETEST.PAS"
+overlay_index = 17
+
+[[unit]]
+id = "SYSOP2"
+kind = "overlay"
+segment = 0x0B9D
+size = 0xC6B
+source = "SYSOP2.PAS"
+overlay_index = 18
+
+[[unit]]
+id = "NODEEDIT"
+kind = "overlay"
+segment = 0x0BA0
+size = 0x13CD
+source = "NODEEDIT.PAS"
+overlay_index = 19
+
+[[unit]]
+id = "SYSOP10"
+kind = "overlay"
+segment = 0x0BA3
+size = 0x18EF
+source = "SYSOP10.PAS"
+overlay_index = 20
+
+[[unit]]
+id = "SYSOP1"
+kind = "overlay"
+segment = 0x0BA6
+size = 0x20B2
+source = "SYSOP1.PAS"
+overlay_index = 21
+
+[[unit]]
+id = "LANGEDIT"
+kind = "overlay"
+segment = 0x0BA9
+size = 0x13E8
+source = "LANGEDIT.PAS"
+overlay_index = 22
+
+[[unit]]
+id = "SYSOP9"
+kind = "overlay"
+segment = 0x0BAC
+size = 0x3A3E
+source = "SYSOP9.PAS"
+overlay_index = 23
+
+[[unit]]
+id = "SYSOP6"
+kind = "overlay"
+segment = 0x0BAF
+size = 0x1A01
+source = "SYSOP6.PAS"
+overlay_index = 24
+
+[[unit]]
+id = "GROUPED"
+kind = "overlay"
+segment = 0x0BB2
+size = 0x924
+source = "GROUPED.PAS"
+overlay_index = 25
+
+[[unit]]
+id = "ARCEDIT"
+kind = "overlay"
+segment = 0x0BB5
+size = 0x17EF
+source = "ARCEDIT.PAS"
+overlay_index = 26
+
+[[unit]]
+id = "SYSOPCFG"
+kind = "overlay"
+segment = 0x0BB8
+size = 0xCEE3
+source = "SYSOPCFG.PAS"
+overlay_index = 27
+[[unit]]
+id = "SYSOP8"
+kind = "overlay"
+segment = 0x0BBF
+size = 0x4CB8
+source = "SYSOP8.PAS"
+overlay_index = 28
+
+[[unit]]
+id = "DEFIMPRT"
+kind = "overlay"
+segment = 0x0BC3
+size = 0xF57
+source = "DEFIMPRT.PAS"
+overlay_index = 29
+
+[[unit]]
+id = "AUTOMSG"
+kind = "overlay"
+segment = 0x0BC6
+size = 0x8EE
+source = "AUTOMSG.PAS"
+overlay_index = 30
+
+[[unit]]
+id = "EMAIL"
+kind = "overlay"
+segment = 0x0BC9
+size = 0x8C9
+source = "EMAIL.PAS"
+overlay_index = 31
+
+[[unit]]
+id = "MAIL3"
+kind = "overlay"
+segment = 0x0BCD
+size = 0x4156
+source = "MAIL3.PAS"
+overlay_index = 32
+
+[[unit]]
+id = "SYSOP3"
+kind = "overlay"
+segment = 0x0BD1
+size = 0x66D0
+source = "SYSOP3.PAS"
+overlay_index = 33
+
+[[unit]]
+id = "QWK"
+kind = "overlay"
+segment = 0x0BD5
+size = 0x3E2D
+source = "QWK.PAS"
+overlay_index = 34
+
+[[unit]]
+id = "SYSOP21"
+kind = "overlay"
+segment = 0x0BD8
+size = 0xCD4
+source = "SYSOP21.PAS"
+overlay_index = 35
+
+[[unit]]
+id = "MAILREAD"
+kind = "overlay"
+segment = 0x0BDE
+size = 0x1CE4
+source = "MAILREAD.PAS"
+overlay_index = 36
+
+[[unit]]
+id = "MAILWRIT"
+kind = "overlay"
+segment = 0x0BE3
+size = 0x7D20
+source = "MAILWRIT.PAS"
+overlay_index = 37
+
+[[unit]]
+id = "FILETAG"
+kind = "overlay"
+segment = 0x0BE9
+size = 0x2C27
+source = "FILETAG.PAS"
+overlay_index = 38
+
+[[unit]]
+id = "FILEEDIT"
+kind = "overlay"
+segment = 0x0BEF
+size = 0x365F
+source = "FILEEDIT.PAS"
+overlay_index = 39
+
+[[unit]]
+id = "FILE1"
+kind = "overlay"
+segment = 0x0BFA
+size = 0x5D2D
+source = "FILE1.PAS"
+overlay_index = 40
+
+[[unit]]
+id = "SYSOP11"
+kind = "overlay"
+segment = 0x0BFF
+size = 0x292B
+source = "SYSOP11.PAS"
+overlay_index = 41
+
+[[unit]]
+id = "ARCVIEW"
+kind = "overlay"
+segment = 0x0C05
+size = 0x27AA
+source = "ARCVIEW.PAS"
+overlay_index = 42
+
+[[unit]]
+id = "MISC1"
+kind = "overlay"
+segment = 0x0C0B
+size = 0x40C2
+source = "MISC1.PAS"
+overlay_index = 43
+
+[[unit]]
+id = "MSGKLUDG"
+kind = "overlay"
+segment = 0x0C12
+size = 0x1448
+source = "MSGKLUDG.PAS"
+overlay_index = 44
+
+[[unit]]
+id = "GROUPS"
+kind = "overlay"
+segment = 0x0C18
+size = 0x1078
+source = "GROUPS.PAS"
+overlay_index = 45
+
+[[unit]]
+id = "DOORS"
+kind = "overlay"
+segment = 0x0C1D
+size = 0x2697
+source = "DOORS.PAS"
+overlay_index = 46
+
+[[unit]]
+id = "MSGBASE"
+kind = "overlay"
+segment = 0x0C22
+size = 0x12E0
+source = "MSGBASE.PAS"
+overlay_index = 47
+
+[[unit]]
+id = "NODELIST"
+kind = "overlay"
+segment = 0x0C2C
+size = 0xDED
+source = "NODELIST.PAS"
+overlay_index = 48
+
+[[unit]]
+id = "CUSER"
+kind = "overlay"
+segment = 0x10B6
+size = 0x3CA4
+source = "CUSER.PAS"
+overlay_index = 49
+
+[[unit]]
+id = "LANGUAGE"
+kind = "overlay"
+segment = 0x10B9
+size = 0x523
+source = "LANGUAGE.PAS"
+overlay_index = 50
+
+[[unit]]
+id = "PROTLIST"
+kind = "overlay"
+segment = 0x10BC
+size = 0x319
+source = "PROTLIST.PAS"
+overlay_index = 51
+
+[[unit]]
+id = "JAM"
+kind = "overlay"
+segment = 0x10E5
+size = 0x1B71
+source = "JAM.PAS"
+overlay_index = 52
+
+[[unit]]
+id = "FILECOPY"
+kind = "overlay"
+segment = 0x10EC
+size = 0x60C
+source = "FILECOPY.PAS"
+overlay_index = 53
+
+[[unit]]
+id = "DOSFILE"
+kind = "overlay"
+segment = 0x10EF
+size = 0x14A4
+source = "DOSFILE.PAS"
+overlay_index = 54
+
+[[unit]]
+id = "MSGCTRL"
+kind = "overlay"
+segment = 0x10F5
+size = 0x143C
+source = "MSGCTRL.PAS"
+overlay_index = 55
+
+[[unit]]
+id = "LOGON2"
+kind = "overlay"
+segment = 0x10FE
+size = 0x43B5
+source = "LOGON2.PAS"
+overlay_index = 56
+
+[[unit]]
+id = "CRC32"
+kind = "overlay"
+segment = 0x1109
+size = 0x438
+source = "CRC32.PAS"
+overlay_index = 57

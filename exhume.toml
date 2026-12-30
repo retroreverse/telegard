@@ -1,0 +1,32 @@
+# Exhume project configuration for Telegard v3.01 (1996-06-29).
+
+[project]
+name = "telegard301"
+root = "."
+src = "src"
+matched = "matched.txt"
+build = "build"
+
+[binary]
+exe = "original/TELEGARD.EXE"
+ovr = "original/TELEGARD.OVR"
+dgroup_para = 0x1750
+
+[toolchain]
+profile = "turbo-pascal"
+home = "${TP7_HOME:-<toolchains>/tp700}"
+dos = "emu2"
+opts = "/B /GS /GP"
+
+[pascal]
+program = "TELEGARD"
+globals_unit = "COMMON"
+units_file = "re/units.toml"
+symbols_file = "re/symbols.toml"
+dseg_file = "re/dseg.toml"
+rtl_units = ["SYSTEM", "CRT", "DOS", "OVERLAY"]
+data_pad = 64
+code_pad_procs = 1
+
+[pascal.gate]
+exact_rebuild = false

@@ -1,0 +1,3488 @@
+# Turbo Pascal DGROUP global variable registry
+
+[[global]]
+offset = 0x006A
+name = "abort"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (FALSE). Suppresses STRUTIL print/nl output when set."
+
+[[global]]
+offset = 0x006F
+name = "inchat"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (FALSE). When set, STRUTIL.outkey passes LF without line counting."
+
+[[global]]
+offset = 0x007D
+name = "HangUp"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Set by COMMON carrier/timeout paths; ends input and selection loops (TG2.5 name hangup)."
+
+[[global]]
+offset = 0x007F
+name = "next"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. OR-ed with abort to abort the EMAIL message base statistics loop."
+
+[[global]]
+offset = 0x008A
+name = "lastnodechk"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Typed constant. Time of the last node message check; MENUS2 compares now-lastnodechk with Config.nodecheck."
+
+[[global]]
+offset = 0x0091
+name = "PrintfOk"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Set by COMMON.printf (file display); PROTLIST reads it after showing PROTUL/PROTDL."
+
+[[global]]
+offset = 0x0097
+name = "outcom"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (FALSE). TG2.5 'outcom': send output to the modem."
+
+[[global]]
+offset = 0x0098
+name = "pausemode"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (1). Pause mode; outkey ^S forces 1 around pausescr."
+
+[[global]]
+offset = 0x009D
+name = "slogging"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (TRUE). TG2.5 COMMON 'are we outputting to the SysOp log?'; gates SYSOPLOG.WriteSysOpLog."
+
+[[global]]
+offset = 0x00A0
+name = "trapping"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant (FALSE). TG2.5 'trapping': echo output to trapfile."
+
+[[global]]
+offset = 0x00A2
+name = "useron"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. When set, LANGUAGE falls back to interactive selection instead of creating LANGUAGE.DAT."
+
+[[global]]
+offset = 0x00A5
+name = "wantout"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. TG2.5 'wantout': write output to the local screen."
+
+[[global]]
+offset = 0x031E
+name = "savattr"
+type = "Byte"
+size = 1
+unit = "STRUTIL"
+comment = "Typed constant (7). Attribute saved by outkey ^K, restored by ^N."
+
+[[global]]
+offset = 0x0320
+name = "ansicol"
+type = "array[0..7] of Byte"
+size = 8
+unit = "STRUTIL"
+comment = "Typed constant. ANSI colour index -> PC attribute colour."
+
+[[global]]
+offset = 0x0328
+name = "ansichars"
+type = "array[0..7] of Char"
+size = 8
+unit = "STRUTIL"
+comment = "Typed constant. PC colour -> ANSI colour digit ('04261537')."
+
+[[global]]
+offset = 0x0CDC
+name = "RadixDigits"
+type = "array[0..45] of Char"
+size = 46
+unit = "BASECODE"
+comment = "Initialized alphabet used by RadixStr and DecodeName."
+
+[[global]]
+offset = 0x110A
+name = "dtable"
+type = "array[1..12] of Byte"
+size = 12
+unit = "TIMEJUNK"
+comment = "Typed constant. Days per month; dt2unix/unix2dt/incday set dtable[2] to 28 or 29."
+
+[[global]]
+offset = 0x1116
+name = "mlong"
+type = "array[1..12] of string[25]"
+size = 312
+unit = "TIMEJUNK"
+comment = "Typed constant. Long month names (strftime %B)."
+
+[[global]]
+offset = 0x124E
+name = "mshort"
+type = "array[1..12] of string[3]"
+size = 48
+unit = "TIMEJUNK"
+comment = "Typed constant. Short month names (strftime %b)."
+
+[[global]]
+offset = 0x127E
+name = "dlong"
+type = "array[0..6] of string[20]"
+size = 147
+unit = "TIMEJUNK"
+comment = "Typed constant. Long weekday names (unused by 3.01 strftime)."
+
+[[global]]
+offset = 0x1312
+name = "dshort"
+type = "array[0..6] of string[3]"
+size = 28
+unit = "TIMEJUNK"
+comment = "Typed constant. Short weekday names (strftime %a)."
+
+[[global]]
+offset = 0x132E
+name = "tlong"
+type = "array[0..1] of string[2]"
+size = 6
+unit = "TIMEJUNK"
+comment = "Typed constant. 'am'/'pm'."
+
+[[global]]
+offset = 0x1334
+name = "tshort"
+type = "array[0..1] of string[1]"
+size = 4
+unit = "TIMEJUNK"
+comment = "Typed constant. 'a'/'p' (strftime %p)."
+
+[[global]]
+offset = 0x1338
+name = "sep"
+type = "array[1..2] of Char"
+size = 2
+unit = "TIMEJUNK"
+comment = "Typed constant. Date and time separators ('/', ':'); str2fmt uses sep[1]."
+
+[[global]]
+offset = 0x133A
+name = "dfmt"
+type = "array[0..3] of dfmtrec"
+size = 12
+unit = "TIMEJUNK"
+comment = "Typed constant. Copy positions for MM/DD/YY reordering (str2fmt/fmt2str)."
+
+[[global]]
+offset = 0x1346
+name = "FossilActive"
+type = "Boolean"
+size = 1
+unit = "FOSSIL"
+comment = "Typed constant (False). Guards INT 14h calls."
+
+[[global]]
+offset = 0x1348
+name = "VideoSeg"
+type = "Word"
+size = 2
+unit = "FOSSIL"
+comment = "Typed constant ($B800); $B000 when BIOS mode 7."
+
+[[global]]
+offset = 0x134A
+name = "IsMono"
+type = "Boolean"
+size = 1
+unit = "FOSSIL"
+comment = "Typed constant (False)."
+
+[[global]]
+offset = 0x134B
+name = "ScreenRows"
+type = "Byte"
+size = 1
+unit = "FOSSIL"
+comment = "Typed constant (25); set from INT 10h AX=1130h."
+
+[[global]]
+offset = 0x134C
+name = "OvrResult"
+type = "Integer"
+size = 2
+unit = "OVERLAY"
+comment = "Checked immediately after OvrInit and OvrInitEMS."
+
+[[global]]
+offset = 0x1354
+name = "OvrFileMode"
+type = "Byte"
+size = 1
+unit = "OVERLAY"
+comment = "Set to $20 before OvrInit if SHARE is detected."
+
+[[global]]
+offset = 0x1370
+name = "HeapOrg"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "From the SYSTEM initialization code and retail TPC map."
+
+[[global]]
+offset = 0x1374
+name = "HeapPtr"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1378
+name = "HeapEnd"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x137C
+name = "FreeList"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1380
+name = "FreeZero"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1384
+name = "HeapError"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1388
+name = "ExitProc"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+comment = "Saved and hooked by FOSSIL and the main program."
+
+[[global]]
+offset = 0x138C
+name = "ExitCode"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x138E
+name = "ErrorAddr"
+type = "Pointer"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1392
+name = "PrefixSeg"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1394
+name = "StackLimit"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1396
+name = "InOutRes"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x1398
+name = "RandSeed"
+type = "LongInt"
+size = 4
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x139E
+name = "Seg0040"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A0
+name = "SegA000"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A2
+name = "SegB000"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A4
+name = "SegB800"
+type = "Word"
+size = 2
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A6
+name = "Test8086"
+type = "Byte"
+size = 1
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A7
+name = "Test8087"
+type = "Byte"
+size = 1
+unit = "SYSTEM"
+
+[[global]]
+offset = 0x13A8
+name = "FileMode"
+type = "Byte"
+size = 1
+unit = "SYSTEM"
+comment = "Assigned by the log open paths and overlay setup."
+
+[[global]]
+offset = 0x13AE
+name = "ExitSave"
+type = "Pointer"
+size = 4
+unit = "TELEGARD"
+comment = "Main program ExitProc chain."
+
+[[global]]
+offset = 0x1AF4
+name = "GroupFile"
+type = "file of confrec"
+size = 128
+unit = "COMMON"
+comment = "GROUPS.DAT; GROUPED opens it with record size $ADD (whole table)."
+
+[[global]]
+offset = 0x1CF4
+name = "LangFile"
+type = "file of LanguageRec"
+size = 128
+unit = "COMMON"
+comment = "LANGUAGE.DAT (record size $EB)."
+
+[[global]]
+offset = 0x20F4
+name = "ProtFile"
+type = "file of ProtRec"
+size = 128
+unit = "COMMON"
+comment = "PROTOCOL.DAT; opened by PROTLIST with record size $14A."
+
+[[global]]
+offset = 0x21F4
+name = "ConfigFile"
+type = "file of ConfigRec"
+size = 128
+unit = "COMMON"
+comment = "Assigned CONFIG.TG. OpenFile receives record size $1BA4."
+
+[[global]]
+offset = 0x22F4
+name = "trapfile"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Trap/capture text file (STRUTIL.sprompt, cls)."
+
+[[global]]
+offset = 0x0E90
+name = "GroupTableBias"
+type = "array[0..$19BF] of Byte"
+unit = "COMMON"
+comment = "Address anchor, not an independent target variable. Turbo Pascal subtracts Ord('@') * SizeOf(conftyp) from Groups for indexed accesses."
+
+[[global]]
+offset = 0x26F4
+name = "Archive"
+type = "ArchiveRec"
+size = 347
+unit = "COMMON"
+comment = "Current archive definition, parsed and edited by archive management."
+
+[[global]]
+offset = 0x2850
+name = "Groups"
+type = "confrec"
+size = 2781
+unit = "COMMON"
+comment = "GROUPS.DAT table array['@'..'Z'] of 103-byte group records. Indexed code addresses it as Groups-$19C0 (DS:$0E90)."
+
+[[global]]
+offset = 0x3390
+name = "CurLanguage"
+type = "LanguageRec"
+size = 235
+unit = "COMMON"
+comment = "Current LANGUAGE.DAT record."
+
+[[global]]
+offset = 0x3CFE
+name = "Modem"
+type = "ModemRec"
+size = 854
+unit = "COMMON"
+comment = "Current modem definition. The import overlay populates the result strings, rates, and flags."
+
+[[global]]
+offset = 0x4488
+name = "Protocol"
+type = "ProtRec"
+size = 330
+unit = "COMMON"
+comment = "Current PROTOCOL.DAT record (PROTLIST load/save)."
+
+[[global]]
+offset = 0x45D2
+name = "Config"
+type = "ConfigRec"
+size = 7076
+unit = "COMMON"
+comment = "Read from CONFIG.TG in startup. Format from the 3.01 developer kit."
+
+[[global]]
+offset = 0x6176
+name = "ThisUser"
+type = "UserRec"
+size = 0
+unit = "COMMON"
+comment = "Current user record; passed to the ACS evaluator."
+
+[[global]]
+offset = 0x6422
+name = "LanguageChoice"
+type = "String[8]"
+size = 9
+unit = "COMMON"
+comment = "Selected language base name. LANGUAGE clears it before interactive selection."
+
+[[global]]
+offset = 0x6628
+name = "SysopValues"
+type = "array[0..25] of LongInt"
+size = 104
+unit = "COMMON"
+comment = "SYSOP21 presents nonnegative values at indices 1 through 25."
+
+[[global]]
+offset = 0x6690
+name = "LangIndex"
+type = "array[0..2047] of Word"
+size = 4096
+unit = "COMMON"
+comment = "First $1000 bytes of the .TGL file; LangStr bounds its index by $800."
+
+[[global]]
+offset = 0x7690
+name = "LangText"
+type = "PLangText"
+size = 4
+unit = "COMMON"
+comment = "Heap buffer for the .TGL text after the index."
+
+[[global]]
+offset = 0x7694
+name = "NodeNumber"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Compared with the event record node field."
+
+[[global]]
+offset = 0x7696
+name = "NodeFile"
+type = "file of NodesRec"
+size = 128
+unit = "COMMON"
+comment = "NODES.DAT; opened with record size $13D by the node list overlay."
+
+[[global]]
+offset = 0x7860
+name = "EventList"
+type = "^EventRec"
+size = 4
+unit = "COMMON"
+comment = "Pointer to records with an $55-byte stride."
+
+[[global]]
+offset = 0x7B82
+name = "board"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Current message area number; saved/restored around initbrd by the mail overlays."
+
+[[global]]
+offset = 0x7B8A
+name = "lomsg"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "First message number of the current area (EMAIL loops lomsg..himsg)."
+
+[[global]]
+offset = 0x7B8E
+name = "himsg"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Last message number of the current area."
+
+[[global]]
+offset = 0x7B92
+name = "msglen"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Cleared by AUTOMSG before quoting the auto-message into the message buffer."
+
+[[global]]
+offset = 0x7B96
+name = "CurrentMsgArea"
+type = "MAreaRec"
+size = 380
+unit = "COMMON"
+comment = "Current message area. MSGCTRL reads MsgPath at $7BBF and FileName at $7BE8."
+
+[[global]]
+offset = 0x7CA5
+name = "mbtype"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Compared with 1 in the EMAIL statistics (area type/format byte of the loaded area)."
+
+[[global]]
+offset = 0x7D1E
+name = "curmsg"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "-1 when the loaded message header is empty/missing (EMAIL)."
+
+[[global]]
+offset = 0x7D26
+name = "msgbuf"
+type = "PMsgTextBuffer"
+size = 4
+unit = "COMMON"
+comment = "Pointer to the one-based 65,535-byte message text buffer."
+
+[[global]]
+offset = 0x7D2A
+name = "skiptab"
+type = "array[Char] of Byte"
+size = 256
+unit = "COMMON"
+comment = "Shift table for MSGCTRL's Sunday substring search."
+
+[[global]]
+offset = 0x7ECE
+name = "numboards"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Message area count (EMAIL statistics loop 0..numboards-1)."
+
+[[global]]
+offset = 0x7ED2
+name = "cmdr"
+type = "PCmdArray"
+size = 4
+unit = "COMMON"
+comment = "Pointer to the loaded menu commands, array[1..] of commandrec ($EA bytes; TG2.5 cmdr)."
+
+[[global]]
+offset = 0x8072
+name = "MenuTitleBias"
+type = "array[0..$65] of Byte"
+unit = "COMMON"
+comment = "Address anchor for indexed menu titles. Word-aligned anchor one byte before the first indexed operand."
+
+[[global]]
+offset = 0x80D8
+name = "menur"
+type = "menurec"
+size = 575
+unit = "COMMON"
+comment = "Header of the loaded menu (TG2.5 menur)."
+
+[[global]]
+offset = 0x8382
+name = "inhelp"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "True while MENUS2 shows the menu display/tutorial file."
+
+[[global]]
+offset = 0x8384
+name = "noc"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Number of commands on the loaded menu (TG2.5 noc)."
+
+[[global]]
+offset = 0x886A
+name = "chelplevel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Current help level (TG2.5 chelplevel); 2 and 3 select the generic short/long menu."
+
+[[global]]
+offset = 0x896C
+name = "curco"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Current output colour attribute (TG2.5 curco); compared by setc."
+
+[[global]]
+offset = 0x896D
+name = "curconf"
+type = "Char"
+size = 1
+unit = "COMMON"
+comment = "Current group (conference) tag; GROUPED resets it to '@' when the group is deleted."
+
+[[global]]
+offset = 0x8970
+name = "OperatingEnvironment"
+type = "String[10]"
+size = 11
+unit = "COMMON"
+comment = "DOS, DESQview or Windows label assigned in the startup environment detection."
+
+[[global]]
+offset = 0x897C
+name = "DosVersionText"
+type = "String[10]"
+size = 11
+unit = "COMMON"
+comment = "Startup uses the detected DOS major and minor version."
+
+[[global]]
+offset = 0x89B4
+name = "lil"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Lines output since last pause (TG2.5 lil)."
+
+[[global]]
+offset = 0x8AB6
+name = "pap"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Output column counter; outkey ^H decrements, CR clears."
+
+[[global]]
+offset = 0x8ABA
+name = "spd"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "String compared with 'KB' before outkey echoes BEL locally."
+
+[[global]]
+offset = 0x8AC2
+name = "StartDir"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Initial directory used by error handling and the alternate CONFIG.TG lookup."
+
+[[global]]
+offset = 0x8BC2
+name = "DataDir"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Startup copies Config.DataPath into this shared path."
+
+[[global]]
+offset = 0x8CC2
+name = "ConfigDir"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "TELEGARD environment value and directory for CONFIG.TG."
+
+[[global]]
+offset = 0x8DE2
+name = "RegistrationName"
+type = "String[20]"
+size = 21
+unit = "COMMON"
+comment = "Initialized in the startup registration name decode path."
+
+[[global]]
+offset = 0x902A
+name = "savcy"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Saved cursor Y for ANSI ESC[s / ESC[u."
+
+[[global]]
+offset = 0x902B
+name = "savcx"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Saved cursor X for ANSI ESC[s / ESC[u."
+
+[[global]]
+offset = 0x902C
+name = "lastprompt"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Last over-printed prompt line (STRUTIL 11CF)."
+
+[[global]]
+offset = 0xCCF4
+name = "mheader"
+type = "PMsgHdrRec"
+size = 4
+unit = "COMMON"
+comment = "Pointer to the current message header: +$24 date (unix), +$34 attribute set (bit 0 local, bit 31 deleted)."
+
+[[global]]
+offset = 0xCCF8
+name = "msgptr"
+type = "Pointer"
+size = 4
+unit = "COMMON"
+comment = "Message pointer passed to msgto after posting (EMAIL)."
+
+[[global]]
+offset = 0xD508
+name = "edstat"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Message editor field state; set to 10 before mail entry."
+
+[[global]]
+offset = 0xD509
+name = "tostat"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Message editor To-field state (9 when the recipient is fixed, 10 otherwise)."
+
+[[global]]
+offset = 0xD50A
+name = "substat"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Message editor Subject-field state (8/9 fixed, 10 editable)."
+
+[[global]]
+offset = 0xD7E2
+name = "FossilExitSave"
+type = "Pointer"
+size = 4
+unit = "FOSSIL"
+comment = "Previous ExitProc saved by FOSSIL initialization."
+
+[[global]]
+offset = 0xD7E6
+name = "FossilPort"
+type = "Byte"
+size = 1
+unit = "FOSSIL"
+comment = "Zero-based port passed in DX to INT 14h."
+
+[[global]]
+offset = 0xD7E8
+name = "FossilInfo"
+type = "FossilInfoRec"
+size = 19
+unit = "FOSSIL"
+comment = "INT 14h AH=1Bh driver information buffer; IdPtr at +4."
+
+[[global]]
+offset = 0xD7FB
+name = "ShareInstalled"
+type = "Boolean"
+size = 1
+unit = "FOSSIL"
+comment = "INT 2Fh AX=1000h; OpenFile sets FileMode when SHARE is loaded."
+
+[[global]]
+offset = 0xD7FC
+name = "NetInstalled"
+type = "Boolean"
+size = 1
+unit = "FOSSIL"
+comment = "INT 2Fh AX=1100h redirector check; enables the MSCDEX probe in DriveType."
+
+[[global]]
+offset = 0xD800
+name = "Multitasker"
+type = "Word"
+size = 2
+unit = "FOSSIL"
+comment = "0 DOS, 1 DESQview, 2 OS/2, 3 Windows (DetectMultitasker)."
+
+[[global]]
+offset = 0xD802
+name = "DosMajor"
+type = "Byte"
+size = 1
+unit = "FOSSIL"
+comment = "DOS (or host OS) major version."
+
+[[global]]
+offset = 0xD803
+name = "DosMinor"
+type = "Byte"
+size = 1
+unit = "FOSSIL"
+comment = "DOS (or host OS) minor version."
+
+[[global]]
+offset = 0xD80E
+name = "DosError"
+type = "Integer"
+size = 2
+unit = "DOS"
+comment = "SetFAttr and other DOS calls store errors here."
+
+[[global]]
+offset = 0xD814
+name = "CheckBreak"
+type = "Boolean"
+size = 1
+unit = "CRT"
+
+[[global]]
+offset = 0xD815
+name = "CheckEOF"
+type = "Boolean"
+size = 1
+unit = "CRT"
+
+[[global]]
+offset = 0xD816
+name = "DirectVideo"
+type = "Boolean"
+size = 1
+unit = "CRT"
+
+[[global]]
+offset = 0xD817
+name = "CheckSnow"
+type = "Boolean"
+size = 1
+unit = "CRT"
+
+[[global]]
+offset = 0xD818
+name = "LastMode"
+type = "Word"
+size = 2
+unit = "CRT"
+
+[[global]]
+offset = 0xD81A
+name = "TextAttr"
+type = "Byte"
+size = 1
+unit = "CRT"
+
+[[global]]
+offset = 0xD81C
+name = "WindMin"
+type = "Word"
+size = 2
+unit = "CRT"
+
+[[global]]
+offset = 0xD81E
+name = "WindMax"
+type = "Word"
+size = 2
+unit = "CRT"
+
+[[global]]
+offset = 0xD828
+name = "Input"
+type = "Text"
+size = 256
+unit = "SYSTEM"
+comment = "CRT initialization calls AssignCrt and Reset."
+
+[[global]]
+offset = 0xD928
+name = "Output"
+type = "Text"
+size = 256
+unit = "SYSTEM"
+comment = "CRT initialization calls AssignCrt and Rewrite."
+
+[[global]]
+offset = 0x021E
+name = "NodelistInputHelp"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Receives the localized help text before the nodelist search prompt."
+
+[[global]]
+offset = 0x4413
+name = "NodelistPath"
+type = "String[40]"
+unit = "COMMON"
+
+[[global]]
+offset = 0xC56C
+name = "NodelistIndex"
+type = "File"
+size = 128
+unit = "COMMON"
+comment = "Untyped NODELIST.IDX file, opened with four-byte records."
+
+[[global]]
+offset = 0xC5EC
+name = "NodelistData"
+type = "File"
+size = 128
+unit = "COMMON"
+comment = "Untyped NODELIST.DAT file, opened with 128-byte records."
+
+[[global]]
+offset = 0xD354
+name = "NodelistEntry"
+type = "NodeIndexRec"
+size = 4
+unit = "COMMON"
+comment = "Current version 6 index record."
+
+[[global]]
+offset = 0xD358
+name = "NodelistRecord"
+type = "TGNodeDataRec"
+size = 128
+unit = "COMMON"
+comment = "Current version 6 data record. The zone flag is at record offset $7C."
+
+[[global]]
+offset = 0xD3D8
+name = "NodelistZone"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Current zone during sequential nodelist scans."
+
+[[global]]
+offset = 0x1674
+name = "FileBase"
+type = "file of FBRec"
+size = 128
+unit = "COMMON"
+comment = "Current file-area record file. DOSFILE opens it with record size $91."
+
+[[global]]
+offset = 0x2474
+name = "UserFile"
+type = "file of UserRec"
+size = 128
+unit = "COMMON"
+comment = "USERS.DAT. Opened with record size $2B6."
+
+[[global]]
+offset = 0x7864
+name = "CurrentFileAreaNum"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Number of the selected file area."
+
+[[global]]
+offset = 0x7868
+name = "Drives"
+type = "DriveRec"
+size = 342
+unit = "COMMON"
+comment = "Drive types and volume labels with the last refresh time."
+
+[[global]]
+offset = 0x79BE
+name = "CurrentFileArea"
+type = "FAreaRec"
+size = 411
+unit = "COMMON"
+comment = "Current FAREAS.DAT record."
+
+[[global]]
+offset = 0x8DCE
+name = "CurrentUserNum"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Current zero-based position in USERS.DAT."
+
+[[global]]
+offset = 0x0000
+name = "NewUserFields"
+type = "array[0..26] of Integer"
+unit = "NEWUSERS"
+
+[[global]]
+offset = 0x0072
+name = "cwindowon"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Screen-window flag read after registration."
+
+[[global]]
+offset = 0x0087
+name = "RegisteringUser"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set for the duration of the new-user registration overlay."
+
+[[global]]
+offset = 0x00A7
+name = "wasnewuser"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set by NEWUSERS at exit."
+
+[[global]]
+offset = 0x00A4
+name = "showkludge"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Show message control lines."
+
+[[global]]
+offset = 0x08CC
+name = "jamattr"
+type = "array[0..31] of Byte"
+size = 32
+unit = "COMMON"
+comment = "Language string index offsets for JAM message attributes."
+
+[[global]]
+offset = 0xD3DA
+name = "expfile"
+type = "Text"
+size = 256
+unit = "COMMON"
+comment = "Message export file."
+
+[[global]]
+offset = 0xD4DA
+name = "stripcols"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Strip message colours for export."
+
+[[global]]
+offset = 0xD4DE
+name = "expname"
+type = "String[40]"
+size = 41
+unit = "COMMON"
+comment = "Export filename displayed on write failure."
+
+[[global]]
+offset = 0x008F
+name = "macok"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Macro hotkey handling enabled outside the macro editor."
+
+[[global]]
+offset = 0x1E74
+name = "MacroFile"
+type = "file of MacroRec"
+size = 128
+unit = "COMMON"
+comment = "MACROS.DAT file variable."
+
+[[global]]
+offset = 0x338E
+name = "MacroTableBias"
+type = "array[0..$EC] of Byte"
+size = 237
+unit = "COMMON"
+comment = "Address anchor for indexed Macros.SMacro references."
+
+[[global]]
+offset = 0x347C
+name = "Macros"
+type = "MacroRec"
+size = 968
+unit = "COMMON"
+comment = "Current user keyboard macros, validated against ThisUser.UserID."
+
+[[global]]
+offset = 0x7B5E
+name = "maxulb"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "File area count used when switching groups."
+
+[[global]]
+offset = 0x8668
+name = "buf"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Cleared at the start of keyboard macro entry."
+
+[[global]]
+offset = 0x0092
+name = "readboard"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Open message area number."
+
+[[global]]
+offset = 0x15F4
+name = "MsgScanFile"
+type = "file of MsgScanRec"
+size = 128
+unit = "COMMON"
+comment = "Per-user message scan options file."
+
+[[global]]
+offset = 0x7B86
+name = "mlastread"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Current message area last-read pointer."
+
+[[global]]
+offset = 0xC68C
+name = "searchkey"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "Keyword used to match subject and message text."
+
+[[global]]
+offset = 0xD092
+name = "MsgScanFlags"
+type = "MsgScanRec"
+size = 2
+unit = "COMMON"
+comment = "Per-user scan option flags for the current message area."
+
+[[global]]
+offset = 0x93B6
+name = "EditLanguage"
+type = "LanguageRec"
+size = 235
+unit = "LANGEDIT"
+comment = "Scratch LANGUAGE.DAT record in the language manager."
+
+[[global]]
+offset = 0x94A2
+name = "LanguageCount"
+type = "Integer"
+size = 2
+unit = "LANGEDIT"
+comment = "Count of records in LANGUAGE.DAT while the editor is open."
+
+[[global]]
+offset = 0x0598
+name = "nodechanged"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Node file layout changed in the node manager."
+
+[[global]]
+offset = 0x7716
+name = "NodeData"
+type = "NodesRec"
+size = 317
+unit = "COMMON"
+comment = "Scratch NODES.DAT record."
+
+[[global]]
+offset = 0x05EE
+name = "EventDayNames"
+type = "String[7]"
+size = 8
+unit = "COMMON"
+comment = "Event weekday abbreviations, starting Sunday."
+
+[[global]]
+offset = 0x1BF4
+name = "EventFile"
+type = "file of EventRec"
+size = 128
+unit = "COMMON"
+comment = "EVENTS.DAT file variable."
+
+[[global]]
+offset = 0x18F4
+name = "ArchiveFile"
+type = "file of ArchiveRec"
+size = 128
+unit = "COMMON"
+comment = "ARCHIVE.DAT file variable."
+
+[[global]]
+offset = 0x24F4
+name = "VoteFile"
+type = "file of VoteRec"
+size = 128
+unit = "COMMON"
+comment = "VOTING.DAT typed file."
+
+[[global]]
+offset = 0x7B6C
+name = "UploadCount"
+type = "Byte"
+size = 1
+unit = "FILEQUE"
+comment = "Number of entries in the upload queue."
+
+[[global]]
+offset = 0x7B6D
+name = "DownloadCount"
+type = "Byte"
+size = 1
+unit = "FILEQUE"
+comment = "Number of entries in the download queue."
+
+[[global]]
+offset = 0x7B6E
+name = "UploadQueue"
+type = "PQueueEntries"
+size = 4
+unit = "FILEQUE"
+comment = "Pending upload queue."
+
+[[global]]
+offset = 0x7B72
+name = "DownloadQueue"
+type = "PQueueEntries"
+size = 4
+unit = "FILEQUE"
+comment = "Pending download queue."
+
+[[global]]
+offset = 0x0083
+name = "RemoteSession"
+type = "Boolean"
+size = 1
+unit = "COMMON1"
+comment = "Enables the wrong-password SysOp log entry for remote callers."
+
+[[global]]
+offset = 0xC6D4
+name = "JamHeaderFile"
+type = "File"
+size = 128
+unit = "JAM"
+comment = "JAM header file (.JHR)."
+
+[[global]]
+offset = 0xC7D4
+name = "JamIndexFile"
+type = "File"
+size = 128
+unit = "JAM"
+comment = "JAM index file (.JDX)."
+
+[[global]]
+offset = 0xC8EC
+name = "JamInfo"
+type = "JamInfoRec"
+size = 1024
+unit = "JAM"
+comment = "Header of the open JAM message base."
+
+[[global]]
+offset = 0x00AA
+name = "WaitColor"
+type = "Byte"
+size = 1
+unit = "COMMON1"
+comment = "Colour saved while the wait prompt is displayed."
+
+[[global]]
+offset = 0xC8D4
+name = "JamIndex"
+type = "JamIndexRec"
+size = 8
+unit = "JAM"
+comment = "Index entry for the selected JAM message."
+
+[[global]]
+offset = 0xC754
+name = "JamTextFile"
+type = "File"
+size = 128
+unit = "JAM"
+comment = "JAM message text file (.JDT)."
+
+[[global]]
+offset = 0xC854
+name = "JamLastReadFile"
+type = "file of JamReadRec"
+size = 128
+unit = "JAM"
+comment = "JAM last-read file (.JLR)."
+
+[[global]]
+offset = 0xC8DC
+name = "JamLastRead"
+type = "JamReadRec"
+size = 16
+unit = "JAM"
+comment = "JAM last-read record for the current user."
+
+[[global]]
+offset = 0x0081
+name = "ScanAreaLoad"
+type = "Boolean"
+size = 1
+unit = "MAILREAD"
+comment = "Saved and enabled while enumerating newly created message areas."
+
+[[global]]
+offset = 0x2574
+name = "HistoryFile"
+type = "file of HistoryRec"
+size = 128
+unit = "MISCX"
+comment = "HISTORY.DAT file handle."
+
+[[global]]
+offset = 0x642C
+name = "History"
+type = "HistoryRec"
+size = 103
+unit = "MISCX"
+comment = "Daily activity counters and log date."
+
+[[global]]
+offset = 0x1D74
+name = "LastOnFile"
+type = "file of LCallers"
+size = 128
+unit = "MISCX"
+comment = "LASTON.DAT recent callers file handle."
+
+[[global]]
+offset = 0x17F4
+name = "QueueFile"
+type = "file of QueueRec"
+size = 128
+unit = "FILEQUE"
+comment = "Persistent UPLOAD.QQQ or DOWNLOAD.QQQ queue."
+
+[[global]]
+offset = 0x8AC1
+name = "TransferRateBoost"
+type = "Boolean"
+size = 1
+unit = "FILEQUE"
+comment = "Increases the transfer estimate baud rate by ten percent."
+
+[[global]]
+offset = 0x25F4
+name = "MessageAreaMap"
+type = "file of AreaMapEntry"
+size = 128
+unit = "COMMON1"
+comment = "MAREAS.CMP bidirectional map of physical and compact area numbers."
+
+[[global]]
+offset = 0x2674
+name = "FileAreaMap"
+type = "file of AreaMapEntry"
+size = 128
+unit = "COMMON1"
+comment = "FAREAS.CMP bidirectional map of physical and compact area numbers."
+
+[[global]]
+offset = 0x0089
+name = "MsgAreaChanged"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0090
+name = "MenuOverride"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7ED6
+name = "MenuOverridePath"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x006E
+name = "CapturingChat"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x19F4
+name = "ChatCapture"
+type = "Text"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x8DD2
+name = "BBSVersionText"
+type = "String[15]"
+size = 16
+unit = "COMMON"
+
+[[global]]
+offset = 0x89B6
+name = "ChatCarry"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x0070
+name = "ChatRequested"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0099
+name = "ChatEcho"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x8768
+name = "ChatReasonText"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x785C
+name = "FreeTime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x0078
+name = "exiterrors"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x8DC6
+name = "LastShellReturn"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x1774
+name = "FileScanFile"
+type = "file of FBScanRec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x634D
+name = "CurrentUserID"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x9028
+name = "CurrentFileScan"
+type = "FBScanRec"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B64
+name = "FileAreaCount"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B68
+name = "FileAreaBytes"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7B06
+name = "FileBasePathOverride"
+type = "String[79]"
+size = 80
+unit = "COMMON"
+
+[[global]]
+offset = 0x1874
+name = "NodeActivityFile"
+type = "file of NodeActivityRecord"
+size = 128
+unit = "SYSOP11"
+
+[[global]]
+offset = 0xA374
+name = "NodeActivityUpdated"
+type = "LongInt"
+size = 4
+unit = "SYSOP11"
+
+[[global]]
+offset = 0x7B76
+name = "SessionDownloadKB"
+type = "LongInt"
+size = 4
+unit = "SYSOP11"
+
+[[global]]
+offset = 0x7B7A
+name = "SessionUploadKB"
+type = "LongInt"
+size = 4
+unit = "SYSOP11"
+
+[[global]]
+offset = 0x7B7E
+name = "SessionDownloads"
+type = "Word"
+size = 2
+unit = "SYSOP11"
+
+[[global]]
+offset = 0x7B80
+name = "SessionUploads"
+type = "Word"
+size = 2
+unit = "SYSOP11"
+
+[[global]]
+offset = 0x6352
+name = "CurrentDateFormat"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0xA58E
+name = "ArchiveReadError"
+type = "Boolean"
+size = 1
+unit = "ARCVIEW"
+
+[[global]]
+offset = 0xA590
+name = "ArchiveInput"
+type = "File"
+size = 128
+unit = "ARCVIEW"
+
+[[global]]
+offset = 0x0085
+name = "inwfcmenu"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7854
+name = "choptime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x7858
+name = "extratime"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x8DCA
+name = "timeon"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x0094
+name = "readuboard"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Invalidated after returning from an external door."
+
+[[global]]
+offset = 0x7B60
+name = "newdate"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Date written to DOOR.SYS."
+
+[[global]]
+unit = "FILEUTIL"
+name = "FileExtFile"
+offset = 0x16F4
+size = 128
+
+[[global]]
+unit = "SYSOP11"
+name = "HardwareSpecification"
+offset = 0x8988
+size = 41
+
+[[global]]
+unit = "SYSOP11"
+name = "AboutScreenShown"
+offset = 0x0088
+size = 1
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveTimestamp"
+offset = 0xA610
+size = 14
+
+[[global]]
+unit = "DOORS"
+name = "SwapNames"
+offset = 0x08EC
+size = 15
+
+[[global]]
+unit = "ARCVIEW"
+name = "PackedTotal"
+offset = 0xA378
+size = 4
+
+[[global]]
+unit = "ARCVIEW"
+name = "UnpackedTotal"
+offset = 0xA37C
+size = 4
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveEntryCount"
+offset = 0xA382
+size = 2
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveEntryName"
+offset = 0xA386
+size = 256
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveEntryMethod"
+offset = 0xA486
+size = 256
+
+[[global]]
+unit = "ARCVIEW"
+name = "PackedSize"
+offset = 0xA586
+size = 4
+
+[[global]]
+unit = "ARCVIEW"
+name = "UnpackedSize"
+offset = 0xA58A
+size = 4
+
+[[global]]
+offset = 0xCCFC
+name = "SquishDataFile"
+type = "File"
+size = 128
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCD7C
+name = "SquishIndexFile"
+type = "File"
+size = 128
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCDFC
+name = "SquishLastReadFile"
+type = "file of LongInt"
+size = 128
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCE7C
+name = "SquishIndex"
+type = "SqIndexRec"
+size = 12
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCE88
+name = "SquishBase"
+type = "SqBaseRec"
+size = 256
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCF88
+name = "SquishFrame"
+type = "SqHdrRec"
+size = 28
+unit = "SQUISH"
+
+[[global]]
+offset = 0xCFA4
+name = "SquishMessage"
+type = "SqXMsgRec"
+size = 238
+unit = "SQUISH"
+
+[[global]]
+offset = 0x0330
+name = "ScriptCommands"
+type = "array[1..40] of String[11]"
+size = 480
+unit = "SCRIPT"
+
+[[global]]
+offset = 0x332E
+name = "CurrentLevel"
+type = "LevelsRec"
+size = 97
+unit = "COMMON"
+
+[[global]]
+offset = 0x1DF4
+name = "LevelFile"
+type = "file of LevelsRec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x89B2
+name = "CurrentLevelCode"
+type = "Char"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x8DF8
+name = "SessionCallerNumber"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Current call sequence number used to find the session's LASTON.DAT record."
+
+[[global]]
+offset = 0x9DA0
+name = "FileListOrdinal"
+type = "Byte"
+size = 1
+unit = "FILETAG"
+comment = "Value formatted in the first substitution slot for a file listing."
+
+[[global]]
+offset = 0x0096
+name = "onekcr"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Cleared before reading a key at the file tag prompt."
+
+[[global]]
+offset = 0x9DA2
+name = "FileListCount"
+type = "LongInt"
+size = 4
+unit = "FILETAG"
+comment = "Upper bound for numbered file selections."
+
+[[global]]
+offset = 0x9DA6
+name = "FileListEntries"
+type = "array[1..99] of FileListEntry"
+size = 1485
+unit = "FILETAG"
+comment = "File names and area numbers for the numbered tag selections."
+
+[[global]]
+offset = 0xA373
+name = "LeaveTagPrompt"
+type = "Boolean"
+size = 1
+unit = "FILETAG"
+comment = "Set by the leave command and tested at the end of the prompt loop."
+
+[[global]]
+offset = 0x007A
+name = "tshuttlelogon"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Logon source or mode used by the initial identification flow."
+
+[[global]]
+offset = 0x0082
+name = "inbank"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Cleared before the login banner."
+
+[[global]]
+offset = 0x0084
+name = "timecheck"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set during identification and cleared before logon validation."
+
+[[global]]
+offset = 0x0086
+name = "topwin"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Set during logon state initialization."
+
+[[global]]
+offset = 0x8AB8
+name = "logstat"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Cleared during logon state initialization."
+
+[[global]]
+offset = 0x85CA
+name = "iemsiok"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Tested before enabling IEMSI in the initial user prompt."
+
+[[global]]
+offset = 0x6495
+name = "winsel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Local SysOp status window selection (passed to schangewindow at logon)."
+
+[[global]]
+offset = 0x6497
+name = "CallerNumber"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Persistent caller count from SYSTEM.DAT."
+
+[[global]]
+offset = 0x342D
+name = "MenuPathOverride"
+type = "String[76]"
+size = 77
+unit = "COMMON"
+
+[[global]]
+offset = 0x347A
+name = "MenuPathFallback"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x82DC
+name = "DefaultMenuMode"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x6494
+name = "SystemSettings"
+type = "SystemRec"
+size = 408
+unit = "COMMON"
+comment = "Current SYSTEM.DAT record. CurWindow, IsTopWindow, and WindowOn are at 6495h, 6496h, and 649Bh."
+
+[[global]]
+offset = 0x2274
+name = "SystemFile"
+type = "file of SystemRec"
+size = 128
+unit = "COMMON"
+
+[[global]]
+offset = 0x7FD8
+name = "PreviousMenuPath"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x8318
+name = "MenuStack"
+type = "array[1..8] of String[12]"
+size = 104
+unit = "COMMON"
+
+[[global]]
+offset = 0x8380
+name = "MenuDepth"
+type = "Integer"
+size = 2
+unit = "COMMON"
+
+[[global]]
+offset = 0x886C
+name = "FirstMenuCommands"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x93B4
+name = "HasAutoExec"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7D12
+name = "HasMessageAreaCommand"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7866
+name = "HasFileAreaCommand"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x8386
+name = "LastMenuInput"
+type = "String"
+size = 256
+unit = "COMMON"
+
+[[global]]
+offset = 0x006C
+name = "beepend"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0074
+name = "doneafternext"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x3844
+name = "SysOpMacros"
+type = "SMacroRec"
+size = 1210
+unit = "COMMON"
+
+[[global]]
+offset = 0x8AB8
+name = "TemporarySysOp"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x00A3
+name = "inuseredit"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+unit = "DOORS"
+name = "SavedScreen"
+offset = 0xA61E
+size = 8006
+
+[[global]]
+unit = "DOORS"
+name = "SavedAttr"
+offset = 0xC564
+size = 1
+
+[[global]]
+unit = "DOORS"
+name = "SavedX"
+offset = 0xC566
+size = 2
+
+[[global]]
+unit = "DOORS"
+name = "SavedY"
+offset = 0xC568
+size = 2
+
+[[global]]
+unit = "DOORS"
+name = "BannerShown"
+offset = 0xC56A
+size = 1
+
+[[global]]
+unit = "COMMON"
+name = "doorbatch"
+offset = 0x85D0
+size = 80
+comment = "Door batch name written when a door runs online. Size not established, below 152 bytes because buf follows."
+
+[[global]]
+unit = "COMMON"
+name = "scrlines"
+offset = 0x8DFC
+size = 1
+comment = "ShortInt chosen screen height. A negative value falls back to Config.ScreenSize after a door."
+
+[[global]]
+unit = "SPAWNO"
+name = "spawno_error"
+offset = 0xD50C
+size = 2
+comment = "Verified by the SPAWNTP.OBJ fixup at code offset 089Ah."
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveKind"
+offset = 0xA380
+size = 2
+
+[[global]]
+unit = "ARCVIEW"
+name = "ExternalViewerFound"
+offset = 0xA58F
+size = 1
+
+[[global]]
+unit = "ARCVIEW"
+name = "ArchiveKindNames"
+offset = 0x08B0
+size = 28
+
+[[global]]
+unit = "COMMON"
+name = "textview"
+offset = 0x614B
+size = 1
+
+[[global]]
+unit = "COMMON"
+name = "allowmci"
+offset = 0x009A
+size = 1
+
+[[global]]
+offset = 0x0073
+name = "logoffnow"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set by the immediate logoff menu command."
+
+[[global]]
+offset = 0x007C
+name = "nextpause"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set before displaying a file for menu commands -H and -I."
+
+[[global]]
+offset = 0x007E
+name = "hxlogoff"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set after the HX logoff menu command."
+
+[[global]]
+offset = 0x7FD6
+name = "MenuReload"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Set after leaving the menu manager."
+
+[[global]]
+offset = 0x1974
+name = "MsgAreaFile"
+type = "file of MAreaRec"
+size = 128
+unit = "COMMON"
+comment = "MAREAS.DAT, opened by loadboard."
+
+[[global]]
+offset = 0x636E
+name = "lastboard"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Message area number confirmed by changeboard."
+
+[[global]]
+offset = 0x23F4
+name = "FileAreaFile"
+type = "file of FAreaRec"
+size = 128
+unit = "COMMON"
+comment = "FAREAS.DAT, opened by loadfileboard."
+
+[[global]]
+offset = 0x63E8
+name = "lastuboard"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "File area number confirmed by changefileboard."
+
+[[global]]
+offset = 0x008E
+name = "localioonly"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Local session: COMMON modem wrappers skip FOSSIL calls when set."
+
+[[global]]
+offset = 0x0066
+name = "locknotify"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Seconds between share-lock retry notices (OpenFile, flock)."
+
+[[global]]
+offset = 0x0067
+name = "lockretries"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Max share-lock retries (0 = use locktimeout timeout)."
+
+[[global]]
+offset = 0x0068
+name = "locktimeout"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Share-lock retry timeout in seconds."
+
+[[global]]
+offset = 0x0069
+name = "lockdelay"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Seconds to wait between share-lock retries."
+
+[[global]]
+offset = 0x009E
+name = "localkeys"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Extended local keys are passed to SysOpKeys when set."
+
+[[global]]
+offset = 0x006B
+name = "keepabort"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. Keeps the abort flag (abort) set after a pause-check keypress."
+
+[[global]]
+offset = 0x0080
+name = "qwkscan"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Typed constant. With ScanAreaLoad set, makes ACS 'C' check the GROUPS.DAT ACS of the requested group instead of always passing."
+
+[[global]]
+offset = 0x94A4
+name = "FileAreasChanged"
+type = "Boolean"
+size = 1
+unit = "SYSOP9"
+comment = "Set when the file area manager changes the area table."
+
+[[global]]
+offset = 0x059A
+name = "DiskTypeNames"
+type = "array[0..5] of String[13]"
+size = 84
+unit = "COMMON"
+comment = "Display names indexed by the drive type code."
+
+[[global]]
+offset = 0x9D92
+name = "FileEditAction"
+type = "TFileEditAction"
+size = 4
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x9D98
+name = "TargetArchive"
+type = "Byte"
+size = 1
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x9D9A
+name = "TargetExtension"
+type = "String[3]"
+size = 4
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x9D9E
+name = "ArchiveOption"
+type = "Boolean"
+size = 1
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x9D96
+name = "SortKey"
+type = "Char"
+size = 1
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x9D97
+name = "ReverseSort"
+type = "Boolean"
+size = 1
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x0836
+name = "SortProgress"
+type = "array[0..2] of Char"
+size = 3
+unit = "FILEEDIT"
+
+[[global]]
+offset = 0x01E6
+name = "wfcuser"
+type = "Word"
+size = 2
+unit = "WFCMENU"
+comment = "User record slot loaded and saved by the waiting-for-callers menu."
+
+[[global]]
+offset = 0x0071
+name = "chatcall"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+comment = "Cleared during the waiting-for-callers session reset."
+
+[[global]]
+offset = 0x009C
+name = "shutupchatcall"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+comment = "Cleared during the waiting-for-callers session reset."
+
+[[global]]
+offset = 0x8868
+name = "chatt"
+type = "Integer"
+size = 2
+unit = "WFCMENU"
+comment = "Cleared during the waiting-for-callers session reset."
+
+[[global]]
+offset = 0x8FB2
+name = "OffHookReply"
+type = "String[80]"
+size = 81
+unit = "WFCMENU"
+comment = "Most recent modem response to the off-hook command."
+
+[[global]]
+offset = 0x8E06
+name = "WaitingHistory"
+type = "array[1..12] of String[29]"
+size = 360
+unit = "WFCMENU"
+comment = "Waiting-for-callers status line history."
+
+[[global]]
+offset = 0x8F6E
+name = "ModemReplyHistory"
+type = "array[1..4] of String[16]"
+size = 68
+unit = "WFCMENU"
+comment = "Waiting-for-callers modem response history."
+
+[[global]]
+offset = 0x01E8
+name = "WaitingCaption"
+type = "String[7]"
+size = 8
+unit = "WFCMENU"
+comment = "Current modem state in the waiting-for-callers display."
+
+[[global]]
+offset = 0x901C
+name = "LastModemInit"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+comment = "Timestamp of the last modem initialization."
+
+[[global]]
+offset = 0x9004
+name = "LastConnection"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+comment = "Waiting-for-callers session or connection timestamp."
+
+[[global]]
+offset = 0x9008
+name = "IncomingBaud"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+comment = "Detected line baud rate after answering."
+
+[[global]]
+offset = 0x01E4
+name = "NeedFossilIdent"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+comment = "Controls logging the FOSSIL identification at modem initialization."
+
+[[global]]
+offset = 0x8E05
+name = "PhoneOffHook"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+comment = "Tracks whether the waiting-for-callers code has taken the modem off hook."
+
+[[global]]
+offset = 0x0075
+name = "ExitRequested"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0076
+name = "PackQWKAtStartup"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x0079
+name = "StartupSuccessLevel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x007B
+name = "SortAtStartup"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x009B
+name = "ExitAfterCall"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x009F
+name = "LocalSysOpOverride"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x00A1
+name = "UnpackQWKAtStartup"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x7E2A
+name = "StartupText"
+type = "array[1..4] of String[40]"
+size = 164
+unit = "COMMON"
+
+[[global]]
+offset = 0x896E
+name = "BBSExitLevel"
+type = "Byte"
+size = 1
+unit = "COMMON"
+
+[[global]]
+offset = 0x13AC
+name = "StartupVideoMode"
+type = "Word"
+size = 2
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x13B2
+name = "ConfigMissing"
+type = "Boolean"
+size = 1
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x13B3
+name = "ExecuteFirst"
+type = "Boolean"
+size = 1
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x13B4
+name = "NextCommand"
+type = "String"
+size = 256
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x14B4
+name = "Command"
+type = "String"
+size = 256
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x15B4
+name = "Index"
+type = "Integer"
+size = 2
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x15B8
+name = "Handled"
+type = "Boolean"
+size = 1
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x15B9
+name = "HangUpOnExit"
+type = "Boolean"
+size = 1
+unit = "TELEGARD"
+
+[[global]]
+offset = 0x01F0
+name = "WaitingNotice"
+type = "array[1..46] of Char"
+size = 46
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8E02
+name = "ScreenBlanked"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x900C
+name = "LastDisplayedMinute"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+
+[[global]]
+offset = 0xD7FE
+name = "StatusLineIndex"
+type = "Integer"
+size = 2
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8E03
+name = "RedrawWaiting"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x85CC
+name = "PresetBaud"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+
+[[global]]
+offset = 0x00C2
+name = "LoginPrompt"
+type = "array[1..38] of Char"
+size = 38
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x00E8
+name = "CommandPopup"
+type = "array[1..252] of Char"
+size = 252
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8E04
+name = "LocalLogin"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8DFE
+name = "RingCount"
+type = "Byte"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8DFF
+name = "ReceivedRing"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8E00
+name = "SysOpAvailable"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x8E01
+name = "WasOffHook"
+type = "Boolean"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x9010
+name = "LastConnectPrompt"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x9014
+name = "IdleTimer"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x9018
+name = "LastRing"
+type = "LongInt"
+size = 4
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x9020
+name = "WaitingCommand"
+type = "Char"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x9021
+name = "LoginKey"
+type = "Char"
+size = 1
+unit = "WFCMENU"
+
+[[global]]
+offset = 0x0CD8
+name = "ProbeTimeout"
+type = "LongInt"
+size = 4
+unit = "CUSER"
+comment = "Initialized terminal capability probe timeout in seconds."
+
+[[global]]
+offset = 0x006D
+name = "CountryCode"
+type = "Byte"
+size = 1
+unit = "COMMON"
+comment = "New user country selection, copied from Config.CountryInput before prompting."
+
+[[global]]
+offset = 0x8486
+name = "IemsiSession"
+type = "IemsiRec"
+size = 0x144
+unit = "COMMON"
+comment = "Decoded IEMSI session record used to default new-user settings."
+
+[[global]]
+offset = 0xC66C
+name = "AllowedNameChars"
+type = "CharSet"
+size = 32
+unit = "COMMON"
+comment = "Entry field character mask, optionally accepting high-bit characters."
+
+[[global]]
+offset = 0xD4DD
+name = "chargenet"
+type = "Boolean"
+size = 1
+unit = "MAIL3"
+comment = "When set, posting to a netmail area with credit accounting charges the current node cost."
+
+[[global]]
+offset = 0x7D22
+name = "lastscan"
+type = "LongInt"
+size = 4
+unit = "MAIL3"
+comment = "Last message number shown by the message title scan."
+
+[[global]]
+offset = 0x94A6
+name = "showmsg"
+type = "Boolean"
+size = 1
+unit = "MAIL3"
+comment = "Set by message navigation when the current message needs to be displayed."
+
+[[global]]
+offset = 0xD4DB
+name = "exphdr"
+type = "Boolean"
+size = 1
+unit = "MAIL3"
+comment = "Include message header lines when exporting a message."
+
+[[global]]
+offset = 0x4054
+name = "NetworkSettings"
+type = "NetworkRec"
+size = 1076
+unit = "COMMON"
+comment = "NETWORK.DAT settings. SYSOP8 displays the 20 addresses at the start of the record."
+
+[[global]]
+offset = 0x0834
+name = "MessageAreasChanged"
+type = "Boolean"
+size = 1
+unit = "SYSOP8"
+comment = "Set after message area list edits. The manager uses this flag to signal TGMAREA.NOW."
+
+[[global]]
+offset = 0x9646
+name = "QWKIndexFile"
+type = "file of QWKIdxRec"
+size = 128
+unit = "QWK"
+comment = "The reply importer assigns the QWK area index in Config.DataPath."
+
+[[global]]
+offset = 0x0077
+name = "resetqwk"
+type = "Boolean"
+size = 1
+unit = "COMMON"
+comment = "Controls whether packet construction at startup advances the QWK last-read pointers."
+
+[[global]]
+offset = 0x4360
+name = "deforigin"
+type = "String"
+unit = "COMMON"
+comment = "Written to the final group of extended CONTROL.DAT fields."
+
+[[global]]
+offset = 0x63EA
+name = "qwkuk"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Session counter written to extended CONTROL.DAT."
+
+[[global]]
+offset = 0x63EC
+name = "qwkul"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Session counter written to extended CONTROL.DAT."
+
+[[global]]
+offset = 0x63F0
+name = "qwkdk"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Session total written to extended CONTROL.DAT."
+
+[[global]]
+offset = 0x63F4
+name = "qwkdl"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Session total written to extended CONTROL.DAT."
+
+[[global]]
+offset = 0x63F8
+name = "qwkdltoday"
+type = "LongInt"
+size = 4
+unit = "COMMON"
+comment = "Session kilobyte total subtracted from the daily allowance in extended CONTROL.DAT."
+
+[[global]]
+offset = 0x6406
+name = "qwktimes"
+type = "Word"
+size = 2
+unit = "COMMON"
+comment = "Session counter written to extended CONTROL.DAT."
+
+[[global]]
+offset = 0x0510
+name = "CommandDisplayNames"
+type = "array[0..2] of String[15]"
+size = 48
+unit = "SYSOP7"
+comment = "Command visibility labels."
+
+[[global]]
+offset = 0x0542
+name = "EditingMenuHeader"
+type = "Boolean"
+size = 1
+unit = "SYSOP7"
+comment = "Selects menu header or command editing."
+
+[[global]]
+offset = 0x0544
+name = "MenuDisplayNames"
+type = "array[0..3] of String[20]"
+size = 84
+unit = "SYSOP7"
+comment = "Menu help level labels."
+
+[[global]]
+offset = 0x912C
+name = "MenuFile"
+type = "File"
+size = 128
+unit = "SYSOP7"
+comment = "Menu file used by the editor."
+
+[[global]]
+offset = 0x91AC
+name = "CommandHelp"
+type = "String"
+size = 256
+unit = "SYSOP7"
+comment = "Description of the currently selected command type."
+
+[[global]]
+offset = 0x92AC
+name = "HelpEntry"
+type = "CommandHelpEntry"
+size = 7
+unit = "SYSOP7"
+comment = "Index entry in MENUS.DAT."
+
+[[global]]
+offset = 0x92B4
+name = "EditingMenuPath"
+type = "String"
+size = 256
+unit = "SYSOP7"
+comment = "Selected directory for the menu editor."
+
+[[global]]
+unit = "BBSUTIL"
+name = "TextParameters"
+offset = 0x08FC
+size = 972
+type = "array[1..12] of String[80]"
+comment = "Numbered text parameters used by ampersand tokens."
+
+[[global]]
+unit = "BBSUTIL"
+name = "HexDigits"
+offset = 0x0CC8
+size = 16
+type = "array[0..15] of Char"
+
+[[global]]
+unit = "COMMON"
+name = "TransferProtocol"
+offset = 0x00A8
+size = 1
+type = "Char"
+
+[[global]]
+offset = 0xD098
+name = "fwdarea"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Reset to -1 by MAIL3 after forwarding and by MAILWRIT."
+
+[[global]]
+offset = 0xD09A
+name = "fwdnum"
+type = "Integer"
+size = 2
+unit = "COMMON"
+comment = "Reset to -1 by MAIL3 after forwarding and by MAILWRIT."
+
+[[global]]
+offset = 0x2174
+name = "ShortMsgFile"
+type = "file of ShortMsgRec"
+size = 128
+unit = "COMMON"
+comment = "Pending receipt file SHORTMSG.DAT."
+
+[[global]]
+offset = 0x083A
+name = "LocalDownloadPath"
+type = "String[75]"
+size = 76
+unit = "FILE1"
+comment = "Remembered destination path for downloads from the local console."
+
+[[global]]
+offset = 0x1C74
+name = "UserIDIndex"
+type = "file of IDIdxRec"
+size = 128
+unit = "COMMON"
+comment = "USERID.IDX user lookup index."
+
+[[global]]
+offset = 0x1FF4
+name = "UserNameIndex"
+type = "file of UserIdxRec"
+size = 128
+unit = "COMMON"
+comment = "USERS.IDX user lookup index."
+
+[[global]]
+offset = 0x0D0A
+name = "EMSI_IRQ"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "IEMSI handshake control string."
+
+[[global]]
+offset = 0x0E0A
+name = "EMSI_ACK"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "IEMSI handshake control string."
+
+[[global]]
+offset = 0x0F0A
+name = "EMSI_NAK"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "IEMSI handshake control string."
+
+[[global]]
+offset = 0x100A
+name = "EMSI_IIR"
+type = "String"
+size = 256
+unit = "COMMON"
+comment = "IEMSI handshake control string."
+
+[[global]]
+offset = 0x94A8
+name = "SearchActive"
+type = "Boolean"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x94A9
+name = "SearchKeyword"
+type = "String[36]"
+size = 37
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x94CE
+name = "SearchSkip"
+type = "array[Char] of Byte"
+size = 256
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95CE
+name = "SearchACS"
+type = "String[40]"
+size = 41
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95F7
+name = "LastOnLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95F9
+name = "LastOnHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95FB
+name = "ExpiryLow"
+type = "Integer"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95FD
+name = "ExpiryHigh"
+type = "Integer"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x95FF
+name = "SearchExpiryLevel"
+type = "Char"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9600
+name = "SearchLanguage"
+type = "String[8]"
+size = 9
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9609
+name = "SearchFlags"
+type = "UserFlags"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x960A
+name = "SearchStatus"
+type = "UserStatus"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x960B
+name = "SearchLevel"
+type = "Char"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x960C
+name = "PublicPostsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x960E
+name = "PublicPostsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9610
+name = "PrivatePostsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9612
+name = "PrivatePostsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9614
+name = "NetPostsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9616
+name = "NetPostsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9618
+name = "SearchProtocol"
+type = "Char"
+size = 1
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9619
+name = "UploadsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x961B
+name = "UploadsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x961D
+name = "DownloadsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x961F
+name = "DownloadsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9621
+name = "UploadKBLow"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9625
+name = "UploadKBHigh"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9629
+name = "DownloadKBLow"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x962D
+name = "DownloadKBHigh"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9631
+name = "FilePointsLow"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9635
+name = "FilePointsHigh"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9639
+name = "TotalTimeLow"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x963D
+name = "TotalTimeHigh"
+type = "LongInt"
+size = 4
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9641
+name = "CallsLow"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x9643
+name = "CallsHigh"
+type = "Word"
+size = 2
+unit = "SYSOP3"
+
+[[global]]
+offset = 0x00A6
+name = "CriticalErrorFound"
+type = "Boolean"
+size = 1
+unit = "INITP"
+
+[[global]]
+offset = 0x15BC
+name = "SkipPendingEvents"
+type = "Boolean"
+size = 1
+unit = "INITP"
+
+[[global]]
+offset = 0x1B74
+name = "DriveTableFile"
+type = "file of DriveRec"
+size = 128
+unit = "INITP"
+
+[[global]]
+offset = 0x0036
+name = "VideoModeNames"
+type = "array[0..3] of String[11]"
+size = 48
+unit = "INITP"
+
+[[global]]
+offset = 0x15BA
+name = "ExternalEventMinutes"
+type = "Integer"
+size = 2
+unit = "INITP"
+
+[[global]]
+offset = 0x15BD
+name = "DisablePathResolution"
+type = "Boolean"
+size = 1
+unit = "INITP"
+
+[[global]]
+offset = 0x15BE
+name = "OverrideNode"
+type = "Boolean"
+size = 1
+unit = "INITP"
+
+[[global]]
+offset = 0x15C0
+name = "ConnectSuffix"
+type = "String[50]"
+size = 51
+unit = "INITP"
+
+[[global]]
+offset = 0x1F74
+name = "ModemFile"
+type = "file of ModemRec"
+size = 128
+unit = "INITP"
+
+[[global]]
+offset = 0x2074
+name = "NetworkFile"
+type = "file of NetworkRec"
+size = 128
+unit = "INITP"
+
+[[global]]
+offset = 0x1EF4
+name = "SysopMacroFile"
+type = "file of SMacroRec"
+size = 128
+unit = "INITP"
+
+[[global]]
+offset = 0xD507
+name = "PostingAKA"
+type = "Byte"
+size = 1
+unit = "MAILWRIT"
+comment = "Selected 1-based NETWORK.DAT originating address for a new message."
+
+[[global]]
+offset = 0xD09C
+name = "MailRecipient"
+type = "UserRec"
+size = 694
+unit = "MAILWRIT"
+comment = "User record used to resolve local recipient names and mailbox forwarding."
+
+[[global]]
+offset = 0x9706
+name = "MessageTextLength"
+type = "LongInt"
+size = 4
+unit = "MAILWRIT"
+comment = "Length of the composed message before adding tear lines and other transport text."
+
+[[global]]
+offset = 0x96D2
+name = "PendingEditorInput"
+type = "String[50]"
+size = 51
+unit = "MAILWRIT"
+comment = "Queued line-editor input, consumed a character at a time."
+
+[[global]]
+offset = 0x970A
+name = "CrossPostCount"
+type = "Byte"
+size = 1
+unit = "MAILWRIT"
+comment = "Number of additional areas selected for the current post."
+
+[[global]]
+offset = 0x970B
+name = "CopyRecipientCount"
+type = "Byte"
+size = 1
+unit = "MAILWRIT"
+comment = "Number of carbon-copy recipients for the current post."
+
+[[global]]
+offset = 0x970C
+name = "CrossPostAreas"
+type = "array[1..10] of CrossPostArea"
+size = 410
+unit = "MAILWRIT"
+comment = "Message area indices, display numbers and names for cross-posting."
+
+[[global]]
+offset = 0x98A6
+name = "CopyRecipients"
+type = "array[1..20] of CopyRecipient"
+size = 1260
+unit = "MAILWRIT"
+comment = "Recipient names and netmail addresses for carbon copies."
+
+
+[[global]]
+offset = 0x05F6
+name = "SysOpLogModes"
+type = "array[0..2] of String[12]"
+size = 39
+unit = "SYSOPCFG"
+comment = "Typed constant labeling the SysOp log output destinations."
+
+[[global]]
+offset = 0x061E
+name = "ChatCaptureModes"
+type = "array[0..1] of String[12]"
+size = 26
+unit = "SYSOPCFG"
+comment = "Typed constant labeling the two automatic chat capture modes."
+
+[[global]]
+offset = 0x0638
+name = "WFCColorKeys"
+type = "String[10]"
+size = 11
+unit = "SYSOPCFG"
+comment = "Typed constant mapping WFC color indices to menu keys."
+
+[[global]]
+offset = 0x0644
+name = "SwapModeLabels"
+type = "array[0..2] of String[4]"
+size = 15
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x0654
+name = "DownloadCheckLabels"
+type = "array[0..2] of String[11]"
+size = 36
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x0678
+name = "GIFSpecLabels"
+type = "array[0..1] of String[9]"
+size = 20
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x068C
+name = "UploadTestLabels"
+type = "array[0..2] of String[16]"
+size = 51
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x06C0
+name = "ScreenSizeLabels"
+type = "array[0..3] of String[21]"
+size = 88
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x0718
+name = "CountryPrompts"
+type = "array[0..3] of String[6]"
+size = 28
+unit = "SYSOPCFG"
+
+[[global]]
+offset = 0x0734
+name = "MacroKeys"
+type = "String[10]"
+size = 11
+unit = "SYSOPCFG"
+comment = "Typed constant mapping the F1-F10 macro slots to menu keys."
