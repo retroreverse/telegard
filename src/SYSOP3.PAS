@@ -401,7 +401,7 @@ var
     Vote: VoteRec;
     I: Integer;
   begin
-    OpenFile(VoteFile, $12, SizeOf(VoteRec));
+    OpenFile(VoteFile, 18, SizeOf(VoteRec));
     {$I+}
     for I := 1 to numvoteqs do
       if User.vote[I] > 0 then
@@ -791,7 +791,7 @@ var
   end;
 
 begin
-  OpenFile(UserFile, $42, SizeOf(UserRec));
+  OpenFile(UserFile, 66, SizeOf(UserRec));
   {$I+}
   if UserNum = CurrentUserNum then
   begin
@@ -972,7 +972,7 @@ begin
           Matches := 0;
           for RecordNum := 0 to UserCount - 1 do
           begin
-            OpenFile(UserFile, $40, SizeOf(UserRec));
+            OpenFile(UserFile, 64, SizeOf(UserRec));
             {$I+}
             Seek(UserFile, RecordNum);
             Read(UserFile, User);
@@ -1041,7 +1041,7 @@ begin
         begin
           if Changed then
           begin
-            OpenFile(UserFile, $41, SizeOf(UserRec));
+            OpenFile(UserFile, 65, SizeOf(UserRec));
             {$I+}
             Seek(UserFile, UserNum);
             Write(UserFile, User);
@@ -1054,7 +1054,7 @@ begin
           RecordNum := finduser(Text);
           if RecordNum > -1 then UserNum := RecordNum
           else pausemsg('User not found.');
-          OpenFile(UserFile, $40, SizeOf(UserRec));
+          OpenFile(UserFile, 64, SizeOf(UserRec));
           {$I+}
           Seek(UserFile, UserNum);
           Read(UserFile, User);
@@ -1068,7 +1068,7 @@ begin
         begin
           if Changed then
           begin
-            OpenFile(UserFile, $41, SizeOf(UserRec));
+            OpenFile(UserFile, 65, SizeOf(UserRec));
             {$I+}
             Seek(UserFile, UserNum);
             Write(UserFile, User);
@@ -1084,7 +1084,7 @@ begin
           repeat
             if (Key = ']') or (Key = '}') then Inc(UserNum);
             if (Key = '[') or (Key = '{') then Dec(UserNum);
-            OpenFile(UserFile, $40, SizeOf(UserRec));
+            OpenFile(UserFile, 64, SizeOf(UserRec));
             {$I+}
             if UserNum >= FileSize(UserFile) then UserNum := 0;
             if UserNum < 0 then UserNum := FileSize(UserFile) - 1;
@@ -1103,7 +1103,7 @@ begin
   until (Key = 'Q') or HangUp;
   if Changed then
   begin
-    OpenFile(UserFile, $41, SizeOf(UserRec));
+    OpenFile(UserFile, 65, SizeOf(UserRec));
     {$I+}
     Seek(UserFile, UserNum);
     Write(UserFile, User);

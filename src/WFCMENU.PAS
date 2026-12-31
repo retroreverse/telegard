@@ -210,7 +210,7 @@ begin
     else DrawModemReplies;
 
     DrawBorder(1, 12, 20, 24, Config.WFC[4], Config.WFC[5], Config.WFC[6], 'Statistics');
-    OpenFile(HistoryFile, $40, SizeOf(HistoryRec));
+    OpenFile(HistoryFile, 64, SizeOf(HistoryRec));
     Seek(HistoryFile, FileSize(HistoryFile) - 1);
     Read(HistoryFile, History);
     Close(HistoryFile);
@@ -645,7 +645,7 @@ end;
 
 procedure SaveWaitingUser;
 begin
-  OpenFile(UserFile, $41, SizeOf(UserRec));
+  OpenFile(UserFile, 65, SizeOf(UserRec));
   Seek(UserFile, wfcuser);
   Write(UserFile, ThisUser);
   Close(UserFile);
@@ -653,7 +653,7 @@ end;
 
 procedure loadsysop;
 begin
-  OpenFile(UserFile, $40, SizeOf(UserRec));
+  OpenFile(UserFile, 64, SizeOf(UserRec));
   Seek(UserFile, wfcuser);
   Read(UserFile, ThisUser);
   CurrentUserNum := wfcuser;
@@ -1202,7 +1202,7 @@ begin
       RemoteSession := True;
     end;
     update_nodeid(NodeNumber, 3);
-    update_node(NodeNumber, LangStr($76F), LangStr($76F), '', LangStr($770), 0, IncomingBaud, -1);
+    update_node(NodeNumber, LangStr(1903), LangStr(1903), '', LangStr(1904), 0, IncomingBaud, -1);
     chatt := 0;
     shutupchatcall := False;
     chatcall := False;
@@ -1222,7 +1222,7 @@ begin
         repeat
           if ltime - LastConnectPrompt >= 1 then
           begin
-            pr1(mci(LangStr($67)));
+            pr1(mci(LangStr(103)));
             LastConnectPrompt := ltime;
           end;
           if not Com_Rx_Empty then LoginKey := Com_Rx;
@@ -1245,17 +1245,17 @@ begin
     SetCursor(True);
     if WaitingBaudText <> 'KB' then
     begin
-      lprintn($66);
-      if TransferRateBoost then lprintn($65);
+      lprintn(102);
+      if TransferRateBoost then lprintn(101);
       if (value(WaitingBaudText) < Config.MinBaud) or
         (value(WaitingBaudText) < NodeData.LogonBPS) then
       begin
-        lprintn($68);
+        lprintn(104);
         sl1('Caller did not meet minimum baudrate.');
         HangUp := True;
       end;
     end
-    else lprintn($64);
+    else lprintn(100);
   end;
   if CurrentUserNum <> -1 then SaveWaitingUser;
   CurrentUserNum := -1;

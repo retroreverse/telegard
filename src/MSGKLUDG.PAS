@@ -152,14 +152,14 @@ begin
     else
     begin
       sprint(replicate(' ', Abs(Width)) + Line);
-      if jkillfiles in P^.Header.Attribute then lprintn($510);
+      if jkillfiles in P^.Header.Attribute then lprintn(1296);
     end;
   end;
 end;
 
 function subjprefix(S: String; B: Boolean): String;
 begin
-  subjprefix := aonoff(B, LangStr($403), LangStr($404)) + S;
+  subjprefix := aonoff(B, LangStr(1027), LangStr(1028)) + S;
 end;
 
 function msgattrs(P: PJamBuffer): String;
@@ -194,7 +194,7 @@ var
     begin
       clearparams;
       setparam(1, expname);
-      lprintn($573);
+      lprintn(1395);
       Exporting := False;
       abort := True;
     end;
@@ -356,32 +356,32 @@ begin
   S := '';
   if P^.Header.ReplyTo > 0 then S := S + cstrl(P^.Header.ReplyTo) + ' <';
   if (P^.Header.ReplyTo > 0) or (P^.Header.Reply1st > 0) then S := S + '-'
-  else S := LangStr($402);
+  else S := LangStr(1026);
   if P^.Header.Reply1st > 0 then S := S + '> ' + cstrl(P^.Header.Reply1st);
   setparam(4, S);
   setparam(5, msgattrs(P));
   setparam(6, msgdate(P));
-  if Deleted then setparam(7, LangStr($401));
-  S := LangStr($406);
+  if Deleted then setparam(7, LangStr(1025));
+  S := LangStr(1030);
   lprintacr(S);
-  S := LangStr($407);
+  S := LangStr(1031);
   lprintacr(S);
-  S := LangStr($408);
+  S := LangStr(1032);
   lprintacr(S);
-  S := LangStr($409);
+  S := LangStr(1033);
   lprintacr(S);
   S := msgsubj(P);
   if S <> '' then
   begin
-    S := LangStr($40C);
+    S := LangStr(1036);
     lprintacr(S);
   end;
-  showattach(P, False, $40D);
-  S := LangStr($40F);
+  showattach(P, False, 1037);
+  S := LangStr(1039);
   lprintacr(S);
   if msglen > 65535 then
   begin
-    S := LangStr($430);
+    S := LangStr(1072);
     lprintacr(S);
     ExportLine(mci(S));
   end;

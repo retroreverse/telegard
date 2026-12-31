@@ -110,7 +110,7 @@ end;
 
 procedure SquishGetRange;
 begin
-  OpenFile(SquishDataFile, $40, 1);
+  OpenFile(SquishDataFile, 64, 1);
   BlockRead(SquishDataFile, SquishBase, SizeOf(SquishBase));
   lomsg := 1;
   himsg := SquishBase.NumMsgs;
@@ -124,7 +124,7 @@ var
 begin
   Locked := False;
   Assign(SquishDataFile, SquishDirectory + FileName + '.SQD');
-  OpenFile(SquishDataFile, $42, 1);
+  OpenFile(SquishDataFile, 66, 1);
   {$I+}
   if IOResult = 2 then
   begin
@@ -154,15 +154,15 @@ begin
   Close(SquishDataFile);
   if Locked then funlock(SquishDataFile, 0, 1);
   Assign(SquishIndexFile, SquishDirectory + FileName + '.SQI');
-  OpenFile(SquishIndexFile, $40, SizeOf(SquishIndex));
+  OpenFile(SquishIndexFile, 64, SizeOf(SquishIndex));
   if IOResult = 2 then Rewrite(SquishIndexFile);
   Close(SquishIndexFile);
   Assign(SquishLastReadFile, SquishDirectory + FileName + '.SQL');
-  OpenFile(SquishLastReadFile, $40, SizeOf(LongInt));
+  OpenFile(SquishLastReadFile, 64, SizeOf(LongInt));
   if IOResult = 2 then Rewrite(SquishLastReadFile);
   Close(SquishLastReadFile);
   Assign(MsgScanFile, SquishDirectory + FileName + '.MSI');
-  OpenFile(MsgScanFile, $40, SizeOf(MsgScanRec));
+  OpenFile(MsgScanFile, 64, SizeOf(MsgScanRec));
   if IOResult = 2 then Rewrite(MsgScanFile);
   Close(MsgScanFile);
   {$I-}
@@ -258,8 +258,8 @@ var
   Offset: LongInt;
   Reserved: LongInt; { Retained in the retail stack frame. }
 begin
-  OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
-  OpenFile(SquishDataFile, $42, 1);
+  OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
+  OpenFile(SquishDataFile, 66, 1);
   {$I+}
   if flock(SquishDataFile, 0, 1) then
   begin
@@ -318,7 +318,7 @@ procedure SquishFindLastRead;
 var
   UserIndex, LastRead: LongInt;
 begin
-  OpenFile(SquishLastReadFile, $42, SizeOf(LongInt));
+  OpenFile(SquishLastReadFile, 66, SizeOf(LongInt));
   {$I+}
   LastRead := 0;
   UserIndex := FileSize(SquishLastReadFile);
@@ -331,7 +331,7 @@ begin
   Seek(SquishLastReadFile, ThisUser.userID - 1);
   Read(SquishLastReadFile, LastRead);
   Close(SquishLastReadFile);
-  OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+  OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   if FileSize(SquishIndexFile) > 0 then
   begin
     repeat
@@ -349,7 +349,7 @@ procedure SquishUpdateLastRead;
 var
   LastRead: LongInt;
 begin
-  OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+  OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   {$I+}
   if himsg = 0 then LastRead := 0
   else if mlastread < lomsg then
@@ -373,7 +373,7 @@ begin
     LastRead := SquishIndex.MsgID;
   end;
   Close(SquishIndexFile);
-  OpenFile(SquishLastReadFile, $41, SizeOf(LongInt));
+  OpenFile(SquishLastReadFile, 65, SizeOf(LongInt));
   Seek(SquishLastReadFile, ThisUser.userID - 1);
   Write(SquishLastReadFile, LastRead);
   Close(SquishLastReadFile);
@@ -387,12 +387,12 @@ var
   Ch: Char;
 begin
   curmsg := -1;
-  OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+  OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   {$I+} Seek(SquishIndexFile, Msg - 1); {$I-}
   BlockRead(SquishIndexFile, SquishIndex, 1);
   if (IOResult = 0) and (SquishIndex.MsgPtr > -1) then
   begin
-    OpenFile(SquishDataFile, $42, 1);
+    OpenFile(SquishDataFile, 66, 1);
     {$I+}
     if flock(SquishDataFile, 0, 1) then
     begin
@@ -472,7 +472,7 @@ begin
   SquishReadHeader(Msg);
   if curmsg > -1 then
   begin
-    OpenFile(SquishDataFile, $42, 1);
+    OpenFile(SquishDataFile, 66, 1);
     {$I+}
     if flock(SquishDataFile, 0, 1) then
     begin
@@ -597,11 +597,11 @@ begin
   if 31 in mheader^.Attr then DeleteSquishMessage(Msg)
   else
   begin
-    OpenFile(SquishDataFile, $42, 1);
+    OpenFile(SquishDataFile, 66, 1);
     {$I+}
     if flock(SquishDataFile, 0, 1) then
     begin
-      OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+      OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
       Seek(SquishIndexFile, Msg - 1);
       BlockRead(SquishIndexFile, SquishIndex, 1);
       Offset := SquishIndex.MsgPtr;
@@ -638,7 +638,7 @@ var
   Remaining, Limit: LongInt;
   Locked: Boolean;
 begin
-  OpenFile(SquishDataFile, $42, 1);
+  OpenFile(SquishDataFile, 66, 1);
   {$I+}
   Locked := flock(SquishDataFile, 0, 1);
   BlockRead(SquishDataFile, SquishBase, SizeOf(SquishBase));
@@ -670,11 +670,11 @@ begin
   end;
   FillChar(SquishMessage, SizeOf(SquishMessage), 0);
   MakeSquishHeader(PJamBuffer(msgptr), ControlLength);
-  OpenFile(SquishDataFile, $42, 1);
+  OpenFile(SquishDataFile, 66, 1);
   {$I+}
   if flock(SquishDataFile, 0, 1) then
   begin
-    OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+    OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
     BlockRead(SquishDataFile, SquishBase, SizeOf(SquishBase));
     Index := FileSize(SquishIndexFile);
     if Index <> 0 then
@@ -742,11 +742,11 @@ var
   Reply: Integer;
   MsgOffset, ParentOffset: LongInt;
 begin
-  OpenFile(SquishDataFile, $42, 1);
+  OpenFile(SquishDataFile, 66, 1);
   {$I+}
   if flock(SquishDataFile, 0, 1) then
   begin
-    OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+    OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
     Seek(SquishIndexFile, Msg - 1);
     BlockRead(SquishIndexFile, SquishIndex, 1);
     MsgOffset := SquishIndex.MsgPtr;
@@ -799,7 +799,7 @@ var
   Index, Count: Integer;
   Matches: LongInt;
 begin
-  OpenFile(SquishIndexFile, $42, SizeOf(SquishIndex));
+  OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   {$I+}
   Count := 1;
   Matches := 0;

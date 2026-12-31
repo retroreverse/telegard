@@ -84,8 +84,8 @@ end;
 
 procedure JamGetRange;
 begin
-  OpenFile(JamHeaderFile, $40, 1);
-  OpenFile(JamIndexFile, $40, 1);
+  OpenFile(JamHeaderFile, 64, 1);
+  OpenFile(JamIndexFile, 64, 1);
   BlockRead(JamHeaderFile, JamInfo, SizeOf(JamInfo));
   lomsg := JamInfo.BaseMsgNum + 0;
   himsg := FileSize(JamIndexFile) div SizeOf(JamIndexRec) - 1 + JamInfo.BaseMsgNum;
@@ -96,7 +96,7 @@ end;
 procedure JamOpen(FileName: String);
 begin
   Assign(JamHeaderFile, JamDirectory + FileName + '.JHR');
-  OpenFile(JamHeaderFile, $42, 1);
+  OpenFile(JamHeaderFile, 66, 1);
   if IOResult = 2 then
   begin
     {$I+}
@@ -113,28 +113,28 @@ begin
   end;
   {$I+} Close(JamHeaderFile); {$I-}
   Assign(JamTextFile, JamDirectory + FileName + '.JDT');
-  OpenFile(JamTextFile, $40, 1);
+  OpenFile(JamTextFile, 64, 1);
   if IOResult = 2 then
   begin
     {$I+} Rewrite(JamTextFile, 1); {$I-}
   end;
   {$I+} Close(JamTextFile); {$I-}
   Assign(JamIndexFile, JamDirectory + FileName + '.JDX');
-  OpenFile(JamIndexFile, $40, SizeOf(JamIndexRec));
+  OpenFile(JamIndexFile, 64, SizeOf(JamIndexRec));
   if IOResult = 2 then
   begin
     {$I+} Rewrite(JamIndexFile); {$I-}
   end;
   {$I+} Close(JamIndexFile); {$I-}
   Assign(JamLastReadFile, JamDirectory + FileName + '.JLR');
-  OpenFile(JamLastReadFile, $40, SizeOf(JamReadRec));
+  OpenFile(JamLastReadFile, 64, SizeOf(JamReadRec));
   if IOResult = 2 then
   begin
     {$I+} Rewrite(JamLastReadFile); {$I-}
   end;
   {$I+} Close(JamLastReadFile); {$I-}
   Assign(MsgScanFile, JamDirectory + FileName + '.MSI');
-  OpenFile(MsgScanFile, $40, SizeOf(MsgScanRec));
+  OpenFile(MsgScanFile, 64, SizeOf(MsgScanRec));
   if IOResult = 2 then
   begin
     {$I+} Rewrite(MsgScanFile); {$I-}
@@ -147,7 +147,7 @@ var
   UserName: String[50];
   Index, NameCRC: LongInt;
 begin
-  OpenFile(JamLastReadFile, $42, SizeOf(JamReadRec));
+  OpenFile(JamLastReadFile, 66, SizeOf(JamReadRec));
   {$I+}
   JamLastRead.UserID := 0;
   Index := 0;
@@ -182,7 +182,7 @@ procedure JamUpdateLastRead;
 var
   SearchName: String[50];
 begin
-  OpenFile(JamLastReadFile, $42, SizeOf(JamReadRec));
+  OpenFile(JamLastReadFile, 66, SizeOf(JamReadRec));
   {$I+}
   JamLastRead.UserID := 0;
   if FileSize(JamLastReadFile) > 0 then
@@ -204,13 +204,13 @@ procedure JamReadHeader(Msg: LongInt);
 var
   FileName: String[105];
 begin
-  OpenFile(JamIndexFile, $40, 1);
+  OpenFile(JamIndexFile, 64, 1);
   {$I+} Seek(JamIndexFile, (Msg - JamInfo.BaseMsgNum) * SizeOf(JamIndexRec)); {$I-}
   BlockRead(JamIndexFile, JamIndex, SizeOf(JamIndex));
   curmsg := -1;
   if (IOResult = 0) and (JamIndex.HdrOffset > -1) then
   begin
-    OpenFile(JamHeaderFile, $40, 1);
+    OpenFile(JamHeaderFile, 64, 1);
     {$I+}
     Seek(JamHeaderFile, JamIndex.HdrOffset);
     BlockRead(JamHeaderFile, PJamBuffer(mheader)^.Header, SizeOf(JamHdrRec));
@@ -236,7 +236,7 @@ begin
   JamReadHeader(Msg);
   if curmsg > -1 then
   begin
-    OpenFile(JamTextFile, $40, 1);
+    OpenFile(JamTextFile, 64, 1);
     {$I+} Seek(JamTextFile, PJamBuffer(mheader)^.Header.TextOffset); {$I-}
     msglen := PJamBuffer(mheader)^.Header.TextLen;
     BlockRead(JamTextFile, msgbuf^, msglen);
@@ -250,11 +250,11 @@ var
   Recipient: String[100];
   OldHeader: LongInt;
 begin
-  OpenFile(JamHeaderFile, $42, 1);
+  OpenFile(JamHeaderFile, 66, 1);
   {$I+}
   if flock(JamHeaderFile, 0, 1) then
   begin
-    OpenFile(JamIndexFile, $42, 1);
+    OpenFile(JamIndexFile, 66, 1);
     BlockRead(JamHeaderFile, JamInfo, SizeOf(JamInfo));
     Seek(JamIndexFile, (Msg - JamInfo.BaseMsgNum) * SizeOf(JamIndexRec));
     BlockRead(JamIndexFile, JamIndex, SizeOf(JamIndex));
@@ -300,13 +300,13 @@ procedure JamAddMessage(Msg: LongInt; var ResultNum: LongInt);
 var
   Recipient: String[100];
 begin
-  OpenFile(JamHeaderFile, $42, 1);
+  OpenFile(JamHeaderFile, 66, 1);
   {$I+}
   if flock(JamHeaderFile, 0, 1) then
   begin
     BlockRead(JamHeaderFile, JamInfo, SizeOf(JamInfo));
-    OpenFile(JamIndexFile, $42, 1);
-    OpenFile(JamTextFile, $42, 1);
+    OpenFile(JamIndexFile, 66, 1);
+    OpenFile(JamTextFile, 66, 1);
     Msg := FileSize(JamIndexFile) div SizeOf(JamIndexRec) + JamInfo.BaseMsgNum;
     Seek(JamIndexFile, FileSize(JamIndexFile));
     JamIndex.HdrOffset := FileSize(JamHeaderFile);
@@ -343,12 +343,12 @@ procedure JamLinkReply(Msg, Parent: LongInt);
 var
   ReplyIndex: LongInt; { retained local in the retail stack frame }
 begin
-  OpenFile(JamHeaderFile, $42, 1);
+  OpenFile(JamHeaderFile, 66, 1);
   {$I+}
   if flock(JamHeaderFile, 0, 1) then
   begin
     BlockRead(JamHeaderFile, JamInfo, SizeOf(JamInfo));
-    OpenFile(JamIndexFile, $42, 1);
+    OpenFile(JamIndexFile, 66, 1);
     Seek(JamIndexFile, (Msg - JamInfo.BaseMsgNum) * SizeOf(JamIndexRec));
     BlockRead(JamIndexFile, JamIndex, SizeOf(JamIndex));
     Seek(JamHeaderFile, JamIndex.HdrOffset);
@@ -421,7 +421,7 @@ var
   ReadCount: Integer;
   Found: LongInt;
 begin
-  OpenFile(JamIndexFile, $42, 1);
+  OpenFile(JamIndexFile, 66, 1);
   {$I+}
   ReadCount := 1;
   Found := 0;

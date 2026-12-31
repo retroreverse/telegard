@@ -41,9 +41,9 @@ end;
 procedure newuser;
 const
   { The retail reader uses these offsets in the 3.01 user record. }
-  UserLineLen = $1C4;
-  UserPageLen = $1C5;
-  UserReserved2 = $1C8;
+  UserLineLen = 452;
+  UserPageLen = 453;
+  UserReserved2 = 456;
 type
   TUserBytes = array[0..SizeOf(UserRec) - 1] of Byte;
 var
@@ -55,7 +55,7 @@ begin
   RegisteringUser := True;
   sl1('`0C *** `0BNew User`0C ***');
   printf('NEWUSER');
-  if pynq(LangStr($6E), True) then printf('NEWUSER1')
+  if pynq(LangStr(110), True) then printf('NEWUSER1')
   else HangUp := True;
   SavedUser := ThisUser;
   FillChar(ThisUser, SizeOf(ThisUser), 0);
@@ -88,21 +88,21 @@ begin
   begin
     Done := False;
     repeat
-      lprintn($6F);
-      twocol('A', LangStr($71), True, 'N', LangStr($7E), True);
-      twocol('B', LangStr($72), Config.AllowAlias, 'O', LangStr($7F), True);
-      twocol('C', LangStr($73), True, 'P', LangStr($80), True);
-      twocol('D', LangStr($74), Config.MailAddress, 'Q', LangStr($81), Config.Language = '');
-      twocol('E', LangStr($75), True, 'R', LangStr($82), Config.FSE = 0);
-      twocol('F', LangStr($76), Config.MailAddress, 'S', LangStr($83), Config.DateFmt = 0);
-      twocol('G', LangStr($77), Config.DataPh, 'T', LangStr($84), Config.Pause = 0);
-      twocol('H', LangStr($78), Config.VoicePh, 'U', LangStr($85), Config.ClrScr = 0);
-      twocol('I', LangStr($79), Config.DOB, 'V', LangStr($86), Config.FlInput = 0);
-      twocol('J', LangStr($7A), Config.Gender, 'W', LangStr($87), Config.Hotkeys = 0);
-      twocol('K', LangStr($7B), True, 'X', LangStr($88), True);
-      twocol('L', LangStr($7C), True, ' ', '', False);
-      twocol('M', LangStr($7D), True, ' ', '', False);
-      lpromptn($70);
+      lprintn(111);
+      twocol('A', LangStr(113), True, 'N', LangStr(126), True);
+      twocol('B', LangStr(114), Config.AllowAlias, 'O', LangStr(127), True);
+      twocol('C', LangStr(115), True, 'P', LangStr(128), True);
+      twocol('D', LangStr(116), Config.MailAddress, 'Q', LangStr(129), Config.Language = '');
+      twocol('E', LangStr(117), True, 'R', LangStr(130), Config.FSE = 0);
+      twocol('F', LangStr(118), Config.MailAddress, 'S', LangStr(131), Config.DateFmt = 0);
+      twocol('G', LangStr(119), Config.DataPh, 'T', LangStr(132), Config.Pause = 0);
+      twocol('H', LangStr(120), Config.VoicePh, 'U', LangStr(133), Config.ClrScr = 0);
+      twocol('I', LangStr(121), Config.DOB, 'V', LangStr(134), Config.FlInput = 0);
+      twocol('J', LangStr(122), Config.Gender, 'W', LangStr(135), Config.Hotkeys = 0);
+      twocol('K', LangStr(123), True, 'X', LangStr(136), True);
+      twocol('L', LangStr(124), True, ' ', '', False);
+      twocol('M', LangStr(125), True, ' ', '', False);
+      lpromptn(112);
       onek(Key, 'ABCDEFGHIJKLMNOPQRSTUVXZ'^M);
       { Choices retain the original display and dispatch order. }
       case Key of
@@ -136,9 +136,9 @@ begin
   end;
   if not HangUp then
   begin
-    lpromptn($89);
+    lpromptn(137);
     inchistory(19, 1);
-    OpenFile(UserFile, $12, SizeOf(UserRec));
+    OpenFile(UserFile, 18, SizeOf(UserRec));
     {$I+}
     CurrentUserNum := FileSize(UserFile);
     NextUserID(ThisUser.UserID);
@@ -151,11 +151,11 @@ begin
     if allcaps(ThisUser.Name) <> allcaps(ThisUser.RealName) then
       AddUserIdx(ThisUser.RealName, CurrentUserNum);
     newcomptables;
-    lprintn($8A);
+    lprintn(138);
     if Config.ScanPhone then
     begin
-      lprintn($8B);
-      OpenFile(UserFile, $40, SizeOf(UserRec));
+      lprintn(139);
+      OpenFile(UserFile, 64, SizeOf(UserRec));
       Duplicate := False;
       I := 0;
       {$I+}
@@ -177,7 +177,7 @@ begin
         {$I+}
       end;
       {$I-}
-      if Duplicate then lprintn($8C);
+      if Duplicate then lprintn(140);
       {$I+} Close(UserFile); {$I-}
     end;
     nl;

@@ -28,7 +28,7 @@ var
   I: Integer;
 begin
   syslog('* Inserted new language');
-  OpenFile(LangFile, $12, SizeOf(LanguageRec));
+  OpenFile(LangFile, 18, SizeOf(LanguageRec));
   for I := LanguageCount - 1 downto Before do
   begin
     Seek(LangFile, I);
@@ -53,7 +53,7 @@ procedure lepi(Source, Before: Integer);
 var
   I: Integer;
 begin
-  OpenFile(LangFile, $12, SizeOf(LanguageRec));
+  OpenFile(LangFile, 18, SizeOf(LanguageRec));
   syslog('* Inserted new language (copied)');
   for I := LanguageCount - 1 downto Before do
   begin
@@ -74,7 +74,7 @@ procedure led(Index: Integer);
 var
   I: Integer;
 begin
-  OpenFile(LangFile, $10, SizeOf(LanguageRec));
+  OpenFile(LangFile, 16, SizeOf(LanguageRec));
   Seek(LangFile, Index);
   Read(LangFile, EditLanguage);
   Close(LangFile);
@@ -86,14 +86,14 @@ begin
     syslog('* Deleted language: `0E' + EditLanguage.Desc);
     for I := Index to LanguageCount - 2 do
     begin
-      OpenFile(LangFile, $12, SizeOf(LanguageRec));
+      OpenFile(LangFile, 18, SizeOf(LanguageRec));
       Seek(LangFile, I + 1);
       Read(LangFile, EditLanguage);
       Seek(LangFile, I);
       Write(LangFile, EditLanguage);
       Close(LangFile);
     end;
-    OpenFile(LangFile, $12, SizeOf(LanguageRec));
+    OpenFile(LangFile, 18, SizeOf(LanguageRec));
     Seek(LangFile, LanguageCount - 1);
     Truncate(LangFile);
     Close(LangFile);
@@ -106,7 +106,7 @@ var
   I, Step, Count: Integer;
   Other: LanguageRec;
 begin
-  OpenFile(LangFile, $12, SizeOf(LanguageRec));
+  OpenFile(LangFile, 18, SizeOf(LanguageRec));
   Seek(LangFile, Source);
   Read(LangFile, EditLanguage);
   Count := FileSize(LangFile);
@@ -140,7 +140,7 @@ var
   ReservedD: Byte;
 begin
   Key := ' ';
-  OpenFile(LangFile, $40, SizeOf(LanguageRec));
+  OpenFile(LangFile, 64, SizeOf(LanguageRec));
   Seek(LangFile, Index);
   Read(LangFile, EditLanguage);
   Close(LangFile);
@@ -180,7 +180,7 @@ begin
         EditLanguage.CheckMenus := pynq('`0CUse default menu path as fallback? [~&Y]: `0B', False);
       'Q':
         begin
-          OpenFile(LangFile, $11, SizeOf(LanguageRec));
+          OpenFile(LangFile, 17, SizeOf(LanguageRec));
           Seek(LangFile, Index);
           Write(LangFile, EditLanguage);
           Close(LangFile);
@@ -196,7 +196,7 @@ var
   Reserved: String; { Original frame slot. }
 begin
   Key := #0;
-  OpenFile(LangFile, $40, SizeOf(LanguageRec));
+  OpenFile(LangFile, 64, SizeOf(LanguageRec));
   LanguageCount := FileSize(LangFile);
   Close(LangFile);
   repeat
@@ -209,7 +209,7 @@ begin
       abort := False;
       while (not HangUp) and ((not abort) and (Index < LanguageCount)) do
       begin
-        OpenFile(LangFile, $40, SizeOf(LanguageRec));
+        OpenFile(LangFile, 64, SizeOf(LanguageRec));
         Seek(LangFile, Index);
         Read(LangFile, EditLanguage);
         Close(LangFile);
@@ -254,7 +254,7 @@ begin
               lep(Index - 1, Destination - 1);
       'Q':
         begin
-          OpenFile(LangFile, $10, SizeOf(LanguageRec));
+          OpenFile(LangFile, 16, SizeOf(LanguageRec));
           while (Key = 'Q') and (not Eof(LangFile)) do
           begin
             Read(LangFile, EditLanguage);

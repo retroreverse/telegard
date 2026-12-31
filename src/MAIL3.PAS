@@ -116,8 +116,8 @@ var
   Moved, NoSpace, AllMoved: Boolean;
 begin
   Destination := '';
-  NodelistInputHelp := LangStr($50D);
-  inputpath(LangStr($50C), Destination, 40, True);
+  NodelistInputHelp := LangStr(1293);
+  inputpath(LangStr(1292), Destination, 40, True);
   if Destination <> '' then
   begin
     Index := 1;
@@ -153,9 +153,9 @@ begin
   Downloaded := False;
   repeat
     Selection := '';
-    lprintn($50E);
+    lprintn(1294);
     showattach(Header, True, -1);
-    inputmain(LangStr($507), Selection, ['0'..'9', LangChar($508, 1)], 0, 10, 1, 4);
+    inputmain(LangStr(1287), Selection, ['0'..'9', LangChar(1288, 1)], 0, 10, 1, 4);
     { The original tests the attachment name here and the selection at loop exit. }
     if (Selection <> '') and (Pos(LangChar($508, 1), Name) = 0) then
     begin
@@ -186,7 +186,7 @@ begin
               send1(Path, Name, ByteCount, 0, True, False, ThisUser.DefProtocol, Downloaded);
               Downloaded := True;
             end
-            else lprintn($50A);
+            else lprintn(1290);
           end;
         end;
         Inc(Index, Field^.DataLen + 8);
@@ -195,7 +195,7 @@ begin
     end;
   until HangUp or (Pos(LangChar($508, 1), Selection) <> 0);
   if Downloaded and toyou then
-    if pynq(LangStr($4FF), False) then killattach(Header, MsgNum);
+    if pynq(LangStr(1279), False) then killattach(Header, MsgNum);
 end;
 
 procedure browsetitles(var MsgNum: LongInt; A, B: Boolean);
@@ -211,13 +211,13 @@ begin
   LastShown := -1;
   if (mbinternet in CurrentMsgArea.MStatus) and (CurrentMsgArea.mbtype = 3) then
   begin
-    lprintn($436);
-    lprintn($437);
+    lprintn(1078);
+    lprintn(1079);
   end
   else
   begin
-    lprintn($433);
-    lprintn($434);
+    lprintn(1075);
+    lprintn(1076);
   end;
   while (((not HangUp) and (not abort)) and (ThisUser.PageLen - 3 > lil)) and Browsing do
   begin
@@ -237,14 +237,14 @@ begin
         begin
           clearparams;
           setparam(1, '');
-          if Deleted then setparam(1, LangStr($439))
+          if Deleted then setparam(1, LangStr(1081))
           else if toyou then
           begin
             if 3 in mheader^.Attr then setparam(1, LangStr($43A))
-            else setparam(1, LangStr($43C));
+            else setparam(1, LangStr(1084));
           end
-          else if fromyou then setparam(1, LangStr($43D))
-          else if isnew(MsgNum) then setparam(1, LangStr($43B));
+          else if fromyou then setparam(1, LangStr(1085))
+          else if isnew(MsgNum) then setparam(1, LangStr(1083));
           setparam(2, cstrl(MsgNum));
           setparam(3, subjprefix(msgfrom(mheader, False), fromyou));
           setparam(4, subjprefix(msgto(mheader, False), toyou));
@@ -253,7 +253,7 @@ begin
           setparam(7, fromaddr(PJamBuffer(mheader)));
           setparam(8, toaddr(PJamBuffer(mheader)));
           if (mbinternet in CurrentMsgArea.MStatus) and (CurrentMsgArea.mbtype = 3) then lprintn($438)
-          else lprintn($435);
+          else lprintn(1077);
           LastShown := MsgNum;
         end;
         wkey;
@@ -283,7 +283,7 @@ var
 begin
   Denied := False;
   if not aacs(CurrentMsgArea.PostACS) then Deny($514);
-  if rpost in ThisUser.AC then Deny($515);
+  if rpost in ThisUser.AC then Deny(1301);
   if CurrentMsgArea.mbtype = 2 then
   begin
     if (not aacs(Config.NormNetPost)) or (rpostnet in ThisUser.AC) then Deny($516);
@@ -309,13 +309,13 @@ begin
     syslog('+ Message posted on `0E' + CurrentMsgArea.Name + '`07');
   syslog('  To: `0A' + msgto(PJamBuffer(msgptr), CurrentMsgArea.mbtype = 2) + '`07');
   topscr;
-  if B then lprintn($51E);
+  if B then lprintn(1310);
   if CurrentMsgArea.mbtype = 2 then
   begin
     if (not (mbnocredit in CurrentMsgArea.MStatus)) and chargenet then
       Inc(ThisUser.Debit, NodelistRecord.Cost);
     Inc(ThisUser.NetPost);
-    inchistory($16, 1);
+    inchistory(22, 1);
     if CurrentMsgArea.MBFormat = 2 then
       makesem('NETMAIL.TGS' + '')
     else
@@ -331,12 +331,12 @@ begin
     if jprivate in PJamBuffer(msgptr)^.Header.Attribute then
     begin
       Inc(ThisUser.PrivPost);
-      inchistory($15, 1);
+      inchistory(21, 1);
     end
     else
     begin
       if not (mbnopubstat in CurrentMsgArea.MStatus) then Inc(ThisUser.PubPost);
-      inchistory($14, 1);
+      inchistory(20, 1);
     end;
   end;
 end;
@@ -465,7 +465,7 @@ var
     if MustDelete then
       if toyou and (not (31 in mheader^.Attr)) then
       begin
-        lprintn($51F);
+        lprintn(1311);
         CanLeaveMessage := False;
         ReadNext := True;
         Direction := 0;
@@ -505,18 +505,18 @@ var
     OriginalArea := board;
     OriginalAreaName := CurrentMsgArea.Name;
     if 31 in mheader^.Attr then
-      lprintn($527 + Action)
+      lprintn(1319 + Action)
     else
     begin
       Selected := False;
       repeat
         Area := -1;
         Answer := '';
-        inputmain(LangStr($52A + Action), Answer,
-          ['0'..'9', LangChar($52E, 1), LangChar($52E, 2)], 0, 3, 1, 0);
+        inputmain(LangStr(1322 + Action), Answer,
+          ['0'..'9', LangChar(1326, 1), LangChar(1326, 2)], 0, 3, 1, 0);
         if (Answer = LangChar($52E, 2)) or (Answer = '') then
           Selected := True
-        else if Answer = LangChar($52E, 1) then
+        else if Answer = LangChar(1326, 1) then
           mbaselist(False, False)
         else
         begin
@@ -560,7 +560,7 @@ var
           if Ok then
           begin
             inserttext(1, '----------------- b e g i n  f o r w a r d e d  m e s s a g e ----------------'#13 + '');
-            if pynq(LangStr($532), True) then
+            if pynq(LangStr(1330), True) then
             begin
               inserttext(1, #13 + '');
               if Action = 3 then
@@ -588,7 +588,7 @@ var
               newmix(-1, NewMessage);
               clearparams;
               setparam(1, cstrl(NewMessage));
-              lprintn($4D4);
+              lprintn(1236);
             end;
           end;
         end;
@@ -614,7 +614,7 @@ var
   type
     PReceiptHeader = ^TReceiptHeader;
     TReceiptHeader = record
-      Prefix: array[0..$27] of Byte;
+      Prefix: array[0..39] of Byte;
       Received: LongInt;
     end;
   var
@@ -672,7 +672,7 @@ begin
     nextmatch(L, B);
     if L > himsg then
     begin
-      lprintn($520);
+      lprintn(1312);
       LeaveReader := True;
     end;
   end;
@@ -752,10 +752,10 @@ begin
           begin
             if spd = 'KB' then
             begin
-              if pynq(LangStr($50B), True) then moveattach(PJamBuffer(mheader), L);
+              if pynq(LangStr(1291), True) then moveattach(PJamBuffer(mheader), L);
             end
             else
-              if pynq(LangStr($509), True) then getattach(PJamBuffer(mheader), L);
+              if pynq(LangStr(1289), True) then getattach(PJamBuffer(mheader), L);
             nl;
           end;
         MarkReceived;
@@ -771,22 +771,22 @@ begin
         if abort or (L = himsg) then
         begin
           AutoRead := False;
-          lprintn($522);
+          lprintn(1314);
         end;
       abort := False;
       ReadNext := False;
       if AutoRead or (Direction <> 0) then CommandLine := ''
       else
       begin
-        CommandLine := LangStr($4E4);
-        if aacs(CurrentMsgArea.SysOpACS) then CommandLine := CommandLine + LangStr($4E5);
-        if cso then CommandLine := CommandLine + LangStr($4E6);
+        CommandLine := LangStr(1252);
+        if aacs(CurrentMsgArea.SysOpACS) then CommandLine := CommandLine + LangStr(1253);
+        if cso then CommandLine := CommandLine + LangStr(1254);
         lil := 0;
         ReadNext := True;
         Direction := 0;
         if ltime - lastnodechk >= Config.NodeCheck then
           if checknodemsg(NodeNumber) then nl;
-        lpromptn($4E3);
+        lpromptn(1251);
         scaninput(CommandLine, CommandLine, True, True, 5);
       end;
       CommandKey := #0;
@@ -817,7 +817,7 @@ begin
           end
           else
           begin
-            lprintn($526);
+            lprintn(1318);
             Direction := 0;
             ReadNext := True;
           end;
@@ -828,7 +828,7 @@ begin
 
       { Command dispatch begins at $2B04. }
       if (LangChar($4E4, 1) = CommandKey) or
-         (LangChar($4E4, 6) = CommandKey) then
+         (LangChar(1252, 6) = CommandKey) then
       begin
         if CanLeaveMessage then
           if MustDelete then
@@ -838,21 +838,21 @@ begin
           end
           else
           begin
-            if LangChar($4E4, 1) = CommandKey then Done := True;
+            if LangChar(1252, 1) = CommandKey then Done := True;
             LeaveReader := True;
             nl;
           end;
       end
-      else if LangChar($4E4, 2) = CommandKey then
+      else if LangChar(1252, 2) = CommandKey then
       begin
-        for SelectedNumber := $4E7 to $4F0 do lprintn(SelectedNumber);
+        for SelectedNumber := 1255 to 1264 do lprintn(SelectedNumber);
         if aacs(CurrentMsgArea.SysOpACS) then
-          for SelectedNumber := $4F1 to $4F2 do lprintn(SelectedNumber);
+          for SelectedNumber := 1265 to 1266 do lprintn(SelectedNumber);
         if cso then
-          for SelectedNumber := $4F3 to $4F4 do lprintn(SelectedNumber);
-        lprintn($4F5);
+          for SelectedNumber := 1267 to 1268 do lprintn(SelectedNumber);
+        lprintn(1269);
       end
-      else if LangChar($4E4, 3) = CommandKey then
+      else if LangChar(1252, 3) = CommandKey then
       begin
         if CanLeaveMessage then
           if (B <> 1) and (L <= lomsg) then lprintn($537)
@@ -864,28 +864,28 @@ begin
             Backward := True;
           end;
       end
-      else if LangChar($4E4, 4) = CommandKey then
+      else if LangChar(1252, 4) = CommandKey then
       begin
         if (not PersonalScan) and (not PrivateArea) then
         begin
-          if pynq(LangStr($524), True) then
+          if pynq(LangStr(1316), True) then
           begin
             ReadNext := False;
             AutoRead := True;
             Direction := 1;
             abort := False;
-            lprintn($523);
+            lprintn(1315);
           end;
         end
-        else lprintn($525);
+        else lprintn(1317);
       end
-      else if LangChar($4E4, 5) = CommandKey then
+      else if LangChar(1252, 5) = CommandKey then
       begin
         ReadNext := False;
         Direction := 0;
       end
-      else if LangChar($4E5, 1) = CommandKey then ForwardMessage(2)
-      else if LangChar($4E4, 7) = CommandKey then
+      else if LangChar(1253, 1) = CommandKey then ForwardMessage(2)
+      else if LangChar(1252, 7) = CommandKey then
       begin
         Direction := 0;
         if 31 in mheader^.Attr then lprintn($53C)
@@ -899,21 +899,21 @@ begin
              ((CurrentMsgArea.MBPost <> 1) and toyou) then
           begin
             if CurrentMsgArea.MBFormat = 1 then SkipMessage := True
-            else SkipMessage := pynq(LangStr($53D), False);
+            else SkipMessage := pynq(LangStr(1341), False);
           end
-          else lprintn($53E);
+          else lprintn(1342);
           if SkipMessage then
             if (13 in mheader^.Attr) and (15 in mheader^.Attr) then
-              SkipMessage := pynq(LangStr($541), False);
+              SkipMessage := pynq(LangStr(1345), False);
           if SkipMessage then
           begin
             Include(mheader^.Attr, 31);
             syslog('* Message #' + cstrl(L) + ' deleted.');
-            lprintn($53F);
+            lprintn(1343);
             SkipMessage := (board = 0) and toyou;
             if SkipMessage then
             begin
-              if so then SkipMessage := pynq(LangStr($540), True);
+              if so then SkipMessage := pynq(LangStr(1344), True);
               if SkipMessage then notifyauthor('received' + '');
             end;
             if 0 in mheader^.Attr then
@@ -928,13 +928,13 @@ begin
         end;
         nl;
       end
-      else if LangChar($4E6, 1) = CommandKey then
+      else if LangChar(1254, 1) = CommandKey then
       begin
         if not (0 in mheader^.Attr) then lprintn($544)
         else
         begin
           SelectedNumber := searchuser(getsubfield(2, PJamBuffer(mheader)), False);
-          if SelectedNumber < 0 then lprintn($545)
+          if SelectedNumber < 0 then lprintn(1349)
           else
           begin
             SkipMessage := so;
@@ -944,19 +944,19 @@ begin
         end;
         nl;
       end
-      else if LangChar($4E4, 8) = CommandKey then
+      else if LangChar(1252, 8) = CommandKey then
       begin
         if aacs(CurrentMsgArea.SysOpACS) or (toyou and PrivateArea) then
           ForwardMessage(3)
-        else lprintn($533);
+        else lprintn(1331);
       end
-      else if LangChar($4E4, 9) = CommandKey then
+      else if LangChar(1252, 9) = CommandKey then
       begin
         mlastread := L;
         CloseBase := True;
-        lprintn($548);
+        lprintn(1352);
       end
-      else if LangChar($4E4, 10) = CommandKey then
+      else if LangChar(1252, 10) = CommandKey then
       begin
         if PersonalScan or MustDelete then lprintn($54B)
         else
@@ -965,17 +965,17 @@ begin
           L := himsg;
           mlastread := L;
           CloseBase := True;
-          lprintn($54C);
+          lprintn(1356);
         end;
       end
-      else if LangChar($4E5, 2) = CommandKey then
+      else if LangChar(1253, 2) = CommandKey then
       begin
         showkludge := not showkludge;
-        if showkludge then lprintn($54E)
-        else lprintn($54F);
+        if showkludge then lprintn(1358)
+        else lprintn(1359);
       end
-      else if LangChar($4E5, 3) = CommandKey then ForwardMessage(1)
-      else if LangChar($4E4, 11) = CommandKey then
+      else if LangChar(1253, 3) = CommandKey then ForwardMessage(1)
+      else if LangChar(1252, 11) = CommandKey then
       begin
         SelectedNumber := board;
         SkipMessage := False;
@@ -1022,12 +1022,12 @@ begin
         if board <> SelectedNumber then initbrd(SelectedNumber);
         nl;
       end
-      else if LangChar($4E4, 12) = CommandKey then
+      else if LangChar(1252, 12) = CommandKey then
       begin
         SelectedNumber := board;
         SavedLoadFlag := ScanAreaLoad;
         if ((CurrentMsgArea.mbtype = 1) or ((CurrentMsgArea.mbtype = 3) and (0 in mheader^.Attr))) and (board <> 0) then
-          if pynq(LangStr($555), False) then
+          if pynq(LangStr(1365), False) then
           begin
             ScanAreaLoad := True;
             initbrd(0);
@@ -1051,18 +1051,18 @@ begin
         ScanAreaLoad := SavedLoadFlag;
         nl;
       end
-      else if LangChar($4E4, 13) = CommandKey then
+      else if LangChar(1252, 13) = CommandKey then
       begin
         post(board);
         showmsg := True;
         nl;
       end
-      else if LangChar($4E4, 14) = CommandKey then
+      else if LangChar(1252, 14) = CommandKey then
       begin
         SelectedNumber := board;
         SavedLoadFlag := ScanAreaLoad;
         if ((CurrentMsgArea.mbtype = 1) or ((CurrentMsgArea.mbtype = 3) and (0 in mheader^.Attr))) and (board <> 0) then
-          if pynq(LangStr($555), False) then
+          if pynq(LangStr(1365), False) then
           begin
             ScanAreaLoad := True;
             initbrd(0);
@@ -1091,7 +1091,7 @@ begin
                 Include(mheader^.Attr, 31);
                 savemhead1(L);
                 SetDirectionAfterDelete;
-                lprintn($557);
+                lprintn(1367);
               end;
               if board = 0 then notifyauthor('replied to' + '');
             end;
@@ -1103,16 +1103,16 @@ begin
         ScanAreaLoad := SavedLoadFlag;
         nl;
       end
-      else if LangChar($4E4, 15) = CommandKey then
+      else if LangChar(1252, 15) = CommandKey then
       begin
         if (PersonalScan or (B = 6)) or (B = 5) then
         begin
           if (PrivateArea and (CurrentMsgArea.mbtype = 1)) and (B = 2) then PendingCommand := 2
-          else lprintn($55A);
+          else lprintn(1370);
         end
         else PendingCommand := 1;
       end
-      else if LangChar($4E4, 16) = CommandKey then
+      else if LangChar(1252, 16) = CommandKey then
       begin
         if not (31 in mheader^.Attr) then lprintn($55F)
         else if aacs(CurrentMsgArea.SysOpACS) or fromyou or
@@ -1120,23 +1120,23 @@ begin
         begin
           Exclude(mheader^.Attr, 31);
           syslog('* Message #' + cstrl(L) + ' restored.');
-          lprintn($560);
+          lprintn(1376);
           savemhead1(L);
         end
-        else sprint(LangStr($561));
+        else sprint(LangStr(1377));
       end
-      else if LangChar($4E6, 2) = CommandKey then
+      else if LangChar(1254, 2) = CommandKey then
       begin
         CommandLine := expname;
-        NodelistInputHelp := LangStr($56F);
-        inputset(LangStr($56E), CommandLine, 40,
+        NodelistInputHelp := LangStr(1391);
+        inputset(LangStr(1390), CommandLine, 40,
           ['!', '#'..'&', '(', ')', '-', '.', '0'..'9', ':', '@'..'Z', '\', '^', '_', '{', '}', '~']);
         if CommandLine <> '' then
         begin
           CommandLine := bslash(False, CommandLine);
-          stripcols := pynq(LangStr($570), True);
-          exphdr := pynq(LangStr($571), True);
-          if pynq(LangStr($572), True) then
+          stripcols := pynq(LangStr(1392), True);
+          exphdr := pynq(LangStr(1393), True);
+          if pynq(LangStr(1394), True) then
           begin
             expname := CommandLine;
             Assign(expfile, CommandLine);
@@ -1162,29 +1162,29 @@ begin
               Close(expfile);
               {$I-}
               setparam(1, expname);
-              lprintn($574);
+              lprintn(1396);
             end
-            else lprintn($573);
+            else lprintn(1395);
           end;
         end;
         nl;
       end
-      else if LangChar($4E4, 17) = CommandKey then
+      else if LangChar(1252, 17) = CommandKey then
       begin
         nl;
-        if CurrentMsgArea.ScanType = 2 then lprintn($3F9)
+        if CurrentMsgArea.ScanType = 2 then lprintn(1017)
         else
         begin
           MsgScanFlags.ReadNew := not MsgScanFlags.ReadNew;
           CloseBase := True;
-          if MsgScanFlags.ReadNew then lprintn($3F8)
-          else lprintn($3F7);
+          if MsgScanFlags.ReadNew then lprintn(1016)
+          else lprintn(1015);
           syslog('* ' + aonoff(MsgScanFlags.ReadNew, 'Added' + '', 'Removed' + '') +
             ' "`0E' + CurrentMsgArea.Name + '`07" from scan list');
         end;
         nl;
       end
-      else if LangChar($4E4, 18) = CommandKey then
+      else if LangChar(1252, 18) = CommandKey then
       begin
         stripcols := True;
         exphdr := True;
@@ -1196,12 +1196,12 @@ begin
         {$I-}
         ExtractMsgToFile(SkipMessage, L);
         setparam(1, CommandLine);
-        lprintn($574);
+        lprintn(1396);
         {$I+}
         Close(expfile);
         {$I-}
         Assign(ExportFile, expname);
-        OpenFile(ExportFile, $40, 1);
+        OpenFile(ExportFile, 64, 1);
         {$I+}
         AreaNumber := FileSize(ExportFile);
         Close(ExportFile);
@@ -1210,10 +1210,10 @@ begin
         kill(expname);
         nl;
       end
-      else if LangChar($4E5, 4) = CommandKey then
+      else if LangChar(1253, 4) = CommandKey then
       begin
         if (CurrentMsgArea.Anonymous = 3) and (getsubfield(2, PJamBuffer(mheader)) = LangStr($473)) then
-          lprintn($477)
+          lprintn(1143)
         else
         begin
           CommandLine := getkludge(2000, 'REALNAME: ' + '', PJamBuffer(mheader));
@@ -1222,17 +1222,17 @@ begin
             setkludge(2000, 'REALNAME: ' + '', '' + '', PJamBuffer(mheader));
             Delete(CommandLine, 1, 10);
             setsubfield(2, CommandLine, PJamBuffer(mheader));
-            lprintn($476);
+            lprintn(1142);
           end
           else doalias(PJamBuffer(mheader), CurrentMsgArea.Anonymous, True);
           savemhead(L);
         end;
         nl;
       end
-      else if LangChar($4E6, 3) = CommandKey then
+      else if LangChar(1254, 3) = CommandKey then
       begin
         if not (0 in mheader^.Attr) then lprintn($569)
-        else if CurrentMsgArea.mbtype = 1 then lprintn($56A)
+        else if CurrentMsgArea.mbtype = 1 then lprintn(1386)
         else
         begin
           SkipMessage := 4 in mheader^.Attr;
@@ -1240,8 +1240,8 @@ begin
           else Include(mheader^.Attr, 4);
           syslog('* Message #' + cstrl(L) + ' ' +
             aonoff(SkipMessage, 'no longer' + '', 'now' + '') + ' marked "sent".');
-          if SkipMessage then lprintn($56B)
-          else lprintn($56C);
+          if SkipMessage then lprintn(1387)
+          else lprintn(1388);
           savemhead(L);
         end;
       end;
@@ -1251,14 +1251,14 @@ begin
         begin
           if (B <> 1) and (L <= lomsg) then
           begin
-            lprintn($537);
+            lprintn(1335);
             Backward := False;
             Direction := 1;
             ReadNext := True;
           end
           else if (B = 1) and (L >= himsg) then
           begin
-            lprintn($538);
+            lprintn(1336);
             Backward := False;
             ReadNext := True;
             Direction := 1;
@@ -1271,7 +1271,7 @@ begin
   end;
   if Displayed and OfferPost and (not Done) and (not abort) and (not HangUp) then
     repeat
-      OfferPost := pynq(LangStr($4FB), False);
+      OfferPost := pynq(LangStr(1275), False);
       if OfferPost then post(board)
       else nl;
     until (not OfferPost) or HangUp;

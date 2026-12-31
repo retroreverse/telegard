@@ -66,7 +66,7 @@ begin
   Name := allcaps(Name);
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
   else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
-  OpenFile(IndexFile, $40, SizeOf(AreaIdxRec));
+  OpenFile(IndexFile, 64, SizeOf(AreaIdxRec));
   {$I+}
   Read(IndexFile, Entry);
   Start := Entry.Number;
@@ -118,7 +118,7 @@ begin
     Position := FindAreaIdx(Name, MessageArea, True);
     if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
     else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
-    OpenFile(IndexFile, $42, SizeOf(AreaIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(AreaIdxRec));
     {$I+}
     if Position < 0 then Position := FileSize(IndexFile);
     FillChar(Entry, SizeOf(Entry), 0);
@@ -142,7 +142,7 @@ begin
   begin
     if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
     else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
-    OpenFile(IndexFile, $42, SizeOf(AreaIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(AreaIdxRec));
     {$I+}
     Seek(IndexFile, Position);
     Read(IndexFile, Entry);
@@ -161,7 +161,7 @@ var
 begin
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
   else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
-  OpenFile(IndexFile, $42, SizeOf(AreaIdxRec));
+  OpenFile(IndexFile, 66, SizeOf(AreaIdxRec));
   {$I+}
   Seek(IndexFile, 1);
   while not Eof(IndexFile) do
@@ -185,7 +185,7 @@ var
 begin
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
   else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
-  OpenFile(IndexFile, $42, SizeOf(AreaIdxRec));
+  OpenFile(IndexFile, 66, SizeOf(AreaIdxRec));
   {$I+}
   Seek(IndexFile, 1);
   while not Eof(IndexFile) do
@@ -222,7 +222,7 @@ var
 begin
   Name := allcaps(Name);
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-  OpenFile(IndexFile, $40, SizeOf(FileIdxRec));
+  OpenFile(IndexFile, 64, SizeOf(FileIdxRec));
   {$I+}
   Read(IndexFile, Entry);
   Start := Entry.FileBase;
@@ -270,7 +270,7 @@ var
 begin
   Mask := allcaps(stripext(Mask));
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-  OpenFile(IndexFile, $40, SizeOf(FileIdxRec));
+  OpenFile(IndexFile, 64, SizeOf(FileIdxRec));
   {$I+}
   Read(IndexFile, Entry);
   Start := Entry.FileBase;
@@ -311,7 +311,7 @@ begin
   begin
     Position := FindFileIdx(Name, True);
     Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-    OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
     {$I+}
     if Position < 0 then Position := FileSize(IndexFile);
     FillChar(Entry, SizeOf(Entry), 0);
@@ -334,7 +334,7 @@ begin
   if Position >= 0 then
   begin
     Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-    OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
     {$I+}
     Seek(IndexFile, Position);
     Read(IndexFile, Entry);
@@ -353,7 +353,7 @@ var
   Entry: QWKIdxRec;
 begin
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
-  OpenFile(IndexFile, $40, SizeOf(QWKIdxRec));
+  OpenFile(IndexFile, 64, SizeOf(QWKIdxRec));
   {$I+}
   Read(IndexFile, Entry);
   Start := Entry.AreaNum;
@@ -395,7 +395,7 @@ var
   Entry: QWKIdxRec;
 begin
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
-  OpenFile(IndexFile, $40, SizeOf(QWKIdxRec));
+  OpenFile(IndexFile, 64, SizeOf(QWKIdxRec));
   {$I+}
   Read(IndexFile, Entry);
   Start := Entry.AreaNum;
@@ -441,7 +441,7 @@ begin
     Name := allcaps(Name);
     Position := FindQWKArea(AreaID);
     Assign(IndexFile, Config.DataPath + 'QWK.IDX');
-    OpenFile(IndexFile, $42, SizeOf(QWKIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(QWKIdxRec));
     {$I+}
     if Position < 0 then Position := FileSize(IndexFile);
     FillChar(Entry, SizeOf(Entry), 0);
@@ -460,7 +460,7 @@ var
   Entry: UserIdxRec;
 begin
   S := allcaps(S);
-  OpenFile(UserNameIndex, $40, SizeOf(UserIdxRec));
+  OpenFile(UserNameIndex, 64, SizeOf(UserIdxRec));
   {$I+}
   Read(UserNameIndex, Entry);
   Start := Entry.Number;
@@ -505,7 +505,7 @@ var
   Low, Middle, High, Start: LongInt;
   Entry: IDIdxRec;
 begin
-  OpenFile(UserIDIndex, $40, SizeOf(IDIdxRec));
+  OpenFile(UserIDIndex, 64, SizeOf(IDIdxRec));
   {$I+}
   Read(UserIDIndex, Entry);
   Start := Entry.Number;
@@ -615,7 +615,7 @@ begin
   Received := '';
   Password := '';
   iemsiok := 0;
-  if spd = 'KB' then lpromptn($156)
+  if spd = 'KB' then lpromptn(342)
   else if (not HangUp) and CheckIEMSI then
   begin
     useron := True;
@@ -630,7 +630,7 @@ begin
       if Received = '**EMSI_ICI' then Com_Tx_String(EMSI_IRQ + #13);
       sprompt(#13);
       Com_Tx_String(replicate(' ', Length(EMSI_IRQ)) + #13);
-      lpromptn($156);
+      lpromptn(342);
       AttemptStart := ltime;
       Inc(Attempts);
       Received := '';
@@ -693,7 +693,7 @@ begin
     useron := True;
     WriteConsoleText(' Waiting for user to login . . .');
     useron := False;
-    lpromptn($156);
+    lpromptn(342);
   end;
   if iemsiok <> 0 then
   begin
@@ -793,7 +793,7 @@ begin
     setparam(4, IemsiSession.DataPh);
     setparam(5, IemsiSession.VoicePh);
     setparam(6, IemsiSession.Software);
-    lprintn($174);
+    lprintn(372);
     Received := IemsiSession.RealName + ';' + IemsiSession.Password + ';' + IemsiSession.DataPh + ';' + IemsiSession.VoicePh;
     Assign(SessionFile, ConfigDir + '\IEMSI.DAT');
     {$I+}
@@ -826,7 +826,7 @@ begin
       Position := searchuser(Received, False);
       if Position = -1 then
       begin
-        lprintn($176);
+        lprintn(374);
         Password := '';
       end;
     end;
@@ -857,7 +857,7 @@ begin
       begin
         nl;
         I := 1;
-        OpenFile(UserNameIndex, $40, SizeOf(UserIdxRec));
+        OpenFile(UserNameIndex, 64, SizeOf(UserIdxRec));
         {$I+}
         while (I < FileSize(UserNameIndex) - 1) and (Number = -1) do
         begin
@@ -867,11 +867,11 @@ begin
           begin
             clearparams;
             setparam(1, caps(Entry.Name));
-            lprintn($6EF);
-            lpromptn($6F0);
-            onek(Choice, LangStr($6F1) + #13);
-            if LangChar($6F1, 3) = Choice then Number := -2
-            else if LangChar($6F1, 1) = Choice then
+            lprintn(1775);
+            lpromptn(1776);
+            onek(Choice, LangStr(1777) + #13);
+            if LangChar(1777, 3) = Choice then Number := -2
+            else if LangChar(1777, 1) = Choice then
             begin
               Number := Entry.Number;
               Name := caps(Entry.Name);
@@ -897,7 +897,7 @@ begin
   Position := searchuser(Name, True);
   if Position >= 0 then
   begin
-    OpenFile(UserNameIndex, $42, SizeOf(UserIdxRec));
+    OpenFile(UserNameIndex, 66, SizeOf(UserIdxRec));
     {$I+}
     Seek(UserNameIndex, Position);
     Read(UserNameIndex, Entry);
@@ -917,7 +917,7 @@ begin
   Position := FindUserID(UserID, True);
   if Position >= 0 then
   begin
-    OpenFile(UserIDIndex, $42, SizeOf(IDIdxRec));
+    OpenFile(UserIDIndex, 66, SizeOf(IDIdxRec));
     {$I+}
     Seek(UserIDIndex, Position);
     Read(UserIDIndex, Entry);
@@ -938,7 +938,7 @@ begin
   begin
     Name := allcaps(Name);
     Position := searchuser(Name, True);
-    OpenFile(UserNameIndex, $42, SizeOf(UserIdxRec));
+    OpenFile(UserNameIndex, 66, SizeOf(UserIdxRec));
     {$I+}
     if Position < 0 then Position := FileSize(UserNameIndex);
     FillChar(Entry, SizeOf(Entry), 0);
@@ -957,7 +957,7 @@ var
   Entry: IDIdxRec;
 begin
   Position := FindUserID(UserID, True);
-  OpenFile(UserIDIndex, $42, SizeOf(IDIdxRec));
+  OpenFile(UserIDIndex, 66, SizeOf(IDIdxRec));
   {$I+}
   if Position < 0 then Position := FileSize(UserIDIndex);
   FillChar(Entry, SizeOf(Entry), 0);
@@ -977,7 +977,7 @@ begin
   I := 0;
   NextID := -1;
   FillChar(msgbuf^, SizeOf(MsgTextBuffer), 0);
-  OpenFile(UserIDIndex, $12, SizeOf(IDIdxRec));
+  OpenFile(UserIDIndex, 18, SizeOf(IDIdxRec));
   {$I+}
   if FileSize(UserIDIndex) <= 1 then NextID := 1
   else
@@ -1005,7 +1005,7 @@ var
 begin
   MaxNumber := 0;
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
-  OpenFile(IndexFile, $42, SizeOf(QWKIdxRec));
+  OpenFile(IndexFile, 66, SizeOf(QWKIdxRec));
   {$I+}
   if FileSize(IndexFile) <= 1 then MaxNumber := 1
   else
@@ -1043,7 +1043,7 @@ begin
   if Config.MultiNode then
   begin
     Assign(NodeReceiptFile, Config.DataPath + 'INODE' + cstrl(Node) + '.DAT');
-    OpenFile(NodeReceiptFile, $12, SizeOf(ShortMsgRec));
+    OpenFile(NodeReceiptFile, 18, SizeOf(ShortMsgRec));
     if IOResult = 2 then Exit;
     Recycle := False;
     {$I+}
@@ -1069,7 +1069,7 @@ begin
     if Recycle then
     begin
       Received := True;
-      lprintn($78A);
+      lprintn(1930);
       sl1('* * Node recycled * *' + '');
       HangUp := True;
     end;
@@ -1091,7 +1091,7 @@ begin
     Receipt.Msg := mci(Msg);
     Receipt.MsgID := Mode;
     Receipt.UserID := UserID;
-    OpenFile(NodeFile, $40, SizeOf(NodesRec));
+    OpenFile(NodeFile, 64, SizeOf(NodesRec));
     {$I+}
     while not Eof(NodeFile) do
     begin
@@ -1102,7 +1102,7 @@ begin
         begin
           if Receipt.UserID = 0 then Receipt.UserID := OnlineNode.UserID;
           Assign(NodeReceiptFile, Config.DataPath + 'INODE' + cstrl(Number) + '.DAT');
-          OpenFile(NodeReceiptFile, $12, SizeOf(ShortMsgRec));
+          OpenFile(NodeReceiptFile, 18, SizeOf(ShortMsgRec));
           case IOResult of
             0:
               begin
@@ -1135,7 +1135,7 @@ begin
   if Node > 0 then ssmnode(Node, UserID, 1, S)
   else
   begin
-    OpenFile(ShortMsgFile, $11, SizeOf(ShortMsgRec));
+    OpenFile(ShortMsgFile, 17, SizeOf(ShortMsgRec));
     {$I+}
     Seek(ShortMsgFile, FileSize(ShortMsgFile));
     FillChar(Receipt, SizeOf(Receipt), 0);
@@ -1154,7 +1154,7 @@ var
   Shown: Boolean;
 begin
   Shown := False;
-  OpenFile(ShortMsgFile, $42, SizeOf(ShortMsgRec));
+  OpenFile(ShortMsgFile, 66, SizeOf(ShortMsgRec));
   Index := 0;
   {$I+}
   while not Eof(ShortMsgFile) do
@@ -1165,7 +1165,7 @@ begin
     begin
       if (not Shown) and Show then
       begin
-        lprintn($177);
+        lprintn(375);
         Shown := True;
       end;
       if Show then sprint('`07' + Receipt.Msg);
@@ -1187,7 +1187,7 @@ begin
   UserNum := searchuser(First, False);
   if UserNum >= 0 then
   begin
-    OpenFile(UserFile, $40, SizeOf(UserRec));
+    OpenFile(UserFile, 64, SizeOf(UserRec));
     {$I+}
     Seek(UserFile, UserNum);
     Read(UserFile, User);
@@ -1268,7 +1268,7 @@ begin
       Number := FindUserID(UserID, False);
       if Number >= 0 then
       begin
-        OpenFile(UserFile, $42, SizeOf(UserRec));
+        OpenFile(UserFile, 66, SizeOf(UserRec));
         {$I+}
         Seek(UserFile, Number);
         Read(UserFile, User);

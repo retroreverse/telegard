@@ -268,7 +268,7 @@ begin
                 Duration := 0;
                 LastExec := 0;
                 EType := 'E';
-                ExecDays := $7F;
+                ExecDays := 127;
               end
             else pausemsg('`0CEvent already exists.');
         'M':
@@ -277,7 +277,7 @@ begin
             else eem(Index);
       end;
     until (Key = 'Q') or HangUp;
-  OpenFile(EventFile, $41, SizeOf(EventRec));
+  OpenFile(EventFile, 65, SizeOf(EventRec));
   Write(EventFile, EventList^);
   Close(EventFile);
 end;

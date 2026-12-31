@@ -12,7 +12,7 @@ implementation
 uses Dos, Crt, BBSUtil;
 
 const
-  ChunkSize = $801;
+  ChunkSize = 2049;
 
 type
   TWSHeader = packed record

@@ -167,11 +167,11 @@ var
     CountryCode := Config.CountryInput;
     if CountryCode = 0 then
     begin
-      lprintn($96);
-      lprintn($97);
-      lprintn($98);
-      lprintn($99);
-      lpromptn($9D);
+      lprintn(150);
+      lprintn(151);
+      lprintn(152);
+      lprintn(153);
+      lpromptn(157);
       onek(Key, '123');
       CountryCode := Ord(Key) - Ord('0');
     end;
@@ -185,12 +185,12 @@ var
     NameUnavailable := False;
     if searchuser(Name, False) >= 0 then
     begin
-      lprintn($A2);
+      lprintn(162);
       NameUnavailable := True;
     end
     else if trashname(Name) then
     begin
-      lprintn($A3);
+      lprintn(163);
       NameUnavailable := True;
     end;
   end;
@@ -206,7 +206,7 @@ var
     begin
       if not pynq(LangStr($9E), True) then Accepted := False;
     end
-    else if pynq(LangStr($9E), False) then
+    else if pynq(LangStr(158), False) then
       Name := caps(Name)
     else
     begin
@@ -235,7 +235,7 @@ var
       NodelistInputHelp := User.RealName;
       clearparams;
       setparam(1, User.RealName);
-      inputmain(LangStr($A1), Answer, AllowedNameChars, 0, 36, 0, 0);
+      inputmain(LangStr(161), Answer, AllowedNameChars, 0, 36, 0, 0);
       if Answer = '' then Answer := User.RealName;
     end;
     Answer := trim(Answer);
@@ -268,12 +268,12 @@ var
     begin
       Answer := '';
       namechars(Config.HighBitInfo, AllowedNameChars);
-      inputmain(LangStr($A0), Answer, AllowedNameChars, 0, 36, 0, 0);
+      inputmain(LangStr(160), Answer, AllowedNameChars, 0, 36, 0, 0);
     end;
     Answer := trim(Answer);
     if Pos(' ', Answer) = 0 then
     begin
-      lprintn($9F);
+      lprintn(159);
       Done := False;
     end
     else
@@ -304,13 +304,13 @@ var
     if (not Config.MailAddress) and (Mode <> 3) then
     begin
       User.Street := 'N/A';
-      if Mode = 2 then lprintn($A4);
+      if Mode = 2 then lprintn(164);
       Done := True;
     end
     else
     begin
       namechars(Config.HighBitInfo, AllowedNameChars);
-      inputmain(LangStr($A5), User.Street, AllowedNameChars, 0, 30, 0, 0);
+      inputmain(LangStr(165), User.Street, AllowedNameChars, 0, 30, 0, 0);
       Done := (Mode = 3) or (User.Street <> '');
     end;
     if Config.KillColor then User.Street := stripcolor(User.Street);
@@ -325,7 +325,7 @@ var
     if (Mode = 3) or (CountryCode = 3) then
     begin
       namechars(Config.HighBitInfo, AllowedNameChars);
-      inputmain(LangStr($AC), User.Location, AllowedNameChars, 0, 30, 0, 0);
+      inputmain(LangStr(172), User.Location, AllowedNameChars, 0, 30, 0, 0);
       User.Location := trim(User.Location);
     end
     else if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
@@ -341,17 +341,17 @@ var
       end;
       User.Location := '';
       namechars(Config.HighBitInfo, AllowedNameChars);
-      inputmain(LangStr($A6), City, AllowedNameChars, 0, 26, 0, 0);
+      inputmain(LangStr(166), City, AllowedNameChars, 0, 26, 0, 0);
       City := trim(City);
-      if Length(City) < 2 then lprintn($A7)
-      else if Pos(',', City) > 0 then lprintn($A8)
+      if Length(City) < 2 then lprintn(167)
+      else if Pos(',', City) > 0 then lprintn(168)
       else
       begin
-        if CountryCode = 1 then input(LangStr($A9), Region, 2, 1, 0)
-        else input(LangStr($AA), Region, 2, 1, 0);
+        if CountryCode = 1 then input(LangStr(169), Region, 2, 1, 0)
+        else input(LangStr(170), Region, 2, 1, 0);
         if Length(Region) < 2 then
         begin
-          lprintn($AB);
+          lprintn(171);
           User.Location := '';
         end
         else User.Location := City + ', ' + Region;
@@ -366,7 +366,7 @@ var
     if not Config.MailAddress and (Mode <> 3) then
     begin
       User.PostalCode := 'N/A';
-      if Mode = 2 then lprintn($A4);
+      if Mode = 2 then lprintn(164);
       Done := True;
     end
     else
@@ -374,9 +374,9 @@ var
       if Mode = 2 then SelectCountry
       else if Mode = 3 then CountryCode := 3;
       case CountryCode of
-        1: inputzipcode(LangStr($AE), User.PostalCode, 1);
-        2: inputzipcode(LangStr($AF), User.PostalCode, 2);
-        3: inputzipcode(LangStr($B0), User.PostalCode, 3);
+        1: inputzipcode(LangStr(174), User.PostalCode, 1);
+        2: inputzipcode(LangStr(175), User.PostalCode, 2);
+        3: inputzipcode(LangStr(176), User.PostalCode, 3);
       end;
       Done := (Mode = 3) or (User.PostalCode <> '');
     end;
@@ -391,8 +391,8 @@ var
       if Kind = 1 then User.DataPh := 'N/A'
       else User.VoicePh := 'N/A';
       if Mode <> 1 then
-        if Kind = 1 then lprintn($B1)
-        else lprintn($B2);
+        if Kind = 1 then lprintn(177)
+        else lprintn(178);
       Done := True;
     end
     else
@@ -407,8 +407,8 @@ var
         if Mode = 2 then SelectCountry;
         PhoneFormat := 2;
         if (Mode <> 3) and (CountryCode <> 3) then PhoneFormat := 1;
-        if Kind = 1 then inputphone(LangStr($B3), User.DataPh, PhoneFormat)
-        else inputphone(LangStr($B4), User.VoicePh, PhoneFormat);
+        if Kind = 1 then inputphone(LangStr(179), User.DataPh, PhoneFormat)
+        else inputphone(LangStr(180), User.VoicePh, PhoneFormat);
       end;
       if Mode = 3 then Done := True
       else if Kind = 1 then Done := User.DataPh <> ''
@@ -437,10 +437,10 @@ var
           end;
           clearparams;
           setparam(1, Generated);
-          lprintn($B5);
-          if pynq(LangStr($B7), False) then
+          lprintn(181);
+          if pynq(LangStr(183), False) then
           begin
-            lprintn($B8);
+            lprintn(184);
             User.PWText := Generated;
             if Config.HiddenPW then FillChar(User.PWText, SizeOf(User.PWText), 0);
             User.PWCRC := crc32str(Generated);
@@ -456,23 +456,23 @@ var
       begin
         if ShowIntro then printf('PASSWORD');
         Password := '';
-        lprintn($B9);
-        inputmain(aonoff(Attempts = 1, LangStr($BA), LangStr($BB)),
-          Password, [#32..#58, #60..#254], Ord(LangChar($157, 1)), 20, 1, 0);
+        lprintn(185);
+        inputmain(aonoff(Attempts = 1, LangStr(186), LangStr(187)),
+          Password, [#32..#58, #60..#254], Ord(LangChar(343, 1)), 20, 1, 0);
       end;
       if Length(Password) < 4 then
       begin
-        lprintn($BC);
+        lprintn(188);
         Exit;
       end;
       if (Pos(Password, User.Name) > 0) or (Pos(Password, User.RealName) > 0) then
       begin
-        lprintn($BD);
+        lprintn(189);
         Exit;
       end;
       if crc32str(Password) = User.PWCRC then
       begin
-        lprintn($BE);
+        lprintn(190);
         Exit;
       end;
       if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
@@ -480,7 +480,7 @@ var
       else
       begin
         Confirm := '';
-        inputmain(LangStr($BF), Confirm, [#32..#58, #60..#254], Ord(LangChar($157, 1)), 20, 1, 0);
+        inputmain(LangStr(191), Confirm, [#32..#58, #60..#254], Ord(LangChar(343, 1)), 20, 1, 0);
       end;
       if Confirm = Password then
       begin
@@ -490,7 +490,7 @@ var
         User.PWCRC := crc32str(Password);
         Done := True;
       end
-      else lprintn($C0);
+      else lprintn(192);
     end;
 
   begin
@@ -500,26 +500,26 @@ var
       1: EnterNewPassword;
       2:
         begin
-          lprintn($C2);
+          lprintn(194);
           Password := '';
-          inputmain(LangStr($C4), Password, [#32..#58, #60..#254], Ord(LangChar($157, 1)), 20, 1, 1);
+          inputmain(LangStr(196), Password, [#32..#58, #60..#254], Ord(LangChar(343, 1)), 20, 1, 1);
           nl;
-          if crc32str(Password) <> User.PWCRC then lprintn($C5)
+          if crc32str(Password) <> User.PWCRC then lprintn(197)
           else EnterNewPassword;
         end;
       3:
         begin
-          if Config.HiddenPW then lprintn($C3)
-          else if crc32str(User.PWText) <> User.PWCRC then lprintn($CF)
+          if Config.HiddenPW then lprintn(195)
+          else if crc32str(User.PWText) <> User.PWCRC then lprintn(207)
           else
           begin
             setparam(1, User.PWText);
-            lprintn($CE);
+            lprintn(206);
             setparam(1, '');
           end;
           Password := '';
           NodelistInputHelp := 'Aborted';
-          inputmain(LangStr($BB), Password, [#32..#58, #60..#255], 0, 20, 1, 0);
+          inputmain(LangStr(187), Password, [#32..#58, #60..#255], 0, 20, 1, 0);
           if Password <> '' then
           begin
             User.PWDate := STime;
@@ -536,7 +536,7 @@ var
   begin
     nl;
     printf('CHANGEPW');
-    if PrintfOk then lprintn($C1);
+    if PrintfOk then lprintn(193);
     Attempts := 2;
     Mode := 1;
     SetPassword(False);
@@ -548,7 +548,7 @@ var
     if (Mode <> 3) and not Config.DOB then
     begin
       User.BirthDate := '00/00/00';
-      if Mode = 2 then lprintn($CD);
+      if Mode = 2 then lprintn(205);
       Done := True;
       Exit;
     end
@@ -557,7 +557,7 @@ var
     else
     begin
       if Mode <> 3 then printf('MONTHS');
-      inputdate(LangStr($CC), User.BirthDate);
+      inputdate(LangStr(204), User.BirthDate);
     end;
     Done := (Length(User.BirthDate) = 8) and (ageuser(User.BirthDate) > 3);
   end;
@@ -569,21 +569,21 @@ var
     if not Config.Gender then
     begin
       Key := '*';
-      if Mode = 2 then lprintn($C8);
+      if Mode = 2 then lprintn(200);
     end
     else if Mode = 3 then
     begin
-      lpromptn($C6);
-      onek(Key, LangStr($CB) + '*' + #13);
+      lpromptn(198);
+      onek(Key, LangStr(203) + '*' + #13);
     end
     else
     begin
-      lpromptn($C7);
-      onek(Key, LangStr($CB) + #13);
+      lpromptn(199);
+      onek(Key, LangStr(203) + #13);
     end;
     Done := True;
-    if LangChar($CB, 1) = Key then User.Gender := 'M'
-    else if LangChar($CB, 2) = Key then User.Gender := 'F'
+    if LangChar(203, 1) = Key then User.Gender := 'M'
+    else if LangChar(203, 2) = Key then User.Gender := 'F'
     else if Key = '*' then User.Gender := '*'
     else Done := False;
   end;
@@ -596,7 +596,7 @@ var
     Directory: String[120];
     Count, I: Integer;
   begin
-    if LangStr($F4 + (Slot - 1) * 4) = '' then
+    if LangStr(244 + (Slot - 1) * 4) = '' then
     begin
       User.Notes[Slot] := 'N/A';
       Done := True;
@@ -622,7 +622,7 @@ var
         end;
         Close(NoteFile);
         {$I-}
-        Choices[Count + 1] := LangStr($F3 + (Slot - 1) * 4);
+        Choices[Count + 1] := LangStr(243 + (Slot - 1) * 4);
         for I := 1 to Count + 1 do
         begin
           sprompt(mln('`07' + mln(cstrl(I) + '.', 4) +
@@ -630,7 +630,7 @@ var
           if not Odd(I) then nl;
         end;
         if Odd(Count + 1) then nl;
-        if iniq(LangStr($F4 + (Slot - 1) * 4), Choice, 1, Count + 1) then
+        if iniq(LangStr(244 + (Slot - 1) * 4), Choice, 1, Count + 1) then
         begin
           if (Choice >= 1) and (Choice < Count + 1) then
           begin
@@ -641,7 +641,7 @@ var
           begin
             User.Notes[Slot] := '';
             namechars(Config.HighBitInfo, AllowedNameChars);
-            inputmain(LangStr($F5 + (Slot - 1) * 4), User.Notes[Slot], AllowedNameChars, 0, 40, 0, 0);
+            inputmain(LangStr(245 + (Slot - 1) * 4), User.Notes[Slot], AllowedNameChars, 0, 40, 0, 0);
             Done := User.Notes[Slot] <> '';
           end;
         end;
@@ -649,7 +649,7 @@ var
       else
       begin
         namechars(Config.HighBitInfo, AllowedNameChars);
-        inputmain(LangStr($F6 + (Slot - 1) * 4), User.Notes[Slot], AllowedNameChars, 0, 40, 0, 0);
+        inputmain(LangStr(246 + (Slot - 1) * 4), User.Notes[Slot], AllowedNameChars, 0, 40, 0, 0);
         Done := User.Notes[Slot] <> '';
       end;
     end;
@@ -663,8 +663,8 @@ var
       User.PageLen := Config.PageLen;
     end;
     nl;
-    ini(LangStr($D1), User.LineLen, 32, 132);
-    ini(LangStr($D0), User.PageLen, 4, 50);
+    ini(LangStr(209), User.LineLen, 32, 132);
+    ini(LangStr(208), User.PageLen, 4, 50);
     if User.PageLen > 50 then User.PageLen := 50;
     if User.PageLen < 4 then User.PageLen := 4;
     if User.LineLen < 32 then User.LineLen := 32;
@@ -687,38 +687,38 @@ var
     Done := True;
     if (spd <> 'KB') and (value(spd) < Config.GraphicsBaud) then
     begin
-      lpromptn($175);
+      lpromptn(373);
       User.UGraphics := 0;
       User.Fallback := 0;
     end
     else
     begin
       Choice := 1;
-      lprintn($D2);
+      lprintn(210);
       detectemu(Rip, Avatar, Ansi);
       Com_Flush_Rx;
-      if Ansi then ReportGraphics(LangStr($D3), 2);
-      if Avatar then ReportGraphics(LangStr($D4), 3);
-      if Rip then ReportGraphics(LangStr($D5), 4);
-      if Choice = 1 then lprintn($D6);
-      lprintn($D7);
-      lprintn($D8);
-      lprintn($D9);
-      lprintn($DA);
+      if Ansi then ReportGraphics(LangStr(211), 2);
+      if Avatar then ReportGraphics(LangStr(212), 3);
+      if Rip then ReportGraphics(LangStr(213), 4);
+      if Choice = 1 then lprintn(214);
+      lprintn(215);
+      lprintn(216);
+      lprintn(217);
+      lprintn(218);
       NodelistInputHelp := cstrl(Choice);
-      if iniq(LangStr($DF), Choice, 1, 4) then begin end;
+      if iniq(LangStr(223), Choice, 1, 4) then begin end;
       User.Fallback := 0;
       User.UGraphics := Choice - 1;
       if User.UGraphics = 2 then
       begin
-        if pynq(LangStr($E0), True) then User.Fallback := 1;
+        if pynq(LangStr(224), True) then User.Fallback := 1;
       end
       else if User.UGraphics = 3 then
-        if pynq(LangStr($E0), True) then User.Fallback := 1
-        else if pynq(LangStr($E1), True) then User.Fallback := 2;
+        if pynq(LangStr(224), True) then User.Fallback := 1
+        else if pynq(LangStr(225), True) then User.Fallback := 2;
       if useron then
       begin
-        lpromptn($E2);
+        lpromptn(226);
         repeat
           COMMON.getkey(WaitKey);
         until (WaitKey = #13) or HangUp;
@@ -746,10 +746,10 @@ var
     end
     else
     begin
-      lprintn($E3);
-      lprintn($E4);
-      lprintn($E5);
-      if iniq(LangStr($E6), User.FSEType, 1, 3) then
+      lprintn(227);
+      lprintn(228);
+      lprintn(229);
+      if iniq(LangStr(230), User.FSEType, 1, 3) then
       begin
         User.FSEType := User.FSEType - 1;
         Done := True;
@@ -762,9 +762,9 @@ var
     Recipient: Integer;
     Answer: String;
   begin
-    lprintn($E7);
+    lprintn(231);
     Answer := User.Mailbox;
-    input(LangStr($E8), Answer, 36, 1, 0);
+    input(LangStr(232), Answer, 36, 1, 0);
     nl;
     if Answer = '' then User.Mailbox := ''
     else
@@ -773,10 +773,10 @@ var
       if Recipient >= 0 then
       begin
         User.Mailbox := Answer;
-        lprint(LangStr($E9) + caps(User.Mailbox) + '.');
+        lprint(LangStr(233) + caps(User.Mailbox) + '.');
         syslog('Forwarding mail to ' + caps(User.Mailbox));
       end
-      else lprintn($EA);
+      else lprintn(234);
     end;
   end;
 
@@ -785,25 +785,25 @@ var
     if User.Mailbox = 'CLOSED' then
     begin
       User.Mailbox := '';
-      lprintn($EE);
+      lprintn(238);
       syslog('Opened mailbox');
     end
     else if User.Mailbox <> '' then
     begin
       User.Mailbox := '';
-      lprintn($EF);
+      lprintn(239);
       syslog('Stopped mail forwarding');
     end
     else
     begin
       nl;
-      if pynq(LangStr($F1), False) then
+      if pynq(LangStr(241), False) then
       begin
         User.Mailbox := 'CLOSED';
-        lprintn($F0);
+        lprintn(240);
         syslog('Closed mailbox');
       end
-      else if pynq(LangStr($F2), False) then AskMailForwarding;
+      else if pynq(LangStr(242), False) then AskMailForwarding;
     end;
     Done := True;
   end;
@@ -815,7 +815,7 @@ var
     if (Mode = 1) and (Config.Language <> '') then
     begin
       Found := False;
-      OpenFile(LangFile, $40, SizeOf(LanguageRec));
+      OpenFile(LangFile, 64, SizeOf(LanguageRec));
       {$I+}
       while not Found and not Eof(LangFile) do
       begin
@@ -850,9 +850,9 @@ var
     else
     begin
       lprint(LangStr($FF) + '(' + Unix2Fmt(LTime, 0) + ')');
-      lprint(LangStr($100) + '(' + Unix2Fmt(LTime, 1) + ')');
-      lprint(LangStr($101) + '(' + Unix2Fmt(LTime, 2) + ')');
-      if iniq(LangStr($102), User.DateFmt, 1, 3) then
+      lprint(LangStr(256) + '(' + Unix2Fmt(LTime, 1) + ')');
+      lprint(LangStr(257) + '(' + Unix2Fmt(LTime, 2) + ')');
+      if iniq(LangStr(258), User.DateFmt, 1, 3) then
       begin
         User.DateFmt := User.DateFmt - 1;
         Done := True;
@@ -976,7 +976,7 @@ var
       end;
     Done := False;
     ShowProtocols(False, True, Keys);
-    lpromptn($10A);
+    lpromptn(266);
     onek(Key, Keys + #13);
     if Key <> #13 then
       if Key = '!' then
@@ -988,7 +988,7 @@ var
       begin
         LoadProtocol(Key);
         setparam(1, Protocol.Desc);
-        if pynq(LangStr($10C), True) then
+        if pynq(LangStr(268), True) then
         begin
           Done := True;
           User.DefProtocol := Key;
@@ -1000,7 +1000,7 @@ var
   begin
     if (spd <> 'KB') and (value(spd) < Config.GraphicsBaud) then
     begin
-      lpromptn($175);
+      lpromptn(373);
       User.UGraphics := 0;
       User.Fallback := 0;
     end
@@ -1010,10 +1010,10 @@ var
       else User.UGraphics := Choice - 1;
       if User.UGraphics > 4 then User.UGraphics := 0;
       case User.FSEType of
-        0: lprint(LangStr($10D) + LangStr($DE));
-        1: lprint(LangStr($10D) + LangStr($DC));
-        2: lprint(LangStr($10D) + LangStr($DB));
-        3: lprint(LangStr($10D) + LangStr($DD));
+        0: lprint(LangStr(269) + LangStr(222));
+        1: lprint(LangStr(269) + LangStr(220));
+        2: lprint(LangStr(269) + LangStr(219));
+        3: lprint(LangStr(269) + LangStr(221));
       end;
     end;
     Done := True;
@@ -1026,9 +1026,9 @@ var
     else User.FSEType := Choice - 1;
     if User.FSEType > 2 then User.FSEType := 0;
     case User.FSEType of
-      0: lprintn($10E);
-      1: lprintn($10F);
-      2: lprintn($110);
+      0: lprintn(270);
+      1: lprintn(271);
+      2: lprintn(272);
     end;
     Done := True;
   end;
@@ -1039,9 +1039,9 @@ var
     else User.DateFmt := Choice - 1;
     if User.FSEType > 2 then User.FSEType := 0;
     case User.DateFmt of
-      0: lprintn($111);
-      1: lprintn($112);
-      2: lprintn($113);
+      0: lprintn(273);
+      1: lprintn(274);
+      2: lprintn(275);
     end;
     Done := True;
   end;
@@ -1055,7 +1055,7 @@ var
       2: Exclude(User.Flags, clsmsg);
     end;
     if clsmsg in User.Flags then lprintn($114)
-    else lprintn($115);
+    else lprintn(277);
     Done := True;
   end;
 
@@ -1068,7 +1068,7 @@ var
       2: Exclude(User.Flags, flinput);
     end;
     if flinput in User.Flags then lprintn($116)
-    else lprintn($117);
+    else lprintn(279);
     Done := True;
   end;
 
@@ -1081,7 +1081,7 @@ var
       2: Exclude(User.Flags, hotkey);
     end;
     if hotkey in User.Flags then lprintn($118)
-    else lprintn($119);
+    else lprintn(281);
     Done := True;
   end;
 
@@ -1104,7 +1104,7 @@ var
       2: Exclude(User.Flags, pause);
     end;
     if pause in User.Flags then lprintn($11A)
-    else lprintn($11B);
+    else lprintn(283);
     Done := True;
   end;
 
@@ -1117,7 +1117,7 @@ var
       2: Exclude(User.Flags, novice);
     end;
     if novice in User.Flags then lprintn($11C)
-    else lprintn($11D);
+    else lprintn(285);
     Done := True;
   end;
 
@@ -1131,31 +1131,31 @@ var
   begin
     case Selected of
       1: SetRealName;
-      $33: SetGraphics(Choice);
+      51: SetGraphics(Choice);
       2: SetAlias;
-      $34: SetEditor(Choice);
+      52: SetEditor(Choice);
       3: SetStreet;
-      $35: SetDateFormat(Choice);
+      53: SetDateFormat(Choice);
       4: SetLocation;
-      $36: SetClearMessages(Choice);
+      54: SetClearMessages(Choice);
       5: SetPostalCode;
-      $37: SetFullLineInput(Choice);
+      55: SetFullLineInput(Choice);
       6: SetPhone(1);
-      $38: SetHotkeys(Choice);
+      56: SetHotkeys(Choice);
       7: SetPhone(2);
-      $39: SetPause(Choice);
+      57: SetPause(Choice);
       8: SetPassword(True);
-      $3A: SetNovice(Choice);
+      58: SetNovice(Choice);
       9: SetBirthDate;
-      $3B: SetHiddenListing(Choice);
+      59: SetHiddenListing(Choice);
       10: SetGender;
       11: SetNotes(1);
-      $50: SelectCountry;
+      80: SelectCountry;
       12: SetNotes(2);
       13: SetNotes(3);
-      $52: PromptPasswordChange;
+      82: PromptPasswordChange;
       14: SetScreenSize;
-      $53: AcceptDefault;
+      83: AcceptDefault;
       15: AskGraphics;
       16: AskEditor;
       17: SetMailbox;

@@ -28,14 +28,14 @@ begin
   clearparams;
   saved := board;
   initbrd(0);
-  lprintn($5CD);
+  lprintn(1485);
   n := nummail;
   if n > 0 then nl;
   setparam(1, cstrl(n));
   if n = 0 then
-    lprintn($5CE)
+    lprintn(1486)
   else
-    lprintn($5CF);
+    lprintn(1487);
   initbrd(saved);
   mailwaiting := n <> 0;
 end;
@@ -70,7 +70,7 @@ begin
   substat := 10;
   edstat := 10;
   if (usernum < 0) and Anon then
-    lprintn($5D5)
+    lprintn(1493)
   else
   begin
     ok := True;
@@ -99,7 +99,7 @@ begin
     begin
       logpost(False);
       setparam(1, msgto(msgptr, False));
-      lprintn($5D6);
+      lprintn(1494);
     end;
   end;
   if saved = board then
@@ -148,17 +148,17 @@ begin
       begin
         if n = 0 then
         begin
-          lprintn($5D1);
-          lprintn($5D2);
+          lprintn(1489);
+          lprintn(1490);
         end;
         setparam(1, cstrl(i));
         setparam(2, FormatTimeStamp('%d %b %Y  %I:%n%p', mheader^.date));
         setparam(3, msgfrom(mheader, False));
         setparam(4, msgsubj(mheader));
         if 31 in mheader^.attr then
-          lprintacr(LangStr($5D3))
+          lprintacr(LangStr(1491))
         else
-          lprintacr(LangStr($5D4));
+          lprintacr(LangStr(1492));
         Inc(n);
       end;
   end;
@@ -177,8 +177,8 @@ begin
   totmsgs := 0;
   totflagged := 0;
   abort := False;
-  lprintn($5BE);
-  lprintn($5BF);
+  lprintn(1470);
+  lprintn(1471);
   for i := 0 to numboards - 1 do
   begin
     initbrd(i);
@@ -204,12 +204,12 @@ begin
       setparam(4, '0')
     else
       setparam(4, cstrl(days));
-    setparam(5, cstrl(msgs div days) + LangChar($62, 1) +
+    setparam(5, cstrl(msgs div days) + LangChar(98, 1) +
       cstrl((msgs mod days) * 10 div days));
     if CurrentMsgArea.mbtype = 1 then
-      lprintn($5C0)
+      lprintn(1472)
     else
-      lprintn($5C1);
+      lprintn(1473);
     Inc(totmsgs, msgs);
     Inc(totflagged, flagged);
     wkey;
@@ -220,8 +220,8 @@ begin
     setparam(1, cstrl(totmsgs));
     setparam(2, cstrl(totflagged));
     setparam(3, percent(totflagged, totmsgs));
-    lprintn($5C2);
-    lprintn($5C3);
+    lprintn(1474);
+    lprintn(1475);
   end;
   pausemode := savepause;
   loadboard(saved);

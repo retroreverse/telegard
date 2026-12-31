@@ -47,11 +47,11 @@ begin
   begin
     Assign(NodelistIndex, NetworkSettings.nodepath + 'NODELIST.IDX');
     Assign(NodelistData, NetworkSettings.nodepath + 'NODELIST.DAT');
-    OpenFile(NodelistIndex, $40, SizeOf(NodeIndexRec));
+    OpenFile(NodelistIndex, 64, SizeOf(NodeIndexRec));
     Opened := IOResult = 0;
     if Opened then
     begin
-      OpenFile(NodelistData, $40, SizeOf(TGNodeDataRec));
+      OpenFile(NodelistData, 64, SizeOf(TGNodeDataRec));
       Opened := IOResult = 0;
       if not Opened then Close(NodelistIndex);
     end;
@@ -162,7 +162,7 @@ var
     setparam(5, zeropad(NodelistRecord.Rate * 3, 2));
     setparam(6, cstrl(NodelistRecord.Cost));
     setparam(7, highlight(asciiz2str(NodelistRecord.Phone, 40), Query));
-    lprintacr(LangStr($5E8));
+    lprintacr(LangStr(1512));
     ProgressShown := False;
     Inc(Matches);
   end;
@@ -176,12 +176,12 @@ var
     else
     begin
       ProgressShown := True;
-      lprompt(LangStr($5E3) + (mln(cstrl(Percentage) + '%', 4)));
+      lprompt(LangStr(1507) + (mln(cstrl(Percentage) + '%', 4)));
     end;
   end;
 
 begin
-  if Query = '' then lprintn($5DC);
+  if Query = '' then lprintn(1500);
   Again := nlopen;
   SavedPause := pausemode;
   if Again then
@@ -194,12 +194,12 @@ begin
       if Query = '' then
       begin
         Query := '';
-        lprintn($5DD);
-        lprintn($5DE);
-        lprintn($5DF);
-        lprintn($5E0);
-        NodeListInputHelp := LangStr($5E2);
-        input(LangStr($5E1), Query, 75, 1, 0);
+        lprintn(1501);
+        lprintn(1502);
+        lprintn(1503);
+        lprintn(1504);
+        NodeListInputHelp := LangStr(1506);
+        input(LangStr(1505), Query, 75, 1, 0);
       end
       else Again := False;
       if Query = '' then Exit;
@@ -211,10 +211,10 @@ begin
       pausemode := 3;
       clearparams;
       setparam(1, Query);
-      if NameSearch then lprintn($5E5)
-      else lprintn($5E4);
-      lprintn($5E6);
-      lprintn($5E7);
+      if NameSearch then lprintn(1509)
+      else lprintn(1508);
+      lprintn(1510);
+      lprintn(1511);
       if not NameSearch then
       begin
         parsenode(Query, Zone, Net, Node);
@@ -280,17 +280,17 @@ begin
       end;
       pausemode := SavedPause;
       if ProgressShown and (not abort) then
-        for J := 1 to lennmci(LangStr($5E3)) + 4 do sprompt(#8' '#8);
+        for J := 1 to lennmci(LangStr(1507)) + 4 do sprompt(#8' '#8);
       clearparams;
       setparam(1, cstrl(Matches));
-      if Matches = 0 then lprintn($5E9)
-      else lprintn($5EA);
-      if Again then Again := pynq(LangStr($5EB), False);
+      if Matches = 0 then lprintn(1513)
+      else lprintn(1514);
+      if Again then Again := pynq(LangStr(1515), False);
       if Again then Query := '';
     end;
     nlclose;
   end
-  else lprintn($4AC);
+  else lprintn(1196);
   pausemode := SavedPause;
 end;
 

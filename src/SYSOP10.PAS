@@ -21,7 +21,7 @@ var
   Vote: VoteRec;
   Reinitialize: Boolean;
 begin
-  OpenFile(VoteFile, $40, SizeOf(VoteRec));
+  OpenFile(VoteFile, 64, SizeOf(VoteRec));
   Seek(VoteFile, Index - 1);
   Read(VoteFile, Vote);
   Close(VoteFile);
@@ -146,7 +146,7 @@ begin
     Vote.NumUsers := 0;
     Vote.InitDate := ltime;
   end;
-  OpenFile(VoteFile, $41, SizeOf(VoteRec));
+  OpenFile(VoteFile, 65, SizeOf(VoteRec));
   Seek(VoteFile, Index - 1);
   Write(VoteFile, Vote);
   Close(VoteFile);
@@ -158,7 +158,7 @@ var
   Dest, Index: Byte;
   Vote: VoteRec;
 begin
-  OpenFile(VoteFile, $41, SizeOf(VoteRec));
+  OpenFile(VoteFile, 65, SizeOf(VoteRec));
   if FileSize(VoteFile) < numvoteqs then
   begin
     FillChar(Vote, SizeOf(Vote), 0);
@@ -181,7 +181,7 @@ begin
       abort := False;
       while (Index < numvoteqs) and not abort and not HangUp do
       begin
-        OpenFile(VoteFile, $40, SizeOf(VoteRec));
+        OpenFile(VoteFile, 64, SizeOf(VoteRec));
         Seek(VoteFile, Index);
         Read(VoteFile, Vote);
         Close(VoteFile);
@@ -206,7 +206,7 @@ begin
       'C':
         if iniq('`09Copy which question (~&1-~&2): `0B', Index, 1, numvoteqs) then
         begin
-          OpenFile(VoteFile, $40, SizeOf(VoteRec));
+          OpenFile(VoteFile, 64, SizeOf(VoteRec));
           Seek(VoteFile, Index - 1);
           Read(VoteFile, Vote);
           Close(VoteFile);
@@ -214,13 +214,13 @@ begin
             pausemsg('`0CVoting question does not exist.')
           else if iniq('`09Insert at which question (~&1-~&2): `0B', Dest, 1, numvoteqs) then
           begin
-            OpenFile(VoteFile, $40, SizeOf(VoteRec));
+            OpenFile(VoteFile, 64, SizeOf(VoteRec));
             Seek(VoteFile, Dest - 1);
             Read(VoteFile, Vote);
             Close(VoteFile);
             if Vote.Question = '' then
             begin
-              OpenFile(VoteFile, $42, SizeOf(VoteRec));
+              OpenFile(VoteFile, 66, SizeOf(VoteRec));
               Seek(VoteFile, Index - 1);
               Read(VoteFile, Vote);
               Seek(VoteFile, Dest - 1);
@@ -234,7 +234,7 @@ begin
       'D':
         if iniq('`09Delete which question (~&1-~&2): `0B', Index, 1, numvoteqs) then
         begin
-          OpenFile(VoteFile, $40, SizeOf(VoteRec));
+          OpenFile(VoteFile, 64, SizeOf(VoteRec));
           Seek(VoteFile, Index - 1);
           Read(VoteFile, Vote);
           Close(VoteFile);
@@ -248,7 +248,7 @@ begin
             begin
               FillChar(Vote, SizeOf(Vote), 0);
               Vote.Question := '';
-              OpenFile(VoteFile, $41, SizeOf(VoteRec));
+              OpenFile(VoteFile, 65, SizeOf(VoteRec));
               Seek(VoteFile, Index - 1);
               Write(VoteFile, Vote);
               Close(VoteFile);
@@ -258,7 +258,7 @@ begin
       'I':
         if iniq('`09Insert which question (~&1-~&2): `0B', Index, 1, numvoteqs) then
         begin
-          OpenFile(VoteFile, $40, SizeOf(VoteRec));
+          OpenFile(VoteFile, 64, SizeOf(VoteRec));
           Seek(VoteFile, Index - 1);
           Read(VoteFile, Vote);
           Close(VoteFile);
@@ -267,7 +267,7 @@ begin
             FillChar(Vote, SizeOf(Vote), 0);
             Vote.Question := '<< New Voting Question >>';
             Vote.Answer[0].Desc := 'No Comment';
-            OpenFile(VoteFile, $41, SizeOf(VoteRec));
+            OpenFile(VoteFile, 65, SizeOf(VoteRec));
             Seek(VoteFile, Index - 1);
             Write(VoteFile, Vote);
             Close(VoteFile);
@@ -278,7 +278,7 @@ begin
       'M':
         if iniq('`09Modify which question (~&1-~&2): `0B', Index, 1, numvoteqs) then
         begin
-          OpenFile(VoteFile, $40, SizeOf(VoteRec));
+          OpenFile(VoteFile, 64, SizeOf(VoteRec));
           Seek(VoteFile, Index - 1);
           Read(VoteFile, Vote);
           Close(VoteFile);
@@ -299,7 +299,7 @@ begin
   Slot := -1;
   for I := 1 to numvoteqs do
   begin
-    OpenFile(VoteFile, $40, SizeOf(VoteRec));
+    OpenFile(VoteFile, 64, SizeOf(VoteRec));
     Seek(VoteFile, I - 1);
     Read(VoteFile, Vote);
     Close(VoteFile);
@@ -313,19 +313,19 @@ begin
     FillChar(Vote, SizeOf(Vote), 0);
     Vote.Question := '<< User adding voting question >>';
     Vote.Active := False;
-    OpenFile(VoteFile, $11, SizeOf(VoteRec));
+    OpenFile(VoteFile, 17, SizeOf(VoteRec));
     Seek(VoteFile, Slot - 1);
     Write(VoteFile, Vote);
     Close(VoteFile);
 
     Vote.Question := '';
     Vote.Answer[0].Desc := 'No Comment';
-    input(LangStr($727), Vote.Question, 75, 0, 6);
+    input(LangStr(1831), Vote.Question, 75, 0, 6);
     if Vote.Question <> '' then
     begin
       for I := 1 to numvoteas do
       begin
-        input(LangStr($728), Vote.Answer[I].Desc, 60, 0, 6);
+        input(LangStr(1832), Vote.Answer[I].Desc, 60, 0, 6);
         if Vote.Answer[I].Desc = '' then
           Break
         else
@@ -337,7 +337,7 @@ begin
       begin
         if not pynq(LangStr($72A), True) then
           Vote.AddACS := '%';
-        if pynq(LangStr($729), True) then
+        if pynq(LangStr(1833), True) then
         begin
           Vote.Active := True;
           Vote.InitDate := ltime;
@@ -352,7 +352,7 @@ begin
       end;
     end;
 
-    OpenFile(VoteFile, $11, SizeOf(VoteRec));
+    OpenFile(VoteFile, 17, SizeOf(VoteRec));
     Seek(VoteFile, Slot - 1);
     Write(VoteFile, Vote);
     Close(VoteFile);

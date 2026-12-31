@@ -64,7 +64,7 @@ begin
     nl;
     for I := maxulb - 1 downto Index do
     begin
-      OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+      OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
       Seek(FileAreaFile, I);
       Read(FileAreaFile, CurrentFileArea);
       Seek(FileAreaFile, (I + 1) + (Count - 1));
@@ -75,7 +75,7 @@ begin
     ShiftAreaIdx(Index, Count, False);
     sprint('`07Updating files index (FILES.IDX) . . . ');
     Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-    OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
     Seek(IndexFile, 1);
     while not Eof(IndexFile) do
     begin
@@ -99,7 +99,7 @@ begin
     CurrentFileArea.DLACS := '^';
     CurrentFileArea.ScanType := 0;
     CurrentFileArea.CreateDate := ltime;
-    OpenFile(FileAreaFile, $11, SizeOf(FAreaRec));
+    OpenFile(FileAreaFile, 17, SizeOf(FAreaRec));
     for I := 1 to Count do
     begin
       Seek(FileAreaFile, I - 1 + Index);
@@ -117,7 +117,7 @@ var
   Entry: FileIdxRec;
 begin
   syslog('* Inserted new file area (copied)');
-  OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+  OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
   for I := maxulb - 1 downto Destination do
   begin
     Seek(FileAreaFile, I);
@@ -130,7 +130,7 @@ begin
   ShiftAreaIdx(Destination, 1, False);
   sprint('`07Updating files index (FILES.IDX) . . . ');
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-  OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+  OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
   Seek(IndexFile, 1);
   while not Eof(IndexFile) do
   begin
@@ -162,7 +162,7 @@ var
   IndexFile: file of FileIdxRec;
   Entry: FileIdxRec;
 begin
-  OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+  OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
   Seek(FileAreaFile, Index);
   Read(FileAreaFile, CurrentFileArea);
   Close(FileAreaFile);
@@ -173,14 +173,14 @@ begin
     syslog('* Deleted file area: `0E' + CurrentFileArea.Desc + '`07');
     for I := Index to maxulb - 2 do
     begin
-      OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+      OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
       Seek(FileAreaFile, I + 1);
       Read(FileAreaFile, Area);
       Seek(FileAreaFile, I);
       Write(FileAreaFile, Area);
       Close(FileAreaFile);
     end;
-    OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+    OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
     Seek(FileAreaFile, maxulb - 1);
     Truncate(FileAreaFile);
     Close(FileAreaFile);
@@ -188,7 +188,7 @@ begin
     ShiftAreaIdx(Index, -1, False);
     sprint('`07Updating files index (FILES.IDX) . . . ');
     Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-    OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+    OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
     Seek(IndexFile, 1);
     while not Eof(IndexFile) do
     begin
@@ -219,7 +219,7 @@ var
   Entry: FileIdxRec;
   Reserved: array[1..140] of Byte; { Original frame space. }
 begin
-  OpenFile(FileAreaFile, $12, SizeOf(FAreaRec));
+  OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
   Seek(FileAreaFile, Source);
   Read(FileAreaFile, SavedArea);
   Count := FileSize(FileAreaFile);
@@ -241,7 +241,7 @@ begin
   MoveAreaIdx(Destination, Source, False);
   sprint('`07Updating files index (FILES.IDX) . . . ');
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-  OpenFile(IndexFile, $42, SizeOf(FileIdxRec));
+  OpenFile(IndexFile, 66, SizeOf(FileIdxRec));
   Seek(IndexFile, 1);
   while not Eof(IndexFile) do
   begin
@@ -281,7 +281,7 @@ var
   OK, NoSpace: Boolean;
 begin
   Key := ' ';
-  OpenFile(FileAreaFile, $10, SizeOf(FAreaRec));
+  OpenFile(FileAreaFile, 16, SizeOf(FAreaRec));
   Seek(FileAreaFile, Index);
   Read(FileAreaFile, CurrentFileArea);
   Close(FileAreaFile);
@@ -449,7 +449,7 @@ begin
       'O': CurrentFileArea.ScanType := (CurrentFileArea.ScanType + 1) mod 3;
       '[': if Index > 0 then
            begin
-             OpenFile(FileAreaFile, $42, SizeOf(FAreaRec));
+             OpenFile(FileAreaFile, 66, SizeOf(FAreaRec));
              Seek(FileAreaFile, Index);
              Write(FileAreaFile, CurrentFileArea);
              Dec(Index);
@@ -460,7 +460,7 @@ begin
            else Key := ' ';
       ']': if maxulb - 1 > Index then
            begin
-             OpenFile(FileAreaFile, $42, SizeOf(FAreaRec));
+             OpenFile(FileAreaFile, 66, SizeOf(FAreaRec));
              Seek(FileAreaFile, Index);
              Write(FileAreaFile, CurrentFileArea);
              Inc(Index);
@@ -470,13 +470,13 @@ begin
            end
            else Key := ' ';
       'J': begin
-             OpenFile(FileAreaFile, $42, SizeOf(FAreaRec));
+             OpenFile(FileAreaFile, 66, SizeOf(FAreaRec));
              Seek(FileAreaFile, Index);
              Write(FileAreaFile, CurrentFileArea);
              Close(FileAreaFile);
              if inuq('`09Jump to which entry (~&1-~&2): `1F', Index, 0, maxulb - 1) then
              begin
-               OpenFile(FileAreaFile, $42, SizeOf(FAreaRec));
+               OpenFile(FileAreaFile, 66, SizeOf(FAreaRec));
                Seek(FileAreaFile, Index);
                Read(FileAreaFile, CurrentFileArea);
                Close(FileAreaFile);
@@ -484,7 +484,7 @@ begin
              else Key := ' ';
            end;
       'Q': begin
-             OpenFile(FileAreaFile, $42, SizeOf(FAreaRec));
+             OpenFile(FileAreaFile, 66, SizeOf(FAreaRec));
              Seek(FileAreaFile, Index);
              Write(FileAreaFile, CurrentFileArea);
              Close(FileAreaFile);
@@ -541,7 +541,7 @@ begin
       abort := False;
       while (Index < maxulb) and (not abort) and (not HangUp) do
       begin
-        OpenFile(FileAreaFile, $10, SizeOf(FAreaRec));
+        OpenFile(FileAreaFile, 16, SizeOf(FAreaRec));
         Seek(FileAreaFile, Index);
         Read(FileAreaFile, CurrentFileArea);
         Close(FileAreaFile);
@@ -599,7 +599,7 @@ begin
       ']': if ThisUser.PageLen + First - 8 < maxulb then
              First := ThisUser.PageLen + First - 8;
       'Q': begin
-             OpenFile(FileAreaFile, $10, SizeOf(FAreaRec));
+             OpenFile(FileAreaFile, 16, SizeOf(FAreaRec));
              while (not Eof(FileAreaFile)) and (Key = 'Q') do
              begin
                Read(FileAreaFile, CurrentFileArea);

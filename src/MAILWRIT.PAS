@@ -71,7 +71,7 @@ begin
   Ok := True;
   if Config.MinSpaceForPost > freek(exdrv(CurrentMsgArea.MsgPath)) then
   begin
-    lprintn($447);
+    lprintn(1095);
     syslog('`0C>>> ' + CurrentMsgArea.MsgPath + ' full (not enough space to save a message)!`07');
     Ok := False;
   end;
@@ -113,7 +113,7 @@ procedure ptl(S: String; B: Boolean; var Ok: Boolean);
     NewSubject: String;
   begin
     Ok := False;
-    NodelistInputHelp := LangStr($448);
+    NodelistInputHelp := LangStr(1096);
     if substat <> 10 then
       NodelistInputHelp := S;
     NewSubject := S;
@@ -135,16 +135,16 @@ begin
     11: ;
     9: begin
          setparam(1, S);
-         lprintn($449);
+         lprintn(1097);
        end;
     8: begin
          if B then
            if allcaps(Copy(S, 1, 3)) <> 'RE:' then
              S := 'Re: ' + S;
          setparam(1, S);
-         PromptSubject(LangStr($44A));
+         PromptSubject(LangStr(1098));
        end;
-    10: PromptSubject(LangStr($44B));
+    10: PromptSubject(LangStr(1099));
   end;
   if Ok then
     setsubfield(6, S, msgptr);
@@ -159,7 +159,7 @@ begin
   if (not aacs(Config.normprivpost)) or (rpostpvt in ThisUser.AC) then Exit;
   Recipient := msgto(msgptr, False);
   if (allcaps(Recipient) = 'ALL') or (Recipient = '') then Exit;
-  if pynq(LangStr($467), False) then
+  if pynq(LangStr(1127), False) then
     Include(PJamBuffer(msgptr)^.Header.Attribute, jprivate)
   else
     Exclude(PJamBuffer(msgptr)^.Header.Attribute, jprivate);
@@ -247,7 +247,7 @@ var
     if UserNum = CurrentUserNum then MailRecipient := ThisUser
     else
     begin
-      OpenFile(UserFile, $40, SizeOf(UserRec));
+      OpenFile(UserFile, 64, SizeOf(UserRec));
       Seek(UserFile, UserNum);
       Read(UserFile, MailRecipient);
       Close(UserFile);
@@ -260,7 +260,7 @@ var
          (not aacs(CurrentFileArea.SysopACS)) then
       begin
         if Hops = 0 then nl;
-        lprintn($452);
+        lprintn(1106);
         Done := True;
         Ok := False;
       end
@@ -268,7 +268,7 @@ var
       else if allcaps(MailRecipient.Mailbox) = 'CLOSED' then
       begin
         if Hops = 0 then nl;
-        lprintn($453);
+        lprintn(1107);
         Done := True;
         Ok := False;
       end
@@ -277,7 +277,7 @@ var
         if Hops = 0 then nl;
         if Hops = 5 then
         begin
-          lprintn($454);
+          lprintn(1108);
           Ok := False;
           Done := True;
         end
@@ -285,20 +285,20 @@ var
         begin
           Inc(Hops);
           setparam(1, MailRecipient.Mailbox);
-          lprintn($455);
+          lprintn(1109);
           Name := MailRecipient.Mailbox;
           UserNum := searchuser(Name, False);
           if UserNum = CurrentUserNum then MailRecipient := ThisUser
           else if UserNum >= 0 then
           begin
-            OpenFile(UserFile, $40, SizeOf(UserRec));
+            OpenFile(UserFile, 64, SizeOf(UserRec));
             Seek(UserFile, UserNum);
             Read(UserFile, MailRecipient);
             Close(UserFile);
           end
           else
           begin
-            lprintn($456);
+            lprintn(1110);
             Ok := False;
             Done := True;
           end;
@@ -314,7 +314,7 @@ var
     Done: Boolean;
   begin
     repeat
-      NodelistInputHelp := LangStr($448);
+      NodelistInputHelp := LangStr(1096);
       if tostat <> 10 then NodelistInputHelp := S;
       Name := '';
       Flags := 3;
@@ -347,7 +347,7 @@ var
           if UserNum = CurrentUserNum then MailRecipient := ThisUser
           else
           begin
-            OpenFile(UserFile, $40, SizeOf(UserRec));
+            OpenFile(UserFile, 64, SizeOf(UserRec));
             Seek(UserFile, UserNum);
             Read(UserFile, MailRecipient);
             Close(UserFile);
@@ -355,7 +355,7 @@ var
           if lockedout in MailRecipient.Status then UserNum := -1;
         end;
         if UserNum >= 0 then FollowMailbox(Name)
-        else lprintn($451);
+        else lprintn(1105);
       end;
       S := Name;
     end
@@ -368,7 +368,7 @@ var
     Reserved: String[53]; { preserves the original editor stack frame }
   begin
     Ok := False;
-    NodelistInputHelp := LangStr($448);
+    NodelistInputHelp := LangStr(1096);
     if tostat <> 10 then NodelistInputHelp := T;
     Address := '';
     input(Prompt, Address, 25, 1, 0);
@@ -380,16 +380,16 @@ var
         Ok := False;
         if Zone = 0 then Zone := NetworkSettings.NetAddr[CurrentMsgArea.Addr].Addr.Zone;
         if Net = 0 then Net := NetworkSettings.NetAddr[CurrentMsgArea.Addr].Addr.Net;
-        lpromptn($45C);
+        lpromptn(1116);
         Ok := nodeexists(Zone, Net, Node);
         setparam(1, addrstr(NodelistZone, NodelistEntry.Net, NodelistEntry.Node, Point));
         if Ok then
         begin
-          lprintn($45F);
+          lprintn(1119);
           if (ThisUser.Debit + NodelistRecord.Cost > ThisUser.Credit) and
              (NodelistRecord.Cost <> 0) and not (mbnocredit in CurrentMsgArea.MStatus) then
           begin
-            lprintn($460);
+            lprintn(1120);
             Ok := False;
           end
           else
@@ -401,9 +401,9 @@ var
         end
         else
         begin
-          lprintn($45E);
+          lprintn(1118);
           if cso then
-            if pynq(LangStr($461), True) then
+            if pynq(LangStr(1121), True) then
             begin
               T := addrstr(NodelistZone, NodelistEntry.Net, NodelistEntry.Node, Point);
               Ok := True;
@@ -411,7 +411,7 @@ var
             end;
         end;
       end
-      else lprintn($462);
+      else lprintn(1122);
     end
     else if tostat <> 10 then Ok := True;
   end;
@@ -433,17 +433,17 @@ begin
     11: ;
     9: begin
          setparam(1, S);
-         lprintn($44D);
+         lprintn(1101);
        end;
     8: begin
          setparam(1, S);
          if (CurrentMsgArea.mbtype = 2) and (mbinternet in CurrentMsgArea.MStatus) then
-           PromptRecipient(LangStr($466))
-         else PromptRecipient(LangStr($44E));
+           PromptRecipient(LangStr(1126))
+         else PromptRecipient(LangStr(1102));
        end;
     10: if Config.EmailList and (CurrentMsgArea.mbtype = 1) then PromptRecipient(LangStr($44F))
         else if (CurrentMsgArea.mbtype = 2) and (mbinternet in CurrentMsgArea.MStatus) then PromptRecipient(LangStr($468))
-        else PromptRecipient(LangStr($450));
+        else PromptRecipient(LangStr(1104));
   end;
   if Ok then setsubfield(3, S, msgptr);
   if not (Ok and (CurrentMsgArea.mbtype = 2)) then Exit;
@@ -457,35 +457,35 @@ begin
     Interactive := (tostat <> 11) and (tostat <> 9);
     if Interactive then
       if LookupAvailable and Config.Nodelookup then
-        if pynq(LangStr($458), False) then nlsearch('');
+        if pynq(LangStr(1112), False) then nlsearch('');
     AddressFound := False;
     case tostat of
       11: AddressFound := True;
       9: begin
            setparam(1, T);
-           lprintn($459);
+           lprintn(1113);
            AddressFound := True;
          end;
       8: begin
            setparam(1, T);
-           PromptAddress(LangStr($45A));
+           PromptAddress(LangStr(1114));
          end;
-      10: if mbinternet in CurrentMsgArea.MStatus then PromptAddress(LangStr($469))
-          else PromptAddress(LangStr($45B));
+      10: if mbinternet in CurrentMsgArea.MStatus then PromptAddress(LangStr(1129))
+          else PromptAddress(LangStr(1115));
     end;
     if LookupAvailable and Ok and not AddressFound then
     begin
-      lpromptn($45C);
+      lpromptn(1116);
       if parseaddr(T, Zone, Net, Node, Point) then
         AddressFound := nodeexists(Zone, Net, Node);
       if AddressFound then
       begin
-        lprintn($45D);
+        lprintn(1117);
         PJamBuffer(msgptr)^.Header.Cost := NodelistRecord.Cost;
       end
       else
       begin
-        lprintn($45E);
+        lprintn(1118);
         Ok := False;
       end;
     end;
@@ -521,28 +521,28 @@ var
 
 begin
   case Action of
-    1: if Automatic then lprintn($46B);
+    1: if Automatic then lprintn(1131);
     2: begin
          if Automatic then
          begin
-           lprintn($46C);
+           lprintn(1132);
            Rename := True;
          end
-         else Rename := pynq(LangStr($46D), False);
-         if Rename then SetName(LangStr($473));
+         else Rename := pynq(LangStr(1133), False);
+         if Rename then SetName(LangStr(1139));
        end;
     3: begin
-         SetName(LangStr($473));
-         if Automatic then lprintn($46E);
+         SetName(LangStr(1139));
+         if Automatic then lprintn(1134);
        end;
     4: begin
          clearparams;
          setparam(1, msgfrom(Header, False));
-         lprintn($46F);
-         lpromptn($470);
+         lprintn(1135);
+         lpromptn(1136);
          onek(Choice, #13'123');
-         if Choice = '1' then SetName(LangStr($475))
-         else if Choice = '2' then SetName(LangStr($474))
+         if Choice = '1' then SetName(LangStr(1141))
+         else if Choice = '2' then SetName(LangStr(1140))
          else if Choice = '3' then
          begin
            Name := getkludge(2000, 'REALNAME: ', Header);
@@ -557,9 +557,9 @@ begin
     5: begin
          clearparams;
          setparam(1, msgfrom(Header, False));
-         lprintn($471);
+         lprintn(1137);
          Name := '';
-         input(LangStr($472), Name, 36, 0, 0);
+         input(LangStr(1138), Name, 36, 0, 0);
          if Name <> '' then SetName(Name);
        end;
   end;
@@ -781,9 +781,9 @@ var
     SpaceAt: Integer;
   begin
     Sender := trim(msgfrom(mheader, False));
-    if Sender = LangStr($475) then Prefix := '"A"> '
-    else if Sender = LangStr($474) then Prefix := '"PP"> '
-    else if Sender = LangStr($473) then Prefix := '??> '
+    if Sender = LangStr(1141) then Prefix := '"A"> '
+    else if Sender = LangStr(1140) then Prefix := '"PP"> '
+    else if Sender = LangStr(1139) then Prefix := '??> '
     else if Sender = '' then Prefix := '> '
     else
     begin
@@ -925,8 +925,8 @@ end;
 
 procedure editorheader(Width: Integer);
 begin
-  lprint(mln(LangStr($4C8), Width - 1 - lenn(LangStr($4C9))) +
-                 LangStr($4C9));
+  lprint(mln(LangStr(1224), Width - 1 - lenn(LangStr(1225))) +
+                 LangStr(1225));
 end;
 
 function msgempty: Boolean;
@@ -1056,11 +1056,11 @@ begin
     for Index := 1 to CopyRecipientCount do
       sprint('`0E(' + cstrl(Index) + ') ' + CopyRecipients[Index].Name +
                      aonoff(CurrentMsgArea.mbtype = 2, ' (' + CopyRecipients[Index].Address + ')', ''));
-    lpromptn($4F6);
-    onek(Key, LangStr($4F7) + #13);
-    if LangChar($4F7, 1) = Key then
+    lpromptn(1270);
+    onek(Key, LangStr(1271) + #13);
+    if LangChar(1271, 1) = Key then
     begin
-      if CopyRecipientCount = 20 then lprintn($4F9)
+      if CopyRecipientCount = 20 then lprintn(1273)
       else
       begin
         RecipientOK := True;
@@ -1074,9 +1074,9 @@ begin
         end;
       end;
     end
-    else if LangChar($4F7, 2) = Key then
+    else if LangChar(1271, 2) = Key then
     begin
-      if iniq(LangStr($4F8), Index, 1, CopyRecipientCount) then
+      if iniq(LangStr(1272), Index, 1, CopyRecipientCount) then
       begin
         for ShiftIndex := Index to 19 do
           CopyRecipients[ShiftIndex] := CopyRecipients[Succ(Integer(ShiftIndex))];
@@ -1084,7 +1084,7 @@ begin
         Dec(CopyRecipientCount);
       end;
     end
-    else if LangChar($4F7, 3) = Key then Done := True;
+    else if LangChar(1271, 3) = Key then Done := True;
   end;
   tostat := SavedField;
   if SavedName <> '' then setsubfield(3, SavedName, msgptr);
@@ -1105,10 +1105,10 @@ begin
     for Area := 1 to CrossPostCount do
       sprint('`0E' + CrossPostAreas[Area].Name + ' #' + cstrl(CrossPostAreas[Area].DisplayNumber));
     Input := '';
-    inputmain(LangStr($512), Input,
-                   ['0'..'9', LangChar($513, 2), LangChar($513, 1)], 0, 5, 1, 0);
-    if Input = LangChar($513, 2) then Done := True
-    else if Input = LangChar($513, 1) then mbaselist(False, False)
+    inputmain(LangStr(1298), Input,
+                   ['0'..'9', LangChar(1299, 2), LangChar(1299, 1)], 0, 5, 1, 0);
+    if Input = LangChar(1299, 2) then Done := True
+    else if Input = LangChar(1299, 1) then mbaselist(False, False)
     else if Input <> '' then
     begin
       Area := cmbase(False, value(Input));
@@ -1128,12 +1128,12 @@ begin
           CrossPostAreas[10].AreaIndex := -1;
           Dec(CrossPostCount);
         end
-        else if CrossPostCount = 10 then lprintn($51C)
+        else if CrossPostCount = 10 then lprintn(1308)
         else
         begin
           loadboard(Area);
           if (CurrentMsgArea.Anonymous <> 1) or (CurrentMsgArea.mbtype = 2) or (CurrentMsgArea.MBPost = 2) then
-            lprintn($51B)
+            lprintn(1307)
           else if Area <> SavedArea then
           begin
             Inc(CrossPostCount);
@@ -1162,23 +1162,23 @@ begin
   for Area := 1 to 10 do
     if CrossPostAreas[Area].AreaIndex <> -1 then
     begin
-      lprintn($511);
+      lprintn(1297);
       Exit;
     end;
   if (jfileattach in PJamBuffer(msgptr)^.Header.Attribute) and (CurrentMsgArea.MBFormat = 2) then
   begin
-    lprintn($50F);
+    lprintn(1295);
     Exit;
   end;
   if spd = 'KB' then LocalFile := True
-  else if so then LocalFile := pynq(LangStr($2DC), True)
+  else if so then LocalFile := pynq(LangStr(732), True)
   else LocalFile := False;
   Attached := False;
   FileName := '';
   if LocalFile then
   begin
-    NodelistInputHelp := LangStr($50D);
-    inputset(LangStr($500), FileName, 40,
+    NodelistInputHelp := LangStr(1293);
+    inputset(LangStr(1280), FileName, 40,
       ['!', '#'..'&', '(', ')', '-', '.', '0'..'9', ':', '@'..'Z', '\', '^', '_', '{', '}', '~']);
     if FileName <> '' then
     begin
@@ -1187,24 +1187,24 @@ begin
       else Attached := True;
     end;
     if (jfileattach in PJamBuffer(msgptr)^.Header.Attribute) or Attached then
-      LocalFile := pynq(LangStr($501), False)
+      LocalFile := pynq(LangStr(1281), False)
     else LocalFile := False;
     if LocalFile then Include(PJamBuffer(msgptr)^.Header.Attribute, jkillfiles)
     else Exclude(PJamBuffer(msgptr)^.Header.Attribute, jkillfiles);
   end
   else
   begin
-    inputset(LangStr($500), FileName, 12,
+    inputset(LangStr(1280), FileName, 12,
       ['!', '#'..'&', '(', ')', '-', '.', '0'..'9', '@'..'Z', '^', '_', '{', '}', '~']);
     if FileName <> '' then
     begin
-      if exist(Config.AttachPath + FileName) then lprintn($503)
+      if exist(Config.AttachPath + FileName) then lprintn(1283)
       else
       begin
         LocalFile := True;
         if exist(ConfigDir + '\FILE\' + FileName) then
         begin
-          if pynq(LangStr($502), True) then
+          if pynq(LangStr(1282), True) then
           begin
             CopyFile(Attached, NoSpace, True, ConfigDir + '\FILE\' + FileName, Config.AttachPath + FileName);
             LocalFile := False;
@@ -1217,7 +1217,7 @@ begin
           selectprotocol(False, ProtocolKey);
           if ProtocolKey = '!' then
           begin
-            lprintn($4D9);
+            lprintn(1241);
             Exit;
           end;
           LoadProtocol(ProtocolKey);
@@ -1228,7 +1228,7 @@ begin
             kill(LogName);
           end
           else UploadPath := ConfigDir + '\FILE\' + FileName;
-          lprintn($506);
+          lprintn(1286);
           execbatch(LocalFile, UploadPath, ProtocolKey, Area, Area);
           if exist(ConfigDir + '\FILE\' + FileName) then
           begin
@@ -1236,7 +1236,7 @@ begin
             if LocalFile then
               CopyFile(Attached, NoSpace, True, ConfigDir + '\FILE\' + FileName, Config.AttachPath + FileName);
           end
-          else lprintn($504);
+          else lprintn(1284);
         end;
       end;
       if Attached then Include(PJamBuffer(msgptr)^.Header.Attribute, jkillfiles);
@@ -1244,7 +1244,7 @@ begin
   end;
   if Attached then
   begin
-    lprintn($505);
+    lprintn(1285);
     addsubfield(9, FileName, msgptr);
     Include(PJamBuffer(msgptr)^.Header.Attribute, jfileattach);
   end;
@@ -1362,12 +1362,12 @@ var
   begin
     if Anon then
     begin
-      lpromptn($47E);
+      lpromptn(1150);
       ConfirmAbort := False;
     end
     else
     begin
-      Accepted := pynq(LangStr($47F), False);
+      Accepted := pynq(LangStr(1151), False);
       if Accepted then EditorDone := True;
       ConfirmAbort := Accepted;
     end;
@@ -1379,9 +1379,9 @@ var
     FirstLine, LastLine: Integer;
     EndAt: LongInt;
   begin
-    if LineCount = 1 then lprintn($480)
-    else if inuq(LangStr($481), FirstLine, 1, LineCount - 1) then
-      if inuq(LangStr($482), LastLine, FirstLine, LineCount - 1) then
+    if LineCount = 1 then lprintn(1152)
+    else if inuq(LangStr(1153), FirstLine, 1, LineCount - 1) then
+      if inuq(LangStr(1154), LastLine, FirstLine, LineCount - 1) then
         if (LastLine >= FirstLine) and (LastLine < LineCount) then
         begin
           findline(FirstLine, LineStart, LineSize);
@@ -1400,27 +1400,27 @@ var
   begin
     FindText := '';
     Replacement := '';
-    if LineCount = 1 then lprintn($480)
-    else if inuq(LangStr($483), LineNumber, 1, LineCount - 1) then
+    if LineCount = 1 then lprintn(1152)
+    else if inuq(LangStr(1155), LineNumber, 1, LineCount - 1) then
     begin
-      lprintn($484);
+      lprintn(1156);
       findline(LineNumber, LineStart, LineSize);
       Line := linetext(LineStart, LineSize);
       sprint(rtrim(Copy(Line, 1, Length(Line) - 1)));
-      input(LangStr($485), FindText, 60, 0, 0);
+      input(LangStr(1157), FindText, 60, 0, 0);
       if FindText <> '' then
       begin
-        input(LangStr($486), Replacement, 60, 0, 0);
+        input(LangStr(1158), Replacement, 60, 0, 0);
         findline(LineNumber, LineStart, LineSize);
         Line := linetext(LineStart, LineSize);
         Position := Pos(FindText, Line);
-        if Position = 0 then lprintn($487)
+        if Position = 0 then lprintn(1159)
         else
         begin
           deletetext(Position + LineStart - 1, Length(FindText));
           inserttext(Position + LineStart - 1, Replacement);
           getlinelen(LineStart, LineSize);
-          lprintn($488);
+          lprintn(1160);
           Line := linetext(LineStart, LineSize);
           sprint(rtrim(Copy(Line, 1, Length(Line) - 1)));
         end;
@@ -1435,14 +1435,14 @@ var
     LineNumber: Integer;
     Reserved2: Word;
   begin
-    if LineCount = 1 then lprintn($480)
-    else if msglen >= 65535 then lprintn($489)
-    else if inuq(LangStr($48A), LineNumber, 1, LineCount - 1) then
+    if LineCount = 1 then lprintn(1152)
+    else if msglen >= 65535 then lprintn(1161)
+    else if inuq(LangStr(1162), LineNumber, 1, LineCount - 1) then
     begin
       findline(LineNumber, LineStart, LineSize);
       Line := linetext(LineStart, LineSize);
       Key := Line[Length(Line)];
-      lprintn($48B);
+      lprintn(1163);
       ReadReplacementLine(Line);
       inserttext(LineStart, Line + Key);
       Inc(LineCount);
@@ -1464,7 +1464,7 @@ var
     end
     else
     begin
-      Numbered := pynq(LangStr($48C), False);
+      Numbered := pynq(LangStr(1164), False);
       nl;
     end;
     findline(LineNumber, StartAt, Count);
@@ -1556,10 +1556,10 @@ var
       EndOfQuote := False;
       Header := '';
       Footer := '';
-      if LangStr($445) <> '' then
+      if LangStr(1093) <> '' then
       begin
-        Header := ExpandQuoteLine(LangStr($445));
-        Footer := ExpandQuoteLine(LangStr($446));
+        Header := ExpandQuoteLine(LangStr(1093));
+        Footer := ExpandQuoteLine(LangStr(1094));
       end;
       while not Done and not HangUp and not EndOfQuote do
       begin
@@ -1584,9 +1584,9 @@ var
         setparam(3, cstrl(LinesRead));
         if Config.QuickQuote then
         begin
-          lpromptn($4AE);
-          onek(Choice, #13'123456789' + LangChar($4AF, 1));
-          if LangChar($4AF, 1) = Choice then Done := True
+          lpromptn(1198);
+          onek(Choice, #13'123456789' + LangChar(1199, 1));
+          if LangChar(1199, 1) = Choice then Done := True
           else if Choice = #13 then ReadPage := True
           else
           begin
@@ -1595,7 +1595,7 @@ var
             begin
               setparam(4, cstrl(First));
               if First = LinesRead then Last := LinesRead
-              else ReadQuoteLineNumber($493, Last, LinesRead);
+              else ReadQuoteLineNumber(1171, Last, LinesRead);
               if (Last >= First) and (Last <= LinesRead) then
               begin
                 AppendQuoteHeader;
@@ -1609,45 +1609,45 @@ var
         end
         else
         begin
-          lpromptn($48E);
-          onek(Choice, LangStr($48F) + #13);
-          if LangChar($48F, 7) = Choice then Done := True
+          lpromptn(1166);
+          onek(Choice, LangStr(1167) + #13);
+          if LangChar(1167, 7) = Choice then Done := True
           else if (Choice = #13) or (LangChar($48F, 6) = Choice) then ReadPage := True
-          else if LangChar($48F, 1) = Choice then
+          else if LangChar(1167, 1) = Choice then
           begin
             AppendQuoteHeader;
             for I := 1 to LinesRead do AppendQuoteLine(Lines[I]);
             ReadPage := True;
           end
-          else if LangChar($48F, 2) = Choice then
+          else if LangChar(1167, 2) = Choice then
           begin
-            ReadQuoteLineNumber($490, First, 1);
+            ReadQuoteLineNumber(1168, First, 1);
             if (First >= 1) and (First <= LinesRead) then
             begin
               AppendQuoteHeader;
               for I := First to LinesRead do AppendQuoteLine(Lines[I]);
               ReadPage := True;
             end
-            else lprintn($47D);
+            else lprintn(1149);
           end
-          else if LangChar($48F, 3) = Choice then
+          else if LangChar(1167, 3) = Choice then
           begin
-            ReadQuoteLineNumber($491, Last, LinesRead);
+            ReadQuoteLineNumber(1169, Last, LinesRead);
             if (Last >= 1) and (Last <= LinesRead) then
             begin
               AppendQuoteHeader;
               for I := 1 to Last do AppendQuoteLine(Lines[I]);
               ReadPage := True;
             end
-            else lprintn($47D);
+            else lprintn(1149);
           end
-          else if LangChar($48F, 4) = Choice then
+          else if LangChar(1167, 4) = Choice then
           begin
-            ReadQuoteLineNumber($492, First, 1);
+            ReadQuoteLineNumber(1170, First, 1);
             if (First >= 1) and (First <= LinesRead) then
             begin
               setparam(4, cstrl(First));
-              ReadQuoteLineNumber($493, Last, LinesRead);
+              ReadQuoteLineNumber(1171, Last, LinesRead);
               if (Last >= First) and (Last <= LinesRead) then
               begin
                 AppendQuoteHeader;
@@ -1657,16 +1657,16 @@ var
             end;
             if not ReadPage then lprintn($47D);
           end
-          else if LangChar($48F, 5) = Choice then
+          else if LangChar(1167, 5) = Choice then
           begin
-            ReadQuoteLineNumber($494, I, 0);
+            ReadQuoteLineNumber(1172, I, 0);
             if (I >= 1) and (I <= LinesRead) then
             begin
               AppendQuoteHeader;
               AppendQuoteLine(Lines[I]);
               ReadPage := True;
             end
-            else lprintn($47D);
+            else lprintn(1149);
           end;
         end;
       end;
@@ -1679,15 +1679,15 @@ var
     LineNumber: Integer;
     LineBreak: Char;
   begin
-    if LineCount = 1 then lprintn($480)
-    else if inuq(LangStr($495), LineNumber, 1, LineCount - 1) then
+    if LineCount = 1 then lprintn(1152)
+    else if inuq(LangStr(1173), LineNumber, 1, LineCount - 1) then
     begin
       findline(LineNumber, LineStart, LineSize);
       Line := linetext(LineStart, LineSize);
       LineBreak := Line[Length(Line)];
-      lprintn($484);
+      lprintn(1156);
       sprint(rtrim(Copy(Line, 1, Length(Line) - 1)));
-      lprintn($48B);
+      lprintn(1163);
       ReadReplacementLine(Line);
       deletetext(LineStart, LineSize);
       inserttext(LineStart, Line + LineBreak);
@@ -1697,8 +1697,8 @@ var
 
   function ConfirmSave: Boolean;
   begin
-    if msgempty then lprintn($496)
-    else if pynq(LangStr($497), True) then
+    if msgempty then lprintn(1174)
+    else if pynq(LangStr(1175), True) then
     begin
       EditorDone := True;
       SaveRequested := True;
@@ -1710,7 +1710,7 @@ var
   var
     RecipientOK: Boolean;
   begin
-    if Anon then lpromptn($47C)
+    if Anon then lpromptn(1148)
     else
     begin
       RecipientOK := True;
@@ -1718,7 +1718,7 @@ var
       ptl(msgsubj(msgptr), False, RecipientOK);
       nl;
     end;
-    lprintn($442);
+    lprintn(1090);
   end;
 
   procedure ImportLocalFile;
@@ -1728,7 +1728,7 @@ var
     ReservedText: String;
   begin
     Line := OtherLine;
-    inputset(LangStr($498), Line, 40,
+    inputset(LangStr(1176), Line, 40,
       ['!', '#'..'&', '(', ')', '-', '.', '0'..'9', ':', '@'..'Z', '\', '^', '_', '{', '}', '~']);
     if Line <> '' then Line := bslash(False, Line);
     if (Line = '') or not exist(Line) then lprintn($499)
@@ -1761,28 +1761,28 @@ var
       setparam(1, msgattrs(msgptr));
       with PJamBuffer(msgptr)^.Header do
       begin
-        lprintn($49A);
-        lpromptn($49B);
-        onek(Choice, LangStr($4A1) + #13);
+        lprintn(1178);
+        lpromptn(1179);
+        onek(Choice, LangStr(1185) + #13);
         if Choice = #13 then Done := True
-        else if LangChar($4A1, 1) = Choice then
-          for Prompt := $49C to $4A0 do lprintn(Prompt)
-        else if LangChar($4A1, 2) = Choice then Toggle(jcrash)
-        else if LangChar($4A1, 3) = Choice then Toggle(jdirect)
-        else if LangChar($4A1, 4) = Choice then
+        else if LangChar(1185, 1) = Choice then
+          for Prompt := 1180 to 1184 do lprintn(Prompt)
+        else if LangChar(1185, 2) = Choice then Toggle(jcrash)
+        else if LangChar(1185, 3) = Choice then Toggle(jdirect)
+        else if LangChar(1185, 4) = Choice then
         begin
           Toggle(jkillfiles);
           if jkillfiles in Attribute then Exclude(Attribute, jtruncfiles);
         end
-        else if LangChar($4A1, 5) = Choice then Toggle(jfilereq)
-        else if LangChar($4A1, 6) = Choice then Toggle(jhold)
-        else if LangChar($4A1, 7) = Choice then Toggle(jimmediate)
-        else if LangChar($4A1, 8) = Choice then Toggle(jkillsent)
-        else if LangChar($4A2, 9) = Choice then
+        else if LangChar(1185, 5) = Choice then Toggle(jfilereq)
+        else if LangChar(1185, 6) = Choice then Toggle(jhold)
+        else if LangChar(1185, 7) = Choice then Toggle(jimmediate)
+        else if LangChar(1185, 8) = Choice then Toggle(jkillsent)
+        else if LangChar(1186, 9) = Choice then
         begin
           if CurrentMsgArea.MBPost <> 1 then Toggle(jprivate);
         end
-        else if LangChar($4A2, 10) = Choice then
+        else if LangChar(1186, 10) = Choice then
         begin
           Toggle(jtruncfiles);
           if jtruncfiles in Attribute then Exclude(Attribute, jkillfiles);
@@ -1803,12 +1803,12 @@ var
     ReturnedToEntry := False;
     while not Done and not HangUp do
     begin
-      lpromptn($4A2);
-      onek(Choice, LangStr($4A9));
+      lpromptn(1186);
+      onek(Choice, LangStr(1193));
       if not HangUp then
-        if LangChar($4A9, 1) = Choice then
-          for Prompt := $4A3 to $4A8 do lprintn(Prompt)
-        else if LangChar($4A9, 2) = Choice then
+        if LangChar(1193, 1) = Choice then
+          for Prompt := 1187 to 1192 do lprintn(Prompt)
+        else if LangChar(1193, 2) = Choice then
         begin
           if ConfirmAbort then Done := True
           else nl;
@@ -1816,43 +1816,43 @@ var
         else if (Choice = #13) or (LangChar($4A9, 3) = Choice) then
         begin
           nl;
-          lprintn($442);
+          lprintn(1090);
           editorheader(ThisUser.LineLen);
           ListLines(5, True);
           Done := True;
           ReturnedToEntry := True;
         end
-        else if LangChar($4A9, 4) = Choice then DeleteLines
-        else if LangChar($4A9, 5) = Choice then ReplaceLineText
-        else if LangChar($4A9, 6) = Choice then InsertLine
-        else if LangChar($4A9, 7) = Choice then
+        else if LangChar(1193, 4) = Choice then DeleteLines
+        else if LangChar(1193, 5) = Choice then ReplaceLineText
+        else if LangChar(1193, 6) = Choice then InsertLine
+        else if LangChar(1193, 7) = Choice then
         begin
           ListLines(0, False);
           nl;
         end
-        else if LangChar($4A9, 8) = Choice then
+        else if LangChar(1193, 8) = Choice then
         begin
-          if CurrentMsgArea.mbtype <> 2 then lprintn($4AD)
+          if CurrentMsgArea.mbtype <> 2 then lprintn(1197)
           else if nlexists then
           begin
             nlsearch('');
             nl;
           end
-          else lprintn($4AC);
+          else lprintn(1196);
         end
-        else if LangChar($4A9, 9) = Choice then EditLine
-        else if LangChar($4A9, 10) = Choice then
+        else if LangChar(1193, 9) = Choice then EditLine
+        else if LangChar(1193, 10) = Choice then
         begin
           if ConfirmSave then Done := True
           else nl;
         end
-        else if LangChar($4A9, 11) = Choice then ChangeRecipient
-        else if LangChar($4A9, 12) = Choice then
-          if CurrentMsgArea.mbtype <> 2 then lprintn($4AD)
+        else if LangChar(1193, 11) = Choice then ChangeRecipient
+        else if LangChar(1193, 12) = Choice then
+          if CurrentMsgArea.mbtype <> 2 then lprintn(1197)
           else if not cso then
           begin
             nl;
-            lprintn($4AA);
+            lprintn(1194);
             nl;
           end
           else EditNetmailFlags;
@@ -1870,81 +1870,81 @@ var
   begin
     repeat
       Done := True;
-      lpromptn($4B0);
+      lpromptn(1200);
       repeat
         getkey(Choice);
         Choice := UpCase(Choice);
       until (Pos(Choice, LangStr($4BD) + #13) <> 0) or HangUp;
       setc(CurrentMsgArea.Text_Color);
-      for Prompt := 1 to lenn(LangStr($4B0)) do sprompt(#8' '#8);
+      for Prompt := 1 to lenn(LangStr(1200)) do sprompt(#8' '#8);
       if not HangUp then
-        if LangChar($4BD, 1) = Choice then
+        if LangChar(1213, 1) = Choice then
         begin
-          for Prompt := $4B1 to $4BC do lprintn(Prompt);
+          for Prompt := 1201 to 1212 do lprintn(Prompt);
           Done := False;
         end
-        else if LangChar($4BD, 2) = Choice then
+        else if LangChar(1213, 2) = Choice then
         begin
           if not ConfirmAbort then lprintn($442);
         end
-        else if LangChar($4BD, 3) = Choice then
+        else if LangChar(1213, 3) = Choice then
         begin
-          if pynq(LangStr($4BF), False) then
+          if pynq(LangStr(1215), False) then
           begin
             msglen := 0;
             LineCount := 1;
             QuoteHeaderWritten := False;
-            lprintn($4C0);
+            lprintn(1216);
             editorheader(ThisUser.LineLen);
           end
-          else lprintn($442);
+          else lprintn(1090);
         end
-        else if LangChar($4BD, 4) = Choice then EditMenu
-        else if LangChar($4BD, 6) = Choice then
+        else if LangChar(1213, 4) = Choice then EditMenu
+        else if LangChar(1213, 6) = Choice then
         begin
           if not cso then lprintn($4AA)
-          else if msglen >= 65535 then lprintn($489)
+          else if msglen >= 65535 then lprintn(1161)
           else ImportLocalFile;
         end
-        else if LangChar($4BD, 7) = Choice then ListLines(0, False)
-        else if LangChar($4BD, 8) = Choice then
+        else if LangChar(1213, 7) = Choice then ListLines(0, False)
+        else if LangChar(1213, 8) = Choice then
         begin
-          if CurrentMsgArea.mbtype <> 2 then lprintn($4AD)
+          if CurrentMsgArea.mbtype <> 2 then lprintn(1197)
           else if nlexists then
           begin
             nlsearch('');
             nl;
           end
-          else lprintn($4AC);
+          else lprintn(1196);
         end
-        else if LangChar($4BD, 9) = Choice then
+        else if LangChar(1213, 9) = Choice then
         begin
           if not exist(ConfigDir + '\MSGTMP') then lprintn($4C1)
           else
           begin
             InsertQuote;
             nl;
-            lprintn($442);
+            lprintn(1090);
             editorheader(ThisUser.LineLen);
             ListLines(10, True);
           end;
         end
-        else if LangChar($4BD, 10) = Choice then
+        else if LangChar(1213, 10) = Choice then
         begin
           if not ConfirmSave then lprintn($442);
         end
-        else if LangChar($4BD, 11) = Choice then ChangeRecipient
-        else if LangChar($4BD, 12) = Choice then
+        else if LangChar(1213, 11) = Choice then ChangeRecipient
+        else if LangChar(1213, 12) = Choice then
         begin
           if not Config.MsgUploads then lprintn($4AB)
-          else if msglen >= 65535 then lprintn($489)
+          else if msglen >= 65535 then lprintn(1161)
           else if spd <> 'KB' then
           begin
             ProtocolKey := ThisUser.DefProtocol;
             selectprotocol(False, ProtocolKey);
             if ProtocolKey = '!' then
             begin
-              lprintn($4D9);
+              lprintn(1241);
               Exit;
             end;
             LoadProtocol(ProtocolKey);
@@ -1955,7 +1955,7 @@ var
               kill(LogName);
             end
             else UploadName := ConfigDir + '\FILE\MSG_UL.TXT';
-            lprintn($4D8);
+            lprintn(1240);
             purgedir(ConfigDir + '\FILE\', '*.*');
             execbatch(Uploaded, UploadName, ProtocolKey, TransferTime, TransferTime);
             FindFirst(ConfigDir + '\FILE\*.*', Dos.Archive, Search);
@@ -1970,19 +1970,19 @@ var
             if not Uploaded then lprintn($4DA);
           end;
         end
-        else if LangChar($4BD, 13) = Choice then
-          if CurrentMsgArea.mbtype <> 2 then lprintn($4AD)
+        else if LangChar(1213, 13) = Choice then
+          if CurrentMsgArea.mbtype <> 2 then lprintn(1197)
           else if not cso then
           begin
             nl;
-            lprintn($4AA);
+            lprintn(1194);
             nl;
           end
           else
           begin
             EditNetmailFlags;
             nl;
-            lprintn($442);
+            lprintn(1090);
             editorheader(ThisUser.LineLen);
             ListLines(10, True);
           end;
@@ -2004,7 +2004,7 @@ begin
     FillChar(CopyRecipients, SizeOf(CopyRecipients), 0);
     if B2 then
     begin
-      lprintn($4C4);
+      lprintn(1220);
       doquote;
     end;
     writemsginf;
@@ -2033,7 +2033,7 @@ begin
       shelldos(False, Config.SwapOnFSE, Line, '', 'Executing full-screen editor . . . ', ExitCode);
       if ExitCode < 0 then
       begin
-        lprintn($4C3);
+        lprintn(1219);
         LineEditor := True;
       end
       else if (ExitCode = 0) and exist(ConfigDir + '\MSGTMP') then
@@ -2041,22 +2041,22 @@ begin
         readmsgfile(ConfigDir + '\MSGTMP', False, False, SaveRequested, LineCount);
         if SaveRequested then
         begin
-          if Config.CheckFSESave then SaveRequested := pynq(LangStr($497), True)
+          if Config.CheckFSESave then SaveRequested := pynq(LangStr(1175), True)
           else SaveRequested := True;
         end
         else
         begin
-          lprintn($4C6);
+          lprintn(1222);
           SaveRequested := False;
         end;
       end
-      else lprintn($4C7);
+      else lprintn(1223);
       if not SaveRequested then Ok := False;
     end;
     if LineEditor then
     begin
-      lprintn($443);
-      lprintn($444);
+      lprintn(1091);
+      lprintn(1092);
       editorheader(ThisUser.LineLen);
       setc(CurrentMsgArea.Text_Color);
       Column := 0;
@@ -2069,7 +2069,7 @@ begin
         if msglen >= 65535 then
         begin
           nl;
-          lprintn($489);
+          lprintn(1161);
           nl;
           EditMenu;
           Key := #0;
@@ -2104,7 +2104,7 @@ begin
               begin
                 Dec(LineCount);
                 setparam(1, cstrl(LineCount));
-                lprintn($4CE);
+                lprintn(1230);
                 if msgbuf^[msglen] = #141 then Dec(msglen);
                 Dec(msglen);
                 findline(LineCount, LineStart, LineSize);
@@ -2270,7 +2270,7 @@ begin
     if SaveRequested then
     begin
       if (CurrentMsgArea.mbtype = 2) and aacs(Config.CReq) then
-        if pynq(LangStr($4CF), False) then
+        if pynq(LangStr(1231), False) then
           Include(PJamBuffer(msgptr)^.Header.Attribute, jconfirmreq);
       doanon;
       { Reuse the editor flags for attachment and cross-post availability. }
@@ -2282,36 +2282,36 @@ begin
                     (CurrentMsgArea.mbtype <> 2) and aacs(Config.CrossPost);
       if AllowCopies or QuoteHeaderWritten or LineEditor then
         repeat
-          if AllowCopies then lprintn($4DB)
-          else lprintn($4D0);
+          if AllowCopies then lprintn(1243)
+          else lprintn(1232);
           for I := 1 to CopyRecipientCount do
           begin
             if CopyRecipients[I].Name = '' then Break;
             sprint('        ' + CopyRecipients[I].Name +
                            aonoff(CurrentMsgArea.mbtype = 2, ' (' + CopyRecipients[I].Address + ')', ''));
           end;
-          if QuoteHeaderWritten then lprintn($4DC)
-          else lprintn($4D1);
+          if QuoteHeaderWritten then lprintn(1244)
+          else lprintn(1233);
           showattach(msgptr, False, -8);
-          if LineEditor then lprintn($4DD)
-          else lprintn($4D2);
+          if LineEditor then lprintn(1245)
+          else lprintn(1234);
           for I := 1 to CrossPostCount do
           begin
             if CrossPostAreas[I].AreaIndex = -1 then Break;
             sprint('        ' + CrossPostAreas[I].Name + ' #' + cstrl(CrossPostAreas[I].DisplayNumber));
           end;
-          lpromptn($4DE);
-          onek(Key, LangStr($4DF) + #13);
-          if LangChar($4DF, 1) = Key then
+          lpromptn(1246);
+          onek(Key, LangStr(1247) + #13);
+          if LangChar(1247, 1) = Key then
             if AllowCopies and (CrossPostCount = 0) then EditCopyRecipients
-            else lprintn($4E0);
-          if LangChar($4DF, 2) = Key then
+            else lprintn(1248);
+          if LangChar(1247, 2) = Key then
             if QuoteHeaderWritten and (CrossPostCount = 0) then AttachMessageFile
-            else lprintn($4E0);
-          if LangChar($4DF, 3) = Key then
+            else lprintn(1248);
+          if LangChar(1247, 3) = Key then
             if LineEditor and (CopyRecipientCount = 0) then EditCrossPostAreas
-            else lprintn($4E0);
-          if LangChar($4DF, 4) = Key then
+            else lprintn(1248);
+          if LangChar(1247, 4) = Key then
           begin
             CrossPostCount := 0;
             CopyRecipientCount := 0;
@@ -2344,12 +2344,12 @@ begin
           inserttext(1, ' * Original message to ' + msgto(msgptr, CurrentMsgArea.mbtype = 2) + #13);
         end;
       end;
-      lpromptn($4D3);
+      lpromptn(1235);
       saveit(True, False);
       newmix(-1, PostedMessage);
       if B3 and (L <> 0) then linkreply(L, PostedMessage);
       MsgMaxMsgs(L, PostedMessage);
-      for I := 1 to lenn(LangStr($4D3)) do
+      for I := 1 to lenn(LangStr(1235)) do
       begin
         sprompt('<');
         Delay(20);
@@ -2359,7 +2359,7 @@ begin
       Delay(20);
       sprompt(#8' '#8);
       setparam(1, cstrl(PostedMessage));
-      lprintn($4D4);
+      lprintn(1236);
       Ok := True;
       SavedArea := board;
       for I := 1 to CrossPostCount do
@@ -2369,7 +2369,7 @@ begin
         saveit(True, False);
         newmix(-1, LineSize);
         setparam(1, cstrl(LineSize));
-        lprintn($4D5);
+        lprintn(1237);
       end;
       loadboard(SavedArea);
       for I := 1 to CopyRecipientCount do
@@ -2381,7 +2381,7 @@ begin
         newmix(-1, LineSize);
         setparam(1, cstrl(LineSize));
         setparam(2, msgto(msgptr, CurrentMsgArea.mbtype = 2));
-        lprintn($4FA);
+        lprintn(1274);
       end;
       MsgMaxMsgs(UserNum, PostedMessage);
     end;

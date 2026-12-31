@@ -377,7 +377,7 @@ begin
   if not exist(Config.DataPath + 'HARDWARE.DAT') then
     StartupError('HARDWARE.DAT file not found - replace from distribution archive');
   Assign(F, Config.DataPath + 'HARDWARE.DAT');
-  OpenFile(F, $40, SizeOf(HardwareRec));
+  OpenFile(F, 64, SizeOf(HardwareRec));
   Read(F, Hardware);
   Checksum := 1;
   for Index := 1 to 25 do
@@ -405,7 +405,7 @@ begin
   lcolor(7);
 
   Assign(ArchiveFile, Config.DataPath + 'ARCHIVE.DAT');
-  OpenFile(ArchiveFile, $41, SizeOf(ArchiveRec));
+  OpenFile(ArchiveFile, 65, SizeOf(ArchiveRec));
   case IOResult of
     0: ;
     2:
@@ -430,7 +430,7 @@ begin
   Close(ArchiveFile);
 
   Assign(GroupFile, Config.DataPath + 'GROUPS.DAT');
-  OpenFile(GroupFile, $40, SizeOf(ConfRec));
+  OpenFile(GroupFile, 64, SizeOf(ConfRec));
   case IOResult of
     0:
       begin
@@ -453,7 +453,7 @@ begin
   end;
 
   Assign(DriveTableFile, Config.DataPath + 'DRIVES.DAT');
-  OpenFile(DriveTableFile, $40, SizeOf(DriveRec));
+  OpenFile(DriveTableFile, 64, SizeOf(DriveRec));
   case IOResult of
     0:
       begin
@@ -473,7 +473,7 @@ begin
   end;
 
   Assign(EventFile, Config.DataPath + 'EVENTS.DAT');
-  OpenFile(EventFile, $40, SizeOf(EventRec));
+  OpenFile(EventFile, 64, SizeOf(EventRec));
   case IOResult of
     0:
       begin
@@ -520,7 +520,7 @@ begin
   end;
 
   Assign(FileAreaFile, Config.DataPath + 'FAREAS.DAT');
-  OpenFile(FileAreaFile, $40, SizeOf(FAreaRec));
+  OpenFile(FileAreaFile, 64, SizeOf(FAreaRec));
   case IOResult of
     0: ;
     2:
@@ -573,7 +573,7 @@ begin
   else LoadHardwareSpecification;
 
   Assign(HistoryFile, Config.DataPath + 'HISTORY.DAT');
-  OpenFile(HistoryFile, $40, SizeOf(HistoryRec));
+  OpenFile(HistoryFile, 64, SizeOf(HistoryRec));
   case IOResult of
     0: Close(HistoryFile);
     2:
@@ -590,7 +590,7 @@ begin
   end;
 
   Assign(LastOnFile, Config.DataPath + 'LASTON.DAT');
-  OpenFile(LastOnFile, $40, SizeOf(LCallers));
+  OpenFile(LastOnFile, 64, SizeOf(LCallers));
   case IOResult of
     0: Close(LastOnFile);
     2:
@@ -604,7 +604,7 @@ begin
   end;
 
   Assign(LangFile, Config.DataPath + 'LANGUAGE.DAT');
-  OpenFile(LangFile, $42, SizeOf(LanguageRec));
+  OpenFile(LangFile, 66, SizeOf(LanguageRec));
   case IOResult of
     0:
       begin
@@ -637,7 +637,7 @@ begin
   end;
 
   Assign(LevelFile, Config.DataPath + 'LEVELS.DAT');
-  OpenFile(LevelFile, $41, SizeOf(LevelsRec));
+  OpenFile(LevelFile, 65, SizeOf(LevelsRec));
   case IOResult of
     0: if FileSize(LevelFile) < 2 then
          StartupError('LEVELS.DAT file structure is damaged beyond repair');
@@ -671,7 +671,7 @@ begin
   Close(LevelFile);
 
   Assign(MacroFile, Config.DataPath + 'MACRO.DAT');
-  OpenFile(MacroFile, $40, SizeOf(MacroRec));
+  OpenFile(MacroFile, 64, SizeOf(MacroRec));
   case IOResult of
     0: Close(MacroFile);
     2:
@@ -688,7 +688,7 @@ begin
     StartupError('MENUS.DAT file not found - replace from distribution archive');
 
   Assign(ModemFile, Config.DataPath + 'MODEM.DAT');
-  OpenFile(ModemFile, $40, SizeOf(ModemRec));
+  OpenFile(ModemFile, 64, SizeOf(ModemRec));
   case IOResult of
     0:
       begin
@@ -728,7 +728,7 @@ begin
   end;
 
   Assign(MsgAreaFile, Config.DataPath + 'MAREAS.DAT');
-  OpenFile(MsgAreaFile, $40, SizeOf(MAreaRec));
+  OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
   case IOResult of
     0: ;
     2:
@@ -784,7 +784,7 @@ begin
   Close(MsgAreaFile);
 
   Assign(NetworkFile, Config.DataPath + 'NETWORK.DAT');
-  OpenFile(NetworkFile, $40, SizeOf(NetworkRec));
+  OpenFile(NetworkFile, 64, SizeOf(NetworkRec));
   case IOResult of
     0:
       begin
@@ -817,7 +817,7 @@ begin
   end;
 
   Assign(NodeFile, Config.DataPath + 'NODES.DAT');
-  OpenFile(NodeFile, $12, SizeOf(NodesRec));
+  OpenFile(NodeFile, 18, SizeOf(NodesRec));
   case IOResult of
     0: ;
     2:
@@ -829,7 +829,7 @@ begin
         NodeData.StatusID := 1;
         Write(NodeFile, NodeData);
         Close(NodeFile);
-        OpenFile(NodeFile, $12, SizeOf(NodesRec));
+        OpenFile(NodeFile, 18, SizeOf(NodesRec));
       end;
   else
     StartupError('NODES.DAT file could not be opened');
@@ -861,7 +861,7 @@ begin
   if NodeNumber > 0 then
   begin
     Assign(ModemFile, Config.DataPath + 'MODEM' + cstrl(NodeNumber) + '.DAT');
-    OpenFile(ModemFile, $40, SizeOf(ModemRec));
+    OpenFile(ModemFile, 64, SizeOf(ModemRec));
     case IOResult of
       0:
         begin
@@ -888,7 +888,7 @@ begin
     else localioonly := True;
 
   Assign(ProtFile, Config.DataPath + 'PROTOCOL.DAT');
-  OpenFile(ProtFile, $41, SizeOf(ProtRec));
+  OpenFile(ProtFile, 65, SizeOf(ProtRec));
   case IOResult of
     0: ;
     2:
@@ -913,7 +913,7 @@ begin
   Close(ProtFile);
 
   Assign(ShortMsgFile, Config.DataPath + 'SHORTMSG.DAT');
-  OpenFile(ShortMsgFile, $40, SizeOf(ShortMsgRec));
+  OpenFile(ShortMsgFile, 64, SizeOf(ShortMsgRec));
   case IOResult of
     0: Close(ShortMsgFile);
     2:
@@ -927,7 +927,7 @@ begin
   end;
 
   Assign(SysopMacroFile, Config.DataPath + 'SMACROS.DAT');
-  OpenFile(SysopMacroFile, $40, SizeOf(SMacroRec));
+  OpenFile(SysopMacroFile, 64, SizeOf(SMacroRec));
   case IOResult of
     0:
       begin
@@ -947,7 +947,7 @@ begin
   end;
 
   Assign(SystemFile, Config.DataPath + 'SYSTEM.DAT');
-  OpenFile(SystemFile, $40, 128);
+  OpenFile(SystemFile, 64, 128);
   case IOResult of
     0: Close(SystemFile);
     2:
@@ -963,7 +963,7 @@ begin
   end;
 
   Assign(NodeActivityFile, Config.DataPath + 'TIMELOG.DAT');
-  OpenFile(NodeActivityFile, $40, SizeOf(NodeActivityRecord));
+  OpenFile(NodeActivityFile, 64, SizeOf(NodeActivityRecord));
   case IOResult of
     0: Close(NodeActivityFile);
     2:
@@ -977,7 +977,7 @@ begin
   end;
 
   Assign(UserFile, Config.DataPath + 'USERS.DAT');
-  OpenFile(UserFile, $40, SizeOf(UserRec));
+  OpenFile(UserFile, 64, SizeOf(UserRec));
   Index := IOResult;
   if Index = 0 then
     if FileSize(UserFile) = 0 then Index := 2;
@@ -1019,7 +1019,7 @@ begin
   else StartupError('USERS.DAT file could not be opened');
 
   Assign(VoteFile, Config.DataPath + 'VOTING.DAT');
-  OpenFile(VoteFile, $40, SizeOf(VoteRec));
+  OpenFile(VoteFile, 64, SizeOf(VoteRec));
   case IOResult of
     0: Close(VoteFile);
     2:
@@ -1042,7 +1042,7 @@ var
   Failed: Boolean;
 begin
   Assign(F, FileName);
-  OpenFile(F, $40, 1);
+  OpenFile(F, 64, 1);
   {$I-}
   BlockRead(F, LangIndex, SizeOf(LangIndex));
   Failed := IOResult > 0;
@@ -1063,7 +1063,7 @@ begin
     StartupError('QWK.IDX file missing - rebuild externally');
 
   Assign(UserNameIndex, Config.DataPath + 'USERS.IDX');
-  OpenFile(UserNameIndex, $40, SizeOf(UserIdxRec));
+  OpenFile(UserNameIndex, 64, SizeOf(UserIdxRec));
   case IOResult of
     0: Close(UserNameIndex);
     2: StartupError('USERS.IDX file missing - rebuild externally');
@@ -1071,7 +1071,7 @@ begin
     StartupError('USERS.IDX file could not be opened');
   end;
   Assign(UserIDIndex, Config.DataPath + 'USERID.IDX');
-  OpenFile(UserIDIndex, $40, SizeOf(IDidxrec));
+  OpenFile(UserIDIndex, 64, SizeOf(IDidxrec));
   case IOResult of
     0: Close(UserIDIndex);
     2: StartupError('USERID.IDX file missing - rebuild externally');
@@ -1079,7 +1079,7 @@ begin
     StartupError('USERID.IDX file could not be opened');
   end;
 
-  OpenFile(LangFile, $40, SizeOf(LanguageRec));
+  OpenFile(LangFile, 64, SizeOf(LanguageRec));
   while not Eof(LangFile) do
   begin
     Read(LangFile, CurLanguage);
@@ -1101,7 +1101,7 @@ begin
   if SkipPendingEvents then
   begin
     WriteLn('Skipping all pending events . . .');
-    OpenFile(EventFile, $11, SizeOf(EventRec));
+    OpenFile(EventFile, 17, SizeOf(EventRec));
     for Index := 1 to MaxEvents do
       with EventList^[Index] do
         if EType in ['E', 'O', 'P'] then LastExec := ltime;
@@ -1119,7 +1119,7 @@ end;
 procedure CheckNightlyMaintenance;
 begin
   History.Date := Common.Date;
-  OpenFile(HistoryFile, $40, SizeOf(HistoryRec));
+  OpenFile(HistoryFile, 64, SizeOf(HistoryRec));
   if FileSize(HistoryFile) > 0 then
   begin
     Seek(HistoryFile, FileSize(HistoryFile) - 1);
@@ -1138,8 +1138,8 @@ var
   Reserved: Word; { Preserves the original frame layout. }
 begin
   New(msgbuf);
-  GetMem(mheader, $204C);
-  GetMem(msgptr, $204C);
+  GetMem(mheader, 8268);
+  GetMem(msgptr, 8268);
   if (msgbuf = nil) or (mheader = nil) or (msgptr = nil) then
     StartupError('Can''t allocate memory for message buffers (82K)');
   GetMem(LangText, $FFFF);
@@ -1190,7 +1190,7 @@ begin
     WriteLn('Updating drive tables . . .');
     sl1('Updated drive tables');
     loaddrives;
-    OpenFile(DriveTableFile, $41, SizeOf(DriveRec));
+    OpenFile(DriveTableFile, 65, SizeOf(DriveRec));
     if IOResult = 0 then
     begin
       Write(DriveTableFile, Drives);

@@ -22,7 +22,7 @@ function NodeOnline(Node: Integer): Boolean;
 var
   n: NodesRec;
 begin
-  OpenFile(NodeFile, $40, SizeOf(NodesRec));
+  OpenFile(NodeFile, 64, SizeOf(NodesRec));
   if Node <= FileSize(NodeFile) then
   begin
     Seek(NodeFile, Node - 1);
@@ -39,9 +39,9 @@ var
   n: NodesRec;
   i: Integer;
 begin
-  OpenFile(NodeFile, $40, SizeOf(NodesRec));
-  lprintn($77C);
-  lprintn($77D);
+  OpenFile(NodeFile, 64, SizeOf(NodesRec));
+  lprintn(1916);
+  lprintn(1917);
   i := 0;
   while not Eof(NodeFile) do
   begin
@@ -61,12 +61,12 @@ begin
       else
         setparam(7, cstrl(n.bpsrate));
       case n.statusid of
-        0: lprintn($77F);
-        1: lprintn($781);
-        2: lprintn($780);
-        3: lprintn($77E);
+        0: lprintn(1919);
+        1: lprintn(1921);
+        2: lprintn(1920);
+        3: lprintn(1918);
       else
-        lprintn($782);
+        lprintn(1922);
       end;
     end;
   end;
@@ -76,7 +76,7 @@ end;
 
 procedure WhosOnline;
 begin
-  lprintn($77B);
+  lprintn(1915);
   ListNodes;
 end;
 
@@ -88,30 +88,30 @@ begin
   begin
     if (NodeStr = '') or (Msg = '') then
     begin
-      lprintn($794);
+      lprintn(1940);
       if NodeStr = '' then
       begin
         ListNodes;
-        inputmain(LangStr($795), NodeStr, ['0'..'9'], 0, 3, 1, 0);
+        inputmain(LangStr(1941), NodeStr, ['0'..'9'], 0, 3, 1, 0);
         if value(NodeStr) > 0 then
           if not NodeOnline(value(NodeStr)) then
           begin
-            lprintn($798);
+            lprintn(1944);
             NodeStr := '';
           end;
       end;
       if (NodeStr <> '') and (Msg = '') then
-        input(LangStr($796), Msg, $46, 0, 6);
+        input(LangStr(1942), Msg, 70, 0, 6);
       if (NodeStr <> '') and (Msg <> '') then
         if cso then
-          ok := pynq(LangStr($797), True)
+          ok := pynq(LangStr(1943), True)
         else
           ok := True;
     end
     else
       ok := False;
     if ok then
-      Msg := LangStr($79E) + Msg + LangStr($79F);
+      Msg := LangStr(1950) + Msg + LangStr(1951);
     if (NodeStr <> '') and (Msg <> '') then
       ssmnode(value(NodeStr), 0, 0, Msg);
   end;

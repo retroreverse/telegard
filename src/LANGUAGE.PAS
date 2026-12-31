@@ -21,11 +21,11 @@ var
   first, last, i, choice: Byte;
   lang: LanguageRec;
 begin
-  OpenFile(LangFile, $40, SizeOf(LanguageRec));
+  OpenFile(LangFile, 64, SizeOf(LanguageRec));
   i := 0;
   last := 1;
   first := $FF;
-  lprintn($14A);
+  lprintn(330);
   while not Eof(LangFile) do
   begin
     Seek(LangFile, i);
@@ -37,7 +37,7 @@ begin
       setparam(1, cstrl(i + 1));
       setparam(2, lang.desc);
       setparam(3, lang.filename);
-      lprintn($14F);
+      lprintn(335);
       last := i + 1;
       if i + 1 < first then first := i + 1;
     end;
@@ -45,7 +45,7 @@ begin
   end;
   done := False;
   repeat
-    if iniq(LangStr($14B), choice, first, last) then
+    if iniq(LangStr(331), choice, first, last) then
     begin
       nl;
       Seek(LangFile, choice - 1);
@@ -60,8 +60,8 @@ begin
           clearparams;
           setparam(1, lang.desc);
           setparam(2, lang.filename);
-          lprintn($14C);
-          done := pynq(LangStr($14D), True);
+          lprintn(332);
+          done := pynq(LangStr(333), True);
         end;
         if done then
         begin
@@ -81,8 +81,8 @@ var
   w: Word;
 begin
   Assign(f, Config.langpath + fn + '.TGL');
-  OpenFile(f, $40, 1);
-  BlockRead(f, LangIndex, $1000);
+  OpenFile(f, 64, 1);
+  BlockRead(f, LangIndex, 4096);
   BlockRead(f, LangText^, $FFFF, w);
   Close(f);
 end;
@@ -94,7 +94,7 @@ begin
   clearparams;
   setparam(1, fn);
   found := False;
-  OpenFile(LangFile, $40, SizeOf(LanguageRec));
+  OpenFile(LangFile, 64, SizeOf(LanguageRec));
   while not Eof(LangFile) and not found do
   begin
     Read(LangFile, CurLanguage);
@@ -107,13 +107,13 @@ begin
   begin
     if useron then
     begin
-      lprintn($14E);
+      lprintn(334);
       ThisUser.language := '';
       SelectLanguage(found, ThisUser, False);
     end
     else
     begin
-      OpenFile(LangFile, $42, SizeOf(LanguageRec));
+      OpenFile(LangFile, 66, SizeOf(LanguageRec));
       if FileSize(LangFile) = 0 then
       begin
         FillChar(CurLanguage, SizeOf(LanguageRec), 0);

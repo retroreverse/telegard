@@ -28,16 +28,16 @@ var
 begin
   nl;
   Since := date;
-  inputdate(LangStr($5C8), Since);
+  inputdate(LangStr(1480), Since);
   if Since = '' then
-    lprintn($5C9)
+    lprintn(1481)
   else
   begin
-    AllAreas := pynq(LangStr($5CA), False);
-    if pynq(LangStr($5C7), False) then
+    AllAreas := pynq(LangStr(1482), False);
+    if pynq(LangStr(1479), False) then
     begin
       msgpointdate(str2unix(Since), False, AllAreas);
-      lprintn($5CC);
+      lprintn(1484);
     end;
   end;
 end;
@@ -76,7 +76,7 @@ begin
           until (Area = board) or (Area > numboards);
           if Area <> board then
           begin
-            lprintn($3EE);
+            lprintn(1006);
             changeboard(board);
           end
           else MsgAreaChanged := True;
@@ -91,7 +91,7 @@ begin
           until (Area = board) or (Area <= 0);
           if Area <> board then
           begin
-            lprintn($3EF);
+            lprintn(1007);
             changeboard(board);
           end
           else MsgAreaChanged := True;
@@ -107,7 +107,7 @@ begin
     while not Done and not HangUp do
     begin
       Choice := '';
-      inputmain(LangStr($3EC), Choice, ['0'..'9', '?', LangChar($3ED, 1)], 0, 5, 1, 0);
+      inputmain(LangStr(1004), Choice, ['0'..'9', '?', LangChar(1005, 1)], 0, 5, 1, 0);
       if (Choice = '') or (Choice = LangChar($3ED, 1)) then Done := True
       else if Choice = '?' then
       begin
@@ -150,8 +150,8 @@ begin
   while not Done and not HangUp do
   begin
     Selection := '';
-    inputmain(aonoff(ReadAll, LangStr($3F3), LangStr($3F6)), Selection,
-      [' ', '+', '-', '0'..'9', '?', LangChar($3FA, 1)], 0, 70, 1, 0);
+    inputmain(aonoff(ReadAll, LangStr(1011), LangStr(1014)), Selection,
+      [' ', '+', '-', '0'..'9', '?', LangChar(1018, 1)], 0, 70, 1, 0);
     Selection := trim(Selection);
     if (Selection = '') or (Selection = LangChar($3FA, 1)) then Done := True
     else if Selection = '?' then
@@ -204,7 +204,7 @@ begin
                 begin
                   if CurrentMsgArea.ScanType = 2 then
                   begin
-                    lprintn($3F9);
+                    lprintn(1017);
                     MsgScanFlags.ReadAll := True;
                     MsgScanFlags.ReadNew := True;
                   end
@@ -224,11 +224,11 @@ begin
                       end;
                     if ReadAll then
                     begin
-                      if MsgScanFlags.ReadAll then lprintn($3F5)
-                      else lprintn($3F4);
+                      if MsgScanFlags.ReadAll then lprintn(1013)
+                      else lprintn(1012);
                     end
-                    else if MsgScanFlags.ReadNew then lprintn($3F8)
-                      else lprintn($3F7);
+                    else if MsgScanFlags.ReadNew then lprintn(1016)
+                      else lprintn(1015);
                   end;
                   savezscanr;
                 end;
@@ -258,13 +258,13 @@ begin
   else if himsg > 0 then
   begin
     if CurrentMsgArea.InfoFile <> '' then printf(CurrentMsgArea.InfoFile);
-    lprintn($579);
-    lprintn($57A);
-    lprintn($57B);
-    lpromptn($57C);
-    onek(Key, LangStr($57D) + #13);
-    if Key = #13 then Key := LangChar($57D, 1);
-    if LangChar($57D, 8) <> Key then
+    lprintn(1401);
+    lprintn(1402);
+    lprintn(1403);
+    lpromptn(1404);
+    onek(Key, LangStr(1405) + #13);
+    if Key = #13 then Key := LangChar(1405, 1);
+    if LangChar(1405, 8) <> Key then
     begin
       if (LangChar($57D, 3) = Key) or (LangChar($57D, 7) = Key) then
       begin
@@ -272,44 +272,44 @@ begin
         if MsgNum <= himsg then
         begin
           Mode := 7;
-          if LangChar($57D, 7) = Key then Mode := 4;
+          if LangChar(1405, 7) = Key then Mode := 4;
           readmsg(Done, MsgNum, Mode);
           ReadMessages := True;
         end;
       end
       else
       begin
-        if LangChar($57D, 4) = Key then
+        if LangChar(1405, 4) = Key then
         begin
           searchkey := '';
-          input(LangStr($57E), searchkey, 71, 1, 0);
+          input(LangStr(1406), searchkey, 71, 1, 0);
           if searchkey = '' then Exit;
           bmsetup(searchkey);
         end;
-        lprintn($57F);
-        Text := LangStr($580);
-        if LangChar($57D, 5) = Key then Text := LangStr($581);
+        lprintn(1407);
+        Text := LangStr(1408);
+        if LangChar(1405, 5) = Key then Text := LangStr(1409);
         clearparams;
         setparam(1, Text);
-        lpromptn($582);
-        scaninput(Text, LangChar($583, 1), True, True, 5);
+        lpromptn(1410);
+        scaninput(Text, LangChar(1411, 1), True, True, 5);
         MsgNum := value(Text);
         if Text = '' then
         begin
           MsgNum := lomsg;
-          if LangChar($57D, 5) = Key then MsgNum := himsg;
+          if LangChar(1405, 5) = Key then MsgNum := himsg;
         end;
         if (MsgNum >= lomsg) and (MsgNum <= himsg) then
         begin
           Mode := 0;
-          if LangChar($57D, 4) = Key then
+          if LangChar(1405, 4) = Key then
           begin
-            if pynq(LangStr($585), False) then Mode := 5
+            if pynq(LangStr(1413), False) then Mode := 5
             else Mode := 6;
           end
-          else if LangChar($57D, 5) = Key then Mode := 1
-          else if LangChar($57D, 2) = Key then Mode := 2
-          else if LangChar($57D, 6) = Key then Mode := 3;
+          else if LangChar(1405, 5) = Key then Mode := 1
+          else if LangChar(1405, 2) = Key then Mode := 2
+          else if LangChar(1405, 6) = Key then Mode := 3;
           readmsg(Done, MsgNum, Mode);
           ReadMessages := True;
         end;
@@ -332,7 +332,7 @@ begin
       syslog(Text + CurrentMsgArea.Name + '`07 (' + curconf + ')');
     end;
   end
-  else lprintn($584);
+  else lprintn(1412);
 end;
 
 procedure stitles(Area: Integer);
@@ -346,12 +346,12 @@ begin
   if not aacs(CurrentMsgArea.ReadACS) then lprintn($578)
   else if himsg > 0 then
   begin
-    lprintn($587);
-    lprintn($57F);
+    lprintn(1415);
+    lprintn(1407);
     clearparams;
-    setparam(1, LangStr($580));
-    lpromptn($582);
-    scaninput(Start, LangChar($583, 1), True, True, 5);
+    setparam(1, LangStr(1408));
+    lpromptn(1410);
+    scaninput(Start, LangChar(1411, 1), True, True, 5);
     MsgNum := value(Start);
     if Start = '' then MsgNum := lomsg;
     if (MsgNum >= lomsg) and (MsgNum <= himsg) then
@@ -362,15 +362,15 @@ begin
         browsetitles(MsgNum, False, False);
         if MsgNum <> himsg then
         begin
-          lpromptn($588);
-          onek(Key, LangChar($589, 1) + #13);
-          if LangChar($589, 1) = Key then MsgNum := himsg;
+          lpromptn(1416);
+          onek(Key, LangChar(1417, 1) + #13);
+          if LangChar(1417, 1) = Key then MsgNum := himsg;
         end;
         Inc(MsgNum);
       end;
     end;
   end
-  else lprintn($584);
+  else lprintn(1412);
 end;
 
 procedure nscan(Selection: String; Mode: Byte);
@@ -390,7 +390,7 @@ var
         lil := 0;
         MsgNum := lomsg;
         initbrd(Area);
-        if ShowTitle then statline(LangStr($4E2));
+        if ShowTitle then statline(LangStr(1250));
         if himsg >= 0 then
         begin
           MsgNum := mlastread + 1;
@@ -415,7 +415,7 @@ var
     JamAlias := crc32str(lowcase(ThisUser.Name));
     SquishReal := SquishHash(ThisUser.RealName[1], Length(ThisUser.RealName));
     SquishAlias := SquishHash(ThisUser.Name[1], Length(ThisUser.Name));
-    if ListOnly then lprintn($58C)
+    if ListOnly then lprintn(1420)
     else syslog('Scanned all areas for ' + aonoff(Mode = 7, 'new', 'personal') +
       ' messages (' + curconf + ')');
     Area := 0;
@@ -433,7 +433,7 @@ var
           if ListOnly and (MsgNum > 0) then
           begin
             setparam(1, cstrl(MsgNum));
-            lprintn($58D);
+            lprintn(1421);
             Inc(Found);
             ReadThisArea := False;
           end
@@ -449,7 +449,7 @@ var
     until HangUp or (Done or (abort or (Area >= numboards)));
     if ListOnly and (Found = 0) then
     begin
-      lprintn($58E);
+      lprintn(1422);
       Selection := '';
     end;
   end;
@@ -469,14 +469,14 @@ begin
     begin
       ScanAll(True);
       if Selection = 'P' then
-        if pynq(LangStr($58F), False) then ScanAll(False);
+        if pynq(LangStr(1423), False) then ScanAll(False);
     end
     else if Selection = 'G' then ScanAll(False)
     else if Selection = 'C' then ReadArea(board, True, Done)
     else if (Area >= 0) and (Area < numboards) then ReadArea(Area, True, Done)
-    else lprint(LangStr($189) + ' M' + aonoff(Mode = 7, 'N', 'W') + LangStr($18A));
+    else lprint(LangStr(393) + ' M' + aonoff(Mode = 7, 'N', 'W') + LangStr(394));
   end
-  else if pynq(aonoff(Mode = 7, LangStr($58A), LangStr($58B)), False) then
+  else if pynq(aonoff(Mode = 7, LangStr(1418), LangStr(1419)), False) then
   begin
     nl;
     ScanAll(False);
@@ -576,12 +576,12 @@ begin
     if (LongInt(Area) = board) and (CurrentMsgArea.CreateDate >= ThisUser.LastDate) then
       if aacs(CurrentMsgArea.ReadACS) then
       begin
-        if Found = 0 then lprintn($591);
-        lprintn($592);
+        if Found = 0 then lprintn(1425);
+        lprintn(1426);
         Inc(Found);
       end;
   end;
-  if Found = 0 then lprintn($593);
+  if Found = 0 then lprintn(1427);
   ScanAreaLoad := SavedLoadFlag;
   loadboard(SavedArea);
 end;

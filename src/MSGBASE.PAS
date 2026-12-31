@@ -113,7 +113,7 @@ procedure readinzscan;
 var
   N: LongInt;
 begin
-  OpenFile(MsgScanFile, $42, SizeOf(MsgScanFlags));
+  OpenFile(MsgScanFile, 66, SizeOf(MsgScanFlags));
   defaultscan;
   {$I+}
   N := FileSize(MsgScanFile);
@@ -135,7 +135,7 @@ end;
 
 procedure savezscanr;
 begin
-  OpenFile(MsgScanFile, $41, SizeOf(MsgScanFlags));
+  OpenFile(MsgScanFile, 65, SizeOf(MsgScanFlags));
   {$I+}
   Seek(MsgScanFile, ThisUser.UserID - 1);
   Write(MsgScanFile, MsgScanFlags);
@@ -283,8 +283,8 @@ var
   var
     FirstLine, SecondLine: String[50];
   begin
-    FirstLine := aonoff(WithStatus, LangStr($3F0), LangStr($3E8));
-    SecondLine := aonoff(WithStatus, LangStr($3F1), LangStr($3E9));
+    FirstLine := aonoff(WithStatus, LangStr(1008), LangStr(1000));
+    SecondLine := aonoff(WithStatus, LangStr(1009), LangStr(1001));
     if not Wide then
     begin
       lprint(FirstLine);
@@ -324,25 +324,25 @@ begin
       if not Allowed then
       begin
         setparam(1, '');
-        setparam(2, LangStr($3E7));
+        setparam(2, LangStr(999));
       end
       else
       begin
         setparam(1, cstrl(cmbase(True, Area)));
-        if CurrentMsgArea.ScanType = 2 then setparam(2, LangStr($3E2))
+        if CurrentMsgArea.ScanType = 2 then setparam(2, LangStr(994))
         else if ForSysop then
           if aacs(CurrentMsgArea.NetACS) then
-            if MsgScanFlags.ReadAll then setparam(2, LangStr($3E4))
-            else setparam(2, LangStr($3E3))
+            if MsgScanFlags.ReadAll then setparam(2, LangStr(996))
+            else setparam(2, LangStr(995))
           else
-            if MsgScanFlags.ReadAll then setparam(2, LangStr($3E6))
-            else setparam(2, LangStr($3E5))
-        else if MsgScanFlags.ReadNew then setparam(2, LangStr($3E6))
-        else setparam(2, LangStr($3E5));
+            if MsgScanFlags.ReadAll then setparam(2, LangStr(998))
+            else setparam(2, LangStr(997))
+        else if MsgScanFlags.ReadNew then setparam(2, LangStr(998))
+        else setparam(2, LangStr(997));
       end;
       if not WithStatus then setparam(2, '');
-      if WithStatus then lpromptn($3F2)
-      else lpromptn($3EA);
+      if WithStatus then lpromptn(1010)
+      else lpromptn(1002);
       if ThisUser.LineLen < 80 then nl
       else if Odd(Printed) then nl
       else sprompt(' ');
@@ -351,7 +351,7 @@ begin
     end;
     Inc(Area);
   end;
-  if Printed = 0 then lprintn($3EB)
+  if Printed = 0 then lprintn(1003)
   else if not abort then
     if Odd(Printed) then nl;
   pausemode := SavedPause;
@@ -367,7 +367,7 @@ begin
   if UserNum = CurrentUserNum then U := ThisUser
   else
   begin
-    OpenFile(UserFile, $40, SizeOf(UserRec));
+    OpenFile(UserFile, 64, SizeOf(UserRec));
     {$I+}
     Seek(UserFile, UserNum);
     Read(UserFile, U);
@@ -376,7 +376,7 @@ begin
   end;
   clearparams;
   setparam(1, aonoff(mbrealname in CurrentMsgArea.MStatus, U.RealName, U.Name));
-  if aacs(CurrentMsgArea.SysOpACS) then Update := pynq(LangStr($3FC), False)
+  if aacs(CurrentMsgArea.SysOpACS) then Update := pynq(LangStr(1020), False)
   else Update := True;
   if Update then
   begin
@@ -392,7 +392,7 @@ begin
     if UserNum = CurrentUserNum then ThisUser := U
     else
     begin
-      OpenFile(UserFile, $41, SizeOf(UserRec));
+      OpenFile(UserFile, 65, SizeOf(UserRec));
       {$I+}
       Seek(UserFile, UserNum);
       Write(UserFile, U);
@@ -429,11 +429,11 @@ var
   end;
 
 begin
-  lprompt(LangStr($5CB) + '  0%');
+  lprompt(LangStr(1483) + '  0%');
   OldArea := board;
   if not AllAreas then SetPointer(board)
   else for Area := 0 to numboards-1 do SetPointer(Area);
-  lprint(#8#8#8#8 + LangStr($10));
+  lprint(#8#8#8#8 + LangStr(16));
   initbrd(OldArea);
 end;
 
@@ -443,7 +443,7 @@ var
   Reserved: array[1..4] of Byte;
   OldArea: Integer;
 begin
-  lprompt(LangStr($5CB) + '  0%');
+  lprompt(LangStr(1483) + '  0%');
   OldArea := board;
   readboard := -1;
   for Area := 0 to numboards - 1 do
@@ -452,7 +452,7 @@ begin
     sprompt(#8#8#8#8 + mnr(Round(Area / (numboards - 1) * 100), 3) + '%');
     if Area = board then
     begin
-      OpenFile(MsgScanFile, $41, SizeOf(MsgScanFlags));
+      OpenFile(MsgScanFile, 65, SizeOf(MsgScanFlags));
       {$I+}
       Seek(MsgScanFile, ThisUser.UserID - 1);
       defaultscan;
@@ -463,7 +463,7 @@ begin
       if CurrentMsgArea.MBFormat = 2 then SquishUpdateLastRead;
     end;
   end;
-  lprint(#8#8#8#8 + LangStr($10));
+  lprint(#8#8#8#8 + LangStr(16));
   initbrd(OldArea);
 end;
 

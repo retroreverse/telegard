@@ -70,7 +70,7 @@ uses
 const
   VersionMajor = 3;
   VersionMinor = 1;
-  VersionID = $0301;
+  VersionID = 769;
   OverlayBuffer = 75000;
   OverlayRetry = 25000;
   ErrorDateFormat = '%m/%d/%Y %h:%n:%s';
@@ -190,7 +190,7 @@ begin
     setparam(1, FormatTimeStamp(ErrorDateFormat, ErrorTime));
     setparam(2, cstrl(ExitCode));
     setparam(3, PositionText);
-    lprintn($13);
+    lprintn(19);
     term_ready(True);
     remove_port;
     WriteLn('*>> System error ' + cstrl(ExitCode) +
@@ -205,10 +205,10 @@ asm
   mov al, 1
   and ah, 1
   and al, 5
-  cmp ax, $0101
+  cmp ax, 257
   jne @@failed
   xor ax, $1911
-  cmp ax, $1810
+  cmp ax, 6160
   jne @@failed
   mov al, 0
   jmp @@done
@@ -227,7 +227,7 @@ begin
   ConfigMissing := False;
   RegistrationName := '';
   BBSVersionText := cstrl(VersionMajor) + '.' + zeropad(VersionMinor, 2);
-  if checkcpu then RunError($CC);
+  if checkcpu then RunError(204);
   Config.MonoScreen := False;
   NodeNumber := 0;
 
@@ -256,7 +256,7 @@ begin
       Halt(exiterrors);
     end;
 
-  if ShareInstalled then OvrFileMode := $20;
+  if ShareInstalled then OvrFileMode := 32;
   OvrInit('TELEGARD.OVR');
   if OvrResult <> OvrOk then
   begin
@@ -284,7 +284,7 @@ begin
   end;
 
   {$I-}
-  OpenFile(ConfigFile, $40, SizeOf(ConfigRec));
+  OpenFile(ConfigFile, 64, SizeOf(ConfigRec));
   case IOResult of
     0:
       begin
@@ -338,7 +338,7 @@ begin
   begin
     Config.VersionID := VersionID;
     WriteLn('Updating Telegard Version ID . . . ');
-    OpenFile(ConfigFile, $41, SizeOf(ConfigRec));
+    OpenFile(ConfigFile, 65, SizeOf(ConfigRec));
     Write(ConfigFile, Config);
     Close(ConfigFile);
     WriteLn('Complete.');

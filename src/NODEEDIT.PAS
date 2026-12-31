@@ -39,7 +39,7 @@ var
   I: Integer;
 begin
   syslog('* Inserted new node');
-  OpenFile(NodeFile, $12, SizeOf(NodesRec));
+  OpenFile(NodeFile, 18, SizeOf(NodesRec));
   for I := FileSize(NodeFile) - 1 downto Before do
   begin
     Seek(NodeFile, I);
@@ -65,7 +65,7 @@ var
   I: Integer;
 begin
   syslog('* Inserted new node (copied)');
-  OpenFile(NodeFile, $12, SizeOf(NodesRec));
+  OpenFile(NodeFile, 18, SizeOf(NodesRec));
   for I := FileSize(NodeFile) - 1 downto Before do
   begin
     Seek(NodeFile, I);
@@ -92,7 +92,7 @@ begin
   if pynq('`0CDelete this? [~&Y]: `0B', False) then
   begin
     syslog('* Deleted node #`0E' + cstrl(Index + 1));
-    OpenFile(NodeFile, $12, SizeOf(NodesRec));
+    OpenFile(NodeFile, 18, SizeOf(NodesRec));
     for I := Index to FileSize(NodeFile) - 2 do
     begin
       Seek(NodeFile, I + 1);
@@ -112,7 +112,7 @@ var
   I, Step, Count: Integer;
   Other: NodesRec;
 begin
-  OpenFile(NodeFile, $12, SizeOf(NodesRec));
+  OpenFile(NodeFile, 18, SizeOf(NodesRec));
   Seek(NodeFile, Source);
   Read(NodeFile, Other);
   Count := FileSize(NodeFile);
@@ -142,7 +142,7 @@ var
   Key: Char;
 begin
   Key := ' ';
-  OpenFile(NodeFile, $40, SizeOf(NodesRec));
+  OpenFile(NodeFile, 64, SizeOf(NodesRec));
   Seek(NodeFile, Index);
   Read(NodeFile, NodeData);
   Close(NodeFile);
@@ -185,7 +185,7 @@ begin
       'M': pomodem(Boolean(Index + 1));
     end;
   until (Key = 'Q') or HangUp;
-  OpenFile(NodeFile, $41, SizeOf(NodesRec));
+  OpenFile(NodeFile, 65, SizeOf(NodesRec));
   Seek(NodeFile, Index);
   Write(NodeFile, NodeData);
   Close(NodeFile);
@@ -207,12 +207,12 @@ begin
       sprint('----- --- ----- ----- ---------------------------------------- ------ --------');
       Index := 0;
       abort := False;
-      OpenFile(NodeFile, $40, SizeOf(NodesRec));
+      OpenFile(NodeFile, 64, SizeOf(NodesRec));
       Count := FileSize(NodeFile);
       Close(NodeFile);
       while (Index < Count) and (not abort) and (not HangUp) do
       begin
-        OpenFile(NodeFile, $40, SizeOf(NodesRec));
+        OpenFile(NodeFile, 64, SizeOf(NodesRec));
         Seek(NodeFile, Index);
         Read(NodeFile, NodeData);
         Close(NodeFile);

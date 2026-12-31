@@ -63,9 +63,9 @@ end;
 procedure ShowQueueFull(Upload: Boolean);
 begin
   if Upload then
-    Common.lprintn($3B6)
+    Common.lprintn(950)
   else
-    Common.lprintn($3B7);
+    Common.lprintn(951);
 end;
 
 function batchindex(Upload: Boolean; FileName: String): Integer;
@@ -190,14 +190,14 @@ begin
     ChargedTime := 0;
     if Upload then
     begin
-      Common.lprintacr(LangStr($3B8));
-      Common.lprintacr(LangStr($3B9));
+      Common.lprintacr(LangStr(952));
+      Common.lprintacr(LangStr(953));
     end
     else
     begin
-      Common.lprintacr(LangStr($3BC));
-      Common.lprintacr(LangStr($3BD));
-      Common.lprintacr(LangStr($3BE));
+      Common.lprintacr(LangStr(956));
+      Common.lprintacr(LangStr(957));
+      Common.lprintacr(LangStr(958));
     end;
     for Index := 1 to Count do
     begin
@@ -219,7 +219,7 @@ begin
       clearparams;
       setparam(1, cstrl(Index));
       setparam(2, align(Entry.FileName));
-      if Entry.FileArea = -1 then setparam(3, LangStr($3C1))
+      if Entry.FileArea = -1 then setparam(3, LangStr(961))
       else setparam(3, cstrl(Entry.FileArea));
       if not Upload then
       begin
@@ -233,23 +233,23 @@ begin
         setparam(9, aonoff(Entry.FreeTime or (fnodltime in ThisUser.AC),
           '-', ctime(Seconds)));
       end;
-      if Upload then Common.lprintacr(LangStr($3BA))
-      else Common.lprintacr(LangStr($3BF));
+      if Upload then Common.lprintacr(LangStr(954))
+      else Common.lprintacr(LangStr(959));
     end;
-    if Upload then Common.lprintacr(LangStr($3BB))
+    if Upload then Common.lprintacr(LangStr(955))
     else
     begin
-      Common.lprintacr(LangStr($3C0));
+      Common.lprintacr(LangStr(960));
       clearparams;
       setparam(1, cstrl(Count) + ' ' +
-        aonoff(Count = 1, LangStr($5A), LangStr($5B)));
+        aonoff(Count = 1, LangStr(90), LangStr(91)));
       setparam(4, FormatNumber(TotalPoints, 0));
       setparam(5, FormatNumber(TotalSize, 0));
       setparam(6, ctime(TotalTime));
       setparam(7, aonoff(ChargedPoints = 0, '-', FormatNumber(ChargedPoints, 0)));
       setparam(8, aonoff(ChargedSize = 0, '-', FormatNumber(ChargedSize, 0)));
       setparam(9, aonoff(ChargedTime = 0, '-', ctime(ChargedTime)));
-      Common.lprintacr(LangStr($3C2));
+      Common.lprintacr(LangStr(962));
     end;
   end;
 end;
@@ -262,8 +262,8 @@ begin
   clearparams;
   setparam(1, cstrl(Count));
   if Count > 0 then
-    if Upload then Common.lprintn($3C3)
-    else Common.lprintn($3C4);
+    if Upload then Common.lprintn(963)
+    else Common.lprintn(964);
 end;
 
 procedure batchinfo;
@@ -316,35 +316,35 @@ begin
         if not Entry.FreeRatio and not (fnofilepts in ThisUser.AC) then Inc(ChargedPoints, Entry.Points);
       end;
     end;
-    if Upload then Common.lprintacr(LangStr($3C5))
-    else Common.lprintacr(LangStr($3C6));
-    Common.lprintacr(LangStr($3C7) + cstrl(Count) + ' ' +
-      aonoff(Count = 1, LangStr($5A), LangStr($5B)));
+    if Upload then Common.lprintacr(LangStr(965))
+    else Common.lprintacr(LangStr(966));
+    Common.lprintacr(LangStr(967) + cstrl(Count) + ' ' +
+      aonoff(Count = 1, LangStr(90), LangStr(91)));
     if Upload then
     begin
       if TotalSize <> Count then
       begin
-        Common.lprintacr(LangStr($3C8) + cstrl(TotalSize) + ' ' +
-          aonoff(TotalSize = 1, LangStr($5A), LangStr($5B)));
-        Common.lprintacr(LangStr($3C9) + cstrl(ChargedSize) + ' ' +
-          aonoff(ChargedSize = 1, LangStr($5A), LangStr($5B)));
+        Common.lprintacr(LangStr(968) + cstrl(TotalSize) + ' ' +
+          aonoff(TotalSize = 1, LangStr(90), LangStr(91)));
+        Common.lprintacr(LangStr(969) + cstrl(ChargedSize) + ' ' +
+          aonoff(ChargedSize = 1, LangStr(90), LangStr(91)));
       end;
     end
     else
     begin
-      Common.lprintacr(LangStr($3CA) + FormatNumber(TotalSize, 0) + ' ' +
-        aonoff(TotalSize = 1, LangStr($56), LangStr($57)) +
-        aonoff(ChargedSize = TotalSize, '', '  (' + LangStr($3CD) +
+      Common.lprintacr(LangStr(970) + FormatNumber(TotalSize, 0) + ' ' +
+        aonoff(TotalSize = 1, LangStr(86), LangStr(87)) +
+        aonoff(ChargedSize = TotalSize, '', '  (' + LangStr(973) +
           FormatNumber(ChargedSize, 0) + ' ' +
-          aonoff(ChargedSize = 1, LangStr($56), LangStr($57)) + ')'));
+          aonoff(ChargedSize = 1, LangStr(86), LangStr(87)) + ')'));
       if TotalPoints > 0 then
-        Common.lprintacr(LangStr($3CB) + FormatNumber(TotalPoints, 0) + ' ' +
-          aonoff(TotalPoints = 1, LangStr($58), LangStr($59)) +
-          aonoff(ChargedPoints = TotalPoints, '', '  (' + LangStr($3CD) +
+        Common.lprintacr(LangStr(971) + FormatNumber(TotalPoints, 0) + ' ' +
+          aonoff(TotalPoints = 1, LangStr(88), LangStr(89)) +
+          aonoff(ChargedPoints = TotalPoints, '', '  (' + LangStr(973) +
             FormatNumber(ChargedPoints, 0) + ' ' +
-            aonoff(ChargedPoints = 1, LangStr($58), LangStr($59)) + ')'));
-      Common.lprintacr(LangStr($3CC) + ctime(TotalTime) +
-        aonoff(ChargedTime = TotalTime, '', '  (' + LangStr($3CD) +
+            aonoff(ChargedPoints = 1, LangStr(88), LangStr(89)) + ')'));
+      Common.lprintacr(LangStr(972) + ctime(TotalTime) +
+        aonoff(ChargedTime = TotalTime, '', '  (' + LangStr(973) +
           ctime(ChargedTime) + ')'));
     end;
     if ThisUser.DefProtocol <> '!' then
@@ -352,8 +352,8 @@ begin
       LoadProtocol(ThisUser.DefProtocol);
       clearparams;
       setparam(1, Protocol.Desc);
-      setparam(2, aonoff(Protocol.Batch, LangStr($3CF), ''));
-      if Protocol.Desc <> '' then Common.lprintacr(LangStr($3CE));
+      setparam(2, aonoff(Protocol.Batch, LangStr(975), ''));
+      if Protocol.Desc <> '' then Common.lprintacr(LangStr(974));
     end;
   end;
   Common.nl;
@@ -367,11 +367,11 @@ begin
   Count := numbatchfiles(Upload);
   if Count > 0 then
   begin
-    if pynq(aonoff(Upload, LangStr($3D0), LangStr($3D1)), False) then
+    if pynq(aonoff(Upload, LangStr(976), LangStr(977)), False) then
     begin
       if Upload then UploadCount := 0
       else DownloadCount := 0;
-      Common.lprintn($3DF);
+      Common.lprintn(991);
       if Upload then kill(ConfigDir + '\UPLOAD.QQD')
       else kill(ConfigDir + '\DOWNLOAD.QQD');
     end;
@@ -390,8 +390,8 @@ begin
   Index := numbatchfiles(Upload);
   if Index = maxqueue then
   begin
-    if Upload then Common.lprintn($3D2)
-    else Common.lprintn($3D3);
+    if Upload then Common.lprintn(978)
+    else Common.lprintn(979);
   end
   else
   begin
@@ -406,7 +406,7 @@ begin
       Inc(DownloadCount);
       DownloadQueue^[Index] := Entry;
     end;
-    Common.lprintn($3D4);
+    Common.lprintn(980);
   end;
 end;
 
@@ -427,7 +427,7 @@ begin
   else Assign(DescFile, ConfigDir + '\DOWNLOAD.QQD');
   if Entry.Extended > -1 then
   begin
-    OpenFile(DescFile, $40, SizeOf(QueueDescText));
+    OpenFile(DescFile, 64, SizeOf(QueueDescText));
     if IOResult = 0 then
     begin
       {$I+}
@@ -464,7 +464,7 @@ begin
   if Upload then Assign(DescFile, ConfigDir + '\UPLOAD.QQD')
   else Assign(DescFile, ConfigDir + '\DOWNLOAD.QQD');
   Index := 1;
-  OpenFile(DescFile, $42, SizeOf(QueueDescText));
+  OpenFile(DescFile, 66, SizeOf(QueueDescText));
   if IOResult = 2 then
   begin
     {$I+}
@@ -560,11 +560,11 @@ begin
   if Index > 0 then
   begin
     batchdelete(Upload, Byte(Index));
-    if Upload then Common.lprintn($3D5)
-    else Common.lprintn($3D6);
+    if Upload then Common.lprintn(981)
+    else Common.lprintn(982);
   end
-  else if Upload then Common.lprintn($3D7)
-    else Common.lprintn($3D8);
+  else if Upload then Common.lprintn(983)
+    else Common.lprintn(984);
   RemoveQueueIndex := Index > 0;
 end;
 
@@ -582,7 +582,7 @@ var
   Index, Code: Integer;
 begin
   FileName := '';
-  inputset(LangStr($3D9), FileName, 12,
+  inputset(LangStr(985), FileName, 12,
     ['!', '#', '$', '%', '&', '(', ')', '-', '.', '0'..'9', '@'..'Z', '^', '_', '{', '}', '~']);
   if FileName <> '' then
   begin
@@ -614,32 +614,32 @@ begin
     Done := False;
     repeat
       listbatchfiles(Upload);
-      Common.lpromptn($3DD);
-      onek(Key, '?' + LangStr($3DE) + #13);
+      Common.lpromptn(989);
+      onek(Key, '?' + LangStr(990) + #13);
       if Key = '?' then
       begin
-        Common.lprintn($3DA);
-        Common.lprintn($3DB);
-        Common.lprintn($3DC);
+        Common.lprintn(986);
+        Common.lprintn(987);
+        Common.lprintn(988);
       end
-      else if LangChar($3DE, 1) = Key then
+      else if LangChar(990, 1) = Key then
       begin
         if not Upload then queuefiles(True)
-        else Common.lprintn($3E0);
+        else Common.lprintn(992);
       end
-      else if LangChar($3DE, 2) = Key then
+      else if LangChar(990, 2) = Key then
       begin
         if numbatchfiles(Upload) > 0 then clearbatch(Upload);
       end
-      else if LangChar($3DE, 3) = Key then
+      else if LangChar(990, 3) = Key then
       begin
         if numbatchfiles(Upload) > 0 then PromptQueueRemoval(Upload);
       end
-      else if LangChar($3DE, 4) = Key then
+      else if LangChar(990, 4) = Key then
       begin
         if numbatchfiles(Upload) > 0 then showbatch(Upload);
       end
-      else if LangChar($3DE, 5) = Key then Done := True;
+      else if LangChar(990, 5) = Key then Done := True;
     until Done or HangUp;
   end;
   Common.nl;
@@ -665,7 +665,7 @@ procedure loadbatch(Upload: Boolean);
 begin
   if Upload then Assign(QueueFile, ConfigDir + '\UPLOAD.QQQ')
   else Assign(QueueFile, ConfigDir + '\DOWNLOAD.QQQ');
-  OpenFile(QueueFile, $40, SizeOf(QueueRec));
+  OpenFile(QueueFile, 64, SizeOf(QueueRec));
   if Upload then UploadCount := 0
   else DownloadCount := 0;
   if IOResult <= 0 then

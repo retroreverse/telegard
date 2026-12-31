@@ -40,7 +40,7 @@ begin
     if UserNum = CurrentUserNum then User := ThisUser
     else
     begin
-      OpenFile(UserFile, $40, SizeOf(UserRec));
+      OpenFile(UserFile, 64, SizeOf(UserRec));
       Seek(UserFile, UserNum);
       Read(UserFile, User);
       Close(UserFile);
@@ -51,19 +51,19 @@ begin
     if OverridePoints then
     begin
       Answer := '';
-      input(LangStr($38A), Answer, 5, 1, 0);
+      input(LangStr(906), Answer, 5, 1, 0);
       if Answer <> '' then Points := value(Answer);
     end;
     clearparams;
     setparam(1, sqoutsp(Entry.FileName));
     setparam(2, cstrl(KBytes));
     setparam(3, cstrl(Points));
-    setparam(4, aonoff(Points = 1, LangStr($58), LangStr($59)));
-    if Award then lprintn($35A)
-    else lprintn($35B);
-    if pynq(LangStr($38E), Award) then
-      if Award then ssm(User.UserID, LangStr($38F))
-      else ssm(User.UserID, LangStr($390));
+    setparam(4, aonoff(Points = 1, LangStr(88), LangStr(89)));
+    if Award then lprintn(858)
+    else lprintn(859);
+    if pynq(LangStr(910), Award) then
+      if Award then ssm(User.UserID, LangStr(911))
+      else ssm(User.UserID, LangStr(912));
     if Award then
     begin
       AdjustUser(User.UserID, PackDelta(0, 0, 1, 0, KBytes, 0, Points));
@@ -73,7 +73,7 @@ begin
       AdjustUser(User.UserID, PackDelta(0, 0, -1, 0, KBytes * -1, 0, Points * -1));
     end;
   end
-  else lprintn($380);
+  else lprintn(896);
 end;
 
 { Drive number, with A = 1. Renegade's ExtractDriveNumber uses the same
@@ -213,9 +213,9 @@ begin
   if not Found and ((Columns >= 1) and (Columns <= 5)) then print(Line);
   clearparams;
   setparam(1, cstrl(Count));
-  setparam(2, aonoff(Count = 1, LangStr($5A), LangStr($5B)));
-  if Empty then lprintacr(LangStr($2EE))
-  else lprintacr(LangStr($2ED));
+  setparam(2, aonoff(Count = 1, LangStr(90), LangStr(91)));
+  if Empty then lprintacr(LangStr(750))
+  else lprintacr(LangStr(749));
   pausemode := SavedPause;
 end;
 
@@ -343,11 +343,11 @@ begin
   ReadOnly := fbcdrom in CurrentFileArea.FStatus;
   SourcePath := sqoutsp(CurrentFileArea.Path + Entry.FileName);
   OldArea := CurrentFileAreaNum;
-  if OldArea = TargetArea then lprintn($2F4)
+  if OldArea = TargetArea then lprintn(756)
   else
   begin
     changefileboard(TargetArea);
-    if CurrentFileAreaNum <> TargetArea then lprintn($2F5)
+    if CurrentFileAreaNum <> TargetArea then lprintn(757)
     else
     begin
       fiscan(CurrentFileAreaNum);
@@ -355,22 +355,22 @@ begin
       DestPath := sqoutsp(CurrentFileArea.Path + Entry.FileName);
       clearparams;
       setparam(1, sqoutsp(Entry.FileName));
-      lprintn($2EF);
+      lprintn(751);
       Moved := True;
       NoSpace := False;
-      if ReadOnly then lprintn($2F3)
-      else if SourcePath = DestPath then lprintn($2F4)
+      if ReadOnly then lprintn(755)
+      else if SourcePath = DestPath then lprintn(756)
       else if exist(SourcePath) then MoveFile(Moved, NoSpace, True, SourcePath, DestPath)
       else Moved := True;
       if not Moved then
         if NoSpace then
         begin
-          lprintn($2F5);
+          lprintn(757);
           syslog('Not enough space to move file "' + SourcePath + '"!');
         end
         else
         begin
-          lprintn($2F2);
+          lprintn(754);
           syslog('Unable to move file "' + SourcePath + '"!');
         end
       else
@@ -378,7 +378,7 @@ begin
         for I := 1 to 5 do Ext[I].NextLink := -1;
         Entry.Extended := -1;
         savefdesc(Entry, Ext);
-        OpenFile(FileBase, $41, SizeOf(FBRec));
+        OpenFile(FileBase, 65, SizeOf(FBRec));
         {$I+}
         Seek(FileBase, FileSize(FileBase));
         Write(FileBase, Entry);

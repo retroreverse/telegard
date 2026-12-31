@@ -38,7 +38,7 @@ function ReadMenuFile: Boolean;
 begin
   noc := 0;
   Assign(MenuFile, MenuOverridePath);
-  OpenFile(MenuFile, $40, 1);
+  OpenFile(MenuFile, 64, 1);
   if IOResult <> 0 then
   begin
     sprint('`0C"' + MenuOverridePath + '" does not exist.');
@@ -140,7 +140,7 @@ var
   F: File;
 begin
   Assign(F, Config.DataPath + 'MENUS.DAT');
-  OpenFile(F, $40, 1);
+  OpenFile(F, 64, 1);
   BlockRead(F, HelpEntry, SizeOf(HelpEntry));
   Lo := 1;
   Hi := HelpEntry.Offset - 1;
@@ -177,7 +177,7 @@ var
 begin
   Printed := 0;
   Assign(F, Config.DataPath + 'MENUS.DAT');
-  OpenFile(F, $40, 1);
+  OpenFile(F, 64, 1);
   BlockRead(F, HelpEntry, SizeOf(HelpEntry));
   Last := HelpEntry.Offset - 1;
   First := 1;
@@ -241,7 +241,7 @@ begin
   if not ((not HelpEntry.HasOptions) or (HelpEntry.Offset = 0)) then
   begin
     Assign(F, Config.DataPath + 'MENUS.DAT');
-    OpenFile(F, $40, 1);
+    OpenFile(F, 64, 1);
     Lines := 0;
     Seek(F, HelpEntry.Offset);
     Left := HelpEntry.Length;
@@ -449,7 +449,7 @@ var
       ['!', '#'..'&', '(', ')', '-', '0'..'9', '@'..'Z', '^', '_', '{', '}', '~']);
     SelectedFile := EditingMenuPath + allcaps(SelectedFile) + '.MNU';
     Assign(MenuFile, SelectedFile);
-    OpenFile(MenuFile, $40, 1);
+    OpenFile(MenuFile, 64, 1);
     if IOResult = 0 then
     begin
       {$I+} Close(MenuFile); {$I-}
@@ -571,7 +571,7 @@ var
     inputset('`09Modify menu: `1F', SelectedFile, 8,
       ['!', '#'..'&', '(', ')', '-', '0'..'9', '@'..'Z', '^', '_', '{', '}', '~']);
     Assign(MenuFile, EditingMenuPath + SelectedFile + '.MNU');
-    {$I+} OpenFile(MenuFile, $40, 1); {$I-}
+    {$I+} OpenFile(MenuFile, 64, 1); {$I-}
     if IOResult <> 0 then Exit;
     {$I+} Close(MenuFile); {$I-}
     MenuName := SelectedFile;

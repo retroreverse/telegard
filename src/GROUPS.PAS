@@ -26,7 +26,7 @@ begin
   for I := 1 to 4 do Macros.SMacro[I] := '';
   if ThisUser.MacroPtr <> -1 then
   begin
-    OpenFile(MacroFile, $40, SizeOf(MacroRec));
+    OpenFile(MacroFile, 64, SizeOf(MacroRec));
     {$I+}
     if FileSize(MacroFile) > ThisUser.MacroPtr then
     begin
@@ -66,7 +66,7 @@ begin
   buf := '';
   Posn := 1;
   setparam(3, cstrl(Limit));
-  lprintn($6D7);
+  lprintn(1751);
   Finished := False;
   while (not Finished) and (not HangUp) do
   begin
@@ -97,17 +97,17 @@ begin
           end;
   end;
   S[0] := Chr(Posn - 1);
-  lprintn($6D9);
+  lprintn(1753);
   showmacro(S);
   nl;
   Com_Flush_Rx;
-  if pynq(LangStr($6DA), False) then
+  if pynq(LangStr(1754), False) then
   begin
     Macro := S;
-    lprintn($6DB);
+    lprintn(1755);
     Changed := True;
   end
-  else lprintn($6DC);
+  else lprintn(1756);
 end;
 
 procedure mmacro;
@@ -119,7 +119,7 @@ var
   var
     I: Integer;
   begin
-    lprintn($6D6);
+    lprintn(1750);
     for I := 1 to 4 do
     begin
       nl;
@@ -150,20 +150,20 @@ begin
   ShowMacros;
   macok := False;
   repeat
-    lpromptn($6DD);
-    onek(Key, LangStr($6E0) + 'DEFR?');
+    lpromptn(1757);
+    onek(Key, LangStr(1760) + 'DEFR?');
     if Key = '?' then
     begin
-      lprintn($6DE);
-      lprintn($6DF);
+      lprintn(1758);
+      lprintn(1759);
     end
     else if (Key = 'D') or (Key = 'E') or (Key = 'F') or (Key = 'R') then EditMacro(Key)
-    else if LangChar($6E0, 1) = Key then ShowMacros
-    else if LangChar($6E0, 2) = Key then Done := True;
+    else if LangChar(1760, 1) = Key then ShowMacros
+    else if LangChar(1760, 2) = Key then Done := True;
   until Done or HangUp;
   if Changed then
   begin
-    OpenFile(MacroFile, $41, SizeOf(MacroRec));
+    OpenFile(MacroFile, 65, SizeOf(MacroRec));
     {$I+}
     if ThisUser.MacroPtr = -1 then ThisUser.MacroPtr := FileSize(MacroFile);
     Macros.UserID := ThisUser.UserID;
@@ -177,8 +177,8 @@ end;
 
 procedure sysopstatus;
 begin
-  if sysop then lprintn($13B)
-  else lprintn($13C);
+  if sysop then lprintn(315)
+  else lprintn(316);
 end;
 
 procedure groupchange(S: String);
@@ -198,13 +198,13 @@ var
     begin
       if not Wide then
       begin
-        lprintn($6E4);
-        lprintn($6E5);
+        lprintn(1764);
+        lprintn(1765);
       end
       else
       begin
-        lprint(LangStr($6E4) + ' ' + LangStr($6E4));
-        lprint(LangStr($6E5) + ' ' + LangStr($6E5));
+        lprint(LangStr(1764) + ' ' + LangStr(1764));
+        lprint(LangStr(1765) + ' ' + LangStr(1765));
       end;
       Headed := True;
     end;
@@ -226,7 +226,7 @@ var
               else PrintHeading(True);
             setparam(1, aonoff(aacs(Common.Groups[GroupCode].ACS), GroupCode, ' '));
             setparam(2, Common.Groups[GroupCode].Name);
-            lpromptn($6E6);
+            lpromptn(1766);
             if ThisUser.LineLen < 80 then nl
             else if Odd(Count) then nl
             else sprompt(' ');
@@ -234,7 +234,7 @@ var
             Inc(Count);
           end;
     if Odd(Count) then nl;
-    if Count = 0 then lprintn($6E7);
+    if Count = 0 then lprintn(1767);
   end;
 
   procedure SelectGroup(GroupCode: Char);
@@ -282,9 +282,9 @@ begin
     if GroupCode = '?' then DisplayGroups
     else case GroupCode of
       '@'..'Z':
-        if Common.Groups[GroupCode].Name = '' then lprintn($6EA)
+        if Common.Groups[GroupCode].Name = '' then lprintn(1770)
         else SelectGroup(GroupCode);
-      else lprintn($6EB);
+      else lprintn(1771);
     end;
   end
   else
@@ -294,8 +294,8 @@ begin
     Done := False;
     while (not Done) and (not HangUp) do
     begin
-      lprintn($6E8);
-      lpromptn($6E9);
+      lprintn(1768);
+      lpromptn(1769);
       onek(GroupCode, '@ABCDEFGHIJKLMNOPQRSTUVWXYZ?'#13);
       case GroupCode of
         #13: Done := True;
@@ -325,7 +325,7 @@ var
 
   procedure ShowError(Message: String);
   begin
-    lprint(LangStr($189) + aonoff(FlagSet = 1, 'OF', 'OG') + Message);
+    lprint(LangStr(393) + aonoff(FlagSet = 1, 'OF', 'OG') + Message);
     Bad := True;
   end;
 
@@ -339,7 +339,7 @@ begin
     Op := S[Index];
     Inc(Index);
     if not (Op in ['!', '+', '-']) then ShowError(LangStr($18B) + ' "' + Op + '"')
-    else if Index > Len then ShowError(LangStr($18C))
+    else if Index > Len then ShowError(LangStr(396))
     else
     begin
       Flag := S[Index];

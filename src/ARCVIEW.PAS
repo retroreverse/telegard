@@ -50,7 +50,7 @@ const
 procedure loadarc(Index: Byte);
 begin
   if (Index = 0) or (Index > 10) then Exit;
-  OpenFile(ArchiveFile, $40, SizeOf(ArchiveRec));
+  OpenFile(ArchiveFile, 64, SizeOf(ArchiveRec));
   Seek(ArchiveFile, Index - 1);
   Read(ArchiveFile, Common.Archive);
   Close(ArchiveFile);
@@ -59,7 +59,7 @@ end;
 procedure savearc(Index: Byte);
 begin
   if (Index = 0) or (Index > 10) then Exit;
-  OpenFile(ArchiveFile, $41, SizeOf(ArchiveRec));
+  OpenFile(ArchiveFile, 65, SizeOf(ArchiveRec));
   Seek(ArchiveFile, Index - 1);
   Write(ArchiveFile, Common.Archive);
   Close(ArchiveFile);
@@ -92,7 +92,7 @@ var
     BlockRead(ArchiveInput, Buffer, Count);
     if IOResult <> 0 then
     begin
-      lprintn($30A);
+      lprintn(778);
       blkread := True;
       ArchiveReadError := True;
     end
@@ -111,7 +111,7 @@ var
     ArchiveStart := 0;
     Seek(ArchiveInput, 0);
     if not blkread(ArcSignature, 1) then
-      if ArcSignature = $1A then ArchiveKind := 1;
+      if ArcSignature = 26 then ArchiveKind := 1;
     if ArchiveKind = 0 then
     begin
       Seek(ArchiveInput, 0);
@@ -157,7 +157,7 @@ var
           if not blkread(ZooSignature, 4) then
             if ZooSignature <> LongInt($FDC4A7DC) then
             begin
-              lprintn($309);
+              lprintn(777);
               Close(ArchiveInput);
               Exit;
             end;
@@ -276,7 +276,7 @@ var
       setparam(6, unix2fmt(dt2unix(Stamp), ThisUser.datefmt));
       setparam(7, strftime('%I:%n%p', Stamp));
       setparam(1, ArchiveEntryName);
-      lprintacr(LangStr($2FA));
+      lprintacr(LangStr(762));
       Inc(PackedTotal, PackedSize);
       Inc(UnpackedTotal, UnpackedSize);
       Inc(ArchiveEntryCount);
@@ -295,9 +295,9 @@ var
       setparam(4, cstrl(Ratio));
       setparam(5, cstrl(ArchiveEntryCount));
       setparam(1, cstrl(ArchiveEntryCount) + ' ' +
-        aonoff(ArchiveEntryCount = 1, LangStr($5A), LangStr($5B)));
-      lprintacr(LangStr($2FB));
-      lprintacr(LangStr($2FC));
+        aonoff(ArchiveEntryCount = 1, LangStr(90), LangStr(91)));
+      lprintacr(LangStr(763));
+      lprintacr(LangStr(764));
     end;
 
     procedure ListArcEntries;
@@ -314,11 +314,11 @@ var
         if blkread(Marker, 1) then Exit;
         if Marker <> #26 then
         begin
-          lprintn($309);
+          lprintn(777);
           Exit;
         end;
         if blkread(Kind, 1) then Exit;
-        if Kind >= $14 then NewFormat := True;
+        if Kind >= 20 then NewFormat := True;
         case Kind of
           0: Exit;
           1, 2: ArchiveEntryMethod := '   ---';
@@ -330,17 +330,17 @@ var
           10: if NewFormat then ArchiveEntryMethod := 'Trimmed'
               else ArchiveEntryMethod := 'Crushed';
           11: ArchiveEntryMethod := 'Distilled';
-          $14: ArchiveEntryMethod := 'ArcInfo';
-          $15: ArchiveEntryMethod := 'FileInfo';
-          $16: ArchiveEntryMethod := 'SysInfo';
-          $1E: ArchiveEntryMethod := 'Directory';
+          20: ArchiveEntryMethod := 'ArcInfo';
+          21: ArchiveEntryMethod := 'FileInfo';
+          22: ArchiveEntryMethod := 'SysInfo';
+          30: ArchiveEntryMethod := 'Directory';
         else
           ArchiveEntryMethod := 'Unknown!';
         end;
         if blkread(Header, 23) then Exit;
         if Kind > 1 then
           if blkread(Header.USize, 4) then Exit;
-        if Kind in [1, $14..$1D] then Header.USize := Header.CSize;
+        if Kind in [1, 20..29] then Header.USize := Header.CSize;
         Index := 1;
         while Header.Name[Index] <> #0 do
         begin
@@ -369,14 +369,14 @@ var
         if blkread(Magic, 2) then Exit;
         if Magic <> $EA60 then
         begin
-          lprintn($309);
+          lprintn(777);
           ArchiveReadError := True;
           Exit;
         end;
         if blkread(HeaderSize, 2) then Exit;
         if HeaderSize = 0 then Exit;
-        if blkread(Hdr, $1E) then Exit;
-        Seek(ArchiveInput, FilePos(ArchiveInput) + (Hdr.FirstHdrSize - $1E));
+        if blkread(Hdr, 30) then Exit;
+        Seek(ArchiveInput, FilePos(ArchiveInput) + (Hdr.FirstHdrSize - 30));
         Index := 1;
         Done := False;
         while not Done do
@@ -431,20 +431,20 @@ var
         if blkread(Ch, 1) then Exit;
         if Ch = #0 then Exit;
         Seek(ArchiveInput, FilePos(ArchiveInput) - 1);
-        if blkread(Hdr, $16) then Exit;
+        if blkread(Hdr, 22) then Exit;
         Signature[0] := #3;
         Signature[1] := Hdr.Method[1];
         Signature[2] := Hdr.Method[2];
         Signature[3] := Hdr.Method[3];
         if Signature <> '-lh' then
         begin
-          lprintn($309);
+          lprintn(777);
           ArchiveReadError := True;
           Exit;
         end;
         if blkread(ArchiveEntryName[1], Hdr.NameLen) then Exit;
         ArchiveEntryName[0] := Chr(Hdr.NameLen);
-        if Hdr.HeaderLen - Hdr.NameLen >= $16 then
+        if Hdr.HeaderLen - Hdr.NameLen >= 22 then
           Seek(ArchiveInput, FilePos(ArchiveInput) + 2);
         DecodeArchiveTimestamp(Hdr.Date, Hdr.Time);
         case Hdr.Method[4] of
@@ -456,7 +456,7 @@ var
         PackedSize := Hdr.CSize;
         UnpackedSize := Hdr.USize;
         ShowArchiveEntry;
-        Seek(ArchiveInput, FilePos(ArchiveInput) + (Hdr.HeaderLen - Hdr.NameLen - $16));
+        Seek(ArchiveInput, FilePos(ArchiveInput) + (Hdr.HeaderLen - Hdr.NameLen - 22));
         Seek(ArchiveInput, FilePos(ArchiveInput) + Hdr.CSize);
       end;
     end;
@@ -471,14 +471,14 @@ var
       if Signature = $06054B50 then Exit;
       while Signature <> $02014B50 do
       begin
-        if blkread(LocalHdr, $1A) then Exit;
+        if blkread(LocalHdr, 26) then Exit;
         Skip := LocalHdr.NameLen + LocalHdr.CSize + LocalHdr.ExtraLen;
         Seek(ArchiveInput, FilePos(ArchiveInput) + Skip);
         if blkread(Signature, 4) then Exit;
       end;
       while Signature = $02014B50 do
       begin
-        if blkread(Central, $2A) then Exit;
+        if blkread(Central, 42) then Exit;
         if blkread(ArchiveEntryName[1], Central.NameLen) then Exit;
         ArchiveEntryName[0] := Chr(Central.NameLen);
         Seek(ArchiveInput, FilePos(ArchiveInput) + Central.ExtraLen + Central.CommentLen);
@@ -503,7 +503,7 @@ var
       end;
       if Signature <> $06054B50 then
       begin
-        lprintn($309);
+        lprintn(777);
         ArchiveReadError := True;
       end;
     end;
@@ -517,10 +517,10 @@ var
     begin
       while not HangUp do
       begin
-        if blkread(Zoo, $38) then Exit;
+        if blkread(Zoo, 56) then Exit;
         if Zoo.Tag <> LongInt($FDC4A7DC) then
         begin
-          lprintn($309);
+          lprintn(777);
           ArchiveReadError := True;
           Exit;
         end;
@@ -570,29 +570,29 @@ var
       AddSize: LongInt;
       Name: String;
     begin
-      if blkread(MainHdr, $0D) then Exit;
-      Seek(ArchiveInput, FilePos(ArchiveInput) + MainHdr.HeadSize - $0D);
+      if blkread(MainHdr, 13) then Exit;
+      Seek(ArchiveInput, FilePos(ArchiveInput) + MainHdr.HeadSize - 13);
       while (not Eof(ArchiveInput)) and (not HangUp) do
       begin
         if blkread(Entry, 7) then Exit;
-        if Entry.HeadType = $74 then
+        if Entry.HeadType = 116 then
         begin
-          if blkread(Entry.PackSize, $19) then Exit;
+          if blkread(Entry.PackSize, 25) then Exit;
           if blkread(Name[1], Entry.NameSize) then Exit;
           Name[0] := Chr(Entry.NameSize);
           Seek(ArchiveInput, FilePos(ArchiveInput) + Entry.HeadSize + Entry.PackSize
-            - $20 - Entry.NameSize);
+            - 32 - Entry.NameSize);
           DecodeArchiveTimestamp(Entry.Date, Entry.Time);
           ArchiveEntryName := Name;
           PackedSize := Entry.PackSize;
           UnpackedSize := Entry.UnpSize;
           case Entry.Method of
-            $30: ArchiveEntryMethod := '   ---';
-            $31: ArchiveEntryMethod := 'Fastest';
-            $32: ArchiveEntryMethod := 'Fast';
-            $33: ArchiveEntryMethod := 'Normal';
-            $34: ArchiveEntryMethod := 'Good';
-            $35: ArchiveEntryMethod := 'Best';
+            48: ArchiveEntryMethod := '   ---';
+            49: ArchiveEntryMethod := 'Fastest';
+            50: ArchiveEntryMethod := 'Fast';
+            51: ArchiveEntryMethod := 'Normal';
+            52: ArchiveEntryMethod := 'Good';
+            53: ArchiveEntryMethod := 'Best';
           end;
           ShowArchiveEntry;
         end
@@ -614,9 +614,9 @@ var
     PackedTotal := 0;
     UnpackedTotal := 0;
     ArchiveEntryCount := 0;
-    lprintn($2F7);
-    lprintn($2F8);
-    lprintn($2F9);
+    lprintn(759);
+    lprintn(760);
+    lprintn(761);
     case ArchiveKind of
       1: ListArcEntries;
       2: ListArjEntries;
@@ -638,13 +638,13 @@ var
     setparam(2, Kind);
     setparam(3, cstrl(Width) + 'x' + cstrl(Height));
     setparam(4, cstrl(Colors));
-    if Kind = 'NOTGIF' then lprintacr(LangStr($2FD))
+    if Kind = 'NOTGIF' then lprintacr(LangStr(765))
     else
     begin
-      lprintacr(LangStr($2FE));
-      lprintacr(LangStr($2FF));
-      lprintacr(LangStr($300));
-      lprintacr(LangStr($301));
+      lprintacr(LangStr(766));
+      lprintacr(LangStr(767));
+      lprintacr(LangStr(768));
+      lprintacr(LangStr(769));
     end;
   end;
 
@@ -655,14 +655,14 @@ begin
   setparam(1, ShortName);
   if not exist(FileName) then
   begin
-    lprintn($302);
+    lprintn(770);
     Exit;
   end;
   Assign(ArchiveInput, FileName);
-  OpenFile(ArchiveInput, $40, 1);
+  OpenFile(ArchiveInput, 64, 1);
   if IOResult <> 0 then
   begin
-    lprintn($303);
+    lprintn(771);
     Exit;
   end;
   if istextext(FileName) then
@@ -674,7 +674,7 @@ begin
       printf(FileName);
       allowmci := True;
     end
-    else lprintn($30B);
+    else lprintn(779);
     Exit;
   end;
   if isgifext(FileName) then
@@ -701,14 +701,14 @@ begin
     if ArchiveKind = 0 then
     begin
       Close(ArchiveInput);
-      lprintn($304);
+      lprintn(772);
       Exit;
     end
     else ListArchive;
     Exit;
   end;
   Close(ArchiveInput);
-  lprintn($305);
+  lprintn(773);
   loadarc(ArchiveKind);
   Command := mci(Command);
   Command := substitute(Config.ArcPath + Common.Archive.View, '~AF', FileName);
@@ -716,7 +716,7 @@ begin
   shelldos(False, Config.SwapOnArchive, Command, '', '', Index);
   if Index <> 0 then
   begin
-    lprintn($306);
+    lprintn(774);
     Exit;
   end;
   pfl(ConfigDir + '\TGTEMP1.CAP');
@@ -818,7 +818,7 @@ begin
   arcdecomp(Passed, FromIndex, Directory + OldName,
     ConfigDir + '\ARC', '*.*', True);
   if not Passed then
-    lprintn($307)
+    lprintn(775)
   else
   begin
     if SameFormat then
@@ -829,7 +829,7 @@ begin
     arccomp(Passed, ToIndex, Directory + NewName, ConfigDir + '\ARC\*.*');
     if not Passed then
     begin
-      lprintn($308);
+      lprintn(776);
       if SameFormat then
       begin
         Assign(InputFile, Directory + SavedName);

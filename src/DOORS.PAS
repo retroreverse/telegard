@@ -54,7 +54,7 @@ begin
     SavedAttr := TextAttr;
     SaveClearScreen(SavedScreen);
     ClrScr;
-    lcolor($1F);
+    lcolor(31);
     ClrEol;
     if Length(Title) > 79 then Title := Copy(Title, 1, 76) + ' . . .';
     Write(Title);
@@ -505,7 +505,7 @@ begin
     if cso then sprint('(An MString of "" will shell to DOS LOCALLY!)');
     Exit;
   end;
-  OpenFile(UserFile, $41, SizeOf(UserRec));
+  OpenFile(UserFile, 65, SizeOf(UserRec));
   Seek(UserFile, CurrentUserNum);
   Write(UserFile, ThisUser);
   Close(UserFile);
@@ -528,7 +528,7 @@ begin
       else if DoorCommand[Index] = '!' then Swap := False
       else if DoorCommand[Index] = 'T' then ChargeTime := False;
   end;
-  if UpdateStatus then update_nodestatus(NodeNumber, LangStr($772));
+  if UpdateStatus then update_nodestatus(NodeNumber, LangStr(1906));
   DoorCommand := expandcmd(Command);
   case Kind of
     'C': write_chain_txt(UseRealName);
@@ -544,8 +544,8 @@ begin
   shelldos(False, Swap, DoorCommand, '', 'Now running "' + DoorCommand + '"', ErrorLevel);
   Elapsed := COMMON.ltime - Started;
   ChDir(StartDir);
-  update_nodestatus(NodeNumber, LangStr($76D));
-  OpenFile(UserFile, $40, SizeOf(UserRec));
+  update_nodestatus(NodeNumber, LangStr(1901));
+  OpenFile(UserFile, 64, SizeOf(UserRec));
   Seek(UserFile, CurrentUserNum);
   Read(UserFile, ThisUser);
   Close(UserFile);

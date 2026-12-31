@@ -42,7 +42,7 @@ var
   Key: Char;
 begin
   Pending := 0;
-  OpenFile(VoteFile, $40, SizeOf(VoteRec));
+  OpenFile(VoteFile, 64, SizeOf(VoteRec));
   for I := 1 to NumVoteQs do
   begin
     Seek(VoteFile, I - 1);
@@ -61,7 +61,7 @@ begin
   setparam(1, cstrl(Pending));
   if Pending > 0 then
   begin
-    lprintn($171);
+    lprintn(369);
     if Config.ForceVoting then
     begin
       nl;
@@ -91,12 +91,12 @@ begin
   end;
   InitialColor := 7;
   nl;
-  if S = '' then lprintn($646);
+  if S = '' then lprintn(1606);
   Prompt := True;
   SavedPauseMode := pausemode;
   while Prompt and not HangUp do
   begin
-    OpenFile(UserFile, $40, SizeOf(UserRec));
+    OpenFile(UserFile, 64, SizeOf(UserRec));
     FileCount := FileSize(UserFile);
     Close(UserFile);
     ProgressPercent := 0;
@@ -105,8 +105,8 @@ begin
     if S = '' then
     begin
       S := '';
-      NodelistInputHelp := LangStr($648);
-      input(LangStr($647), S, 75, 1, 0);
+      NodelistInputHelp := LangStr(1608);
+      input(LangStr(1607), S, 75, 1, 0);
       nl;
     end
     else Prompt := False;
@@ -120,7 +120,7 @@ begin
 
     for I := 0 to FileCount - 1 do
     begin
-      OpenFile(UserFile, $40, SizeOf(UserRec));
+      OpenFile(UserFile, 64, SizeOf(UserRec));
       Seek(UserFile, I);
       Read(UserFile, Entry);
       Close(UserFile);
@@ -136,11 +136,11 @@ begin
         else
         begin
           ProgressShown := True;
-          lprompt(LangStr($649) + mln(cstrl(Round(I / FileCount * 100)) + '%', 4));
+          lprompt(LangStr(1609) + mln(cstrl(Round(I / FileCount * 100)) + '%', 4));
         end;
 
       if hiddenlist in Entry.Flags then DisplayLine := LangStr($64E)
-      else DisplayLine := LangStr($64F);
+      else DisplayLine := LangStr(1615);
       SearchText := aonoff(RealNames, Entry.RealName, Entry.Name);
       setparam(2, highlight(SearchText, S));
       setparam(3, unix2ufmt(Entry.LastDate));
@@ -158,10 +158,10 @@ begin
           if ProgressShown then sprompt(#13);
           if not HeadingShown then
           begin
-            if S = '' then lprintn($64A)
-            else lprintn($64B);
-            lprintn($64C);
-            lprintn($64D);
+            if S = '' then lprintn(1610)
+            else lprintn(1611);
+            lprintn(1612);
+            lprintn(1613);
             HeadingShown := True;
           end;
           lprintacr(DisplayLine);
@@ -172,12 +172,12 @@ begin
     end;
     pausemode := SavedPauseMode;
     if ProgressShown and not abort then
-      for J := 1 to lennmci(LangStr($649)) + 4 do sprompt(#8' '#8);
+      for J := 1 to lennmci(LangStr(1609)) + 4 do sprompt(#8' '#8);
     clearparams;
     setparam(1, cstrl(Found));
-    if Found = 0 then lprint(aonoff(S = '', LangStr($650), LangStr($651)))
-    else lprint(aonoff(S = '', LangStr($652), LangStr($653)));
-    if Prompt then Prompt := pynq(LangStr($654), False);
+    if Found = 0 then lprint(aonoff(S = '', LangStr(1616), LangStr(1617)))
+    else lprint(aonoff(S = '', LangStr(1618), LangStr(1619)));
+    if Prompt then Prompt := pynq(LangStr(1620), False);
     if Prompt then S := '';
   end;
   pausemode := SavedPauseMode;
@@ -207,7 +207,7 @@ begin
   clearparams;
   setparam(1, unix2ufmt(Stamp));
   setparam(2, '0');
-  OpenFile(LastOnFile, $40, SizeOf(LCallers));
+  OpenFile(LastOnFile, 64, SizeOf(LCallers));
   Caller.LogonTime := 0;
   while (Stamp + 86400 > Caller.LogonTime) and (not Eof(LastOnFile)) do
   begin
@@ -217,9 +217,9 @@ begin
       begin
         if not HeadingShown then
         begin
-          lprintn($63F);
-          lprintn($640);
-          lprintn($641);
+          lprintn(1599);
+          lprintn(1600);
+          lprintn(1601);
           HeadingShown := True;
         end;
         setparam(1, cstrl(Caller.Caller));
@@ -229,9 +229,9 @@ begin
         setparam(5, aonoff(Caller.LogonSpeed = 0, LangStr(8), cstrl(Caller.LogonSpeed)));
         setparam(6, ctime(Caller.LogonTime));
         setparam(7, ctime(Caller.LogoffTime));
-        setparam(8, aonoff(Caller.NewUser, LangStr($63E), ''));
-        if Caller.Hidden then lprintacr(LangStr($642))
-        else lprintacr(LangStr($643));
+        setparam(8, aonoff(Caller.NewUser, LangStr(1598), ''));
+        if Caller.Hidden then lprintacr(LangStr(1602))
+        else lprintacr(LangStr(1603));
         Inc(Count);
       end;
   end;
@@ -239,8 +239,8 @@ begin
   begin
     setparam(1, unix2ufmt(Stamp));
     setparam(2, cstrl(Count));
-    if Count = 0 then lprintn($644)
-    else lprintn($645);
+    if Count = 0 then lprintn(1604)
+    else lprintn(1605);
   end;
   pausemode := SavedPauseMode;
   nl;
@@ -272,7 +272,7 @@ var
     begin
       clearparams;
       setparam(1, Recipient);
-      if pynq(LangStr($65D), False) then Sent := email1(0, Recipient, Subject, False);
+      if pynq(LangStr(1629), False) then Sent := email1(0, Recipient, Subject, False);
     end;
   end;
 
@@ -344,7 +344,7 @@ var
     if NoteCount = 0 then Note := 0;
     repeat
       if outcom then sendcom1(#7);
-      lpromptn($65A);
+      lpromptn(1626);
       if outcom then sendcom1(#7);
       LastRing := ltime;
       repeat
@@ -403,7 +403,7 @@ begin
     Prompt := Copy(Target, Pos(';', Target) + 1, Length(Target));
     Delete(Target, Pos(';', Target), Length(Target));
   end;
-  if Prompt = '' then Prompt := LangStr($65B);
+  if Prompt = '' then Prompt := LangStr(1627);
   Answered := False;
   nl;
   if (not ForcePage) and ((Config.ChatAttempts <= chatt) and not cso) then
@@ -419,7 +419,7 @@ begin
       Reason := '';
       input(Prompt, Reason, 70, 0, 0);
     end
-    else Reason := LangStr($65C);
+    else Reason := LangStr(1628);
     if Reason <> '' then
     begin
       Inc(chatt);
@@ -436,7 +436,7 @@ begin
       begin
         sl1('`09Chat: "' + Reason + '"`07');
         WriteConsoleText(' Press <SPACE> to chat or <ENTER> to SHUT UP for rest of call.');
-        lprintn($659);
+        lprintn(1625);
         DefaultPageSound;
         ReadPageSound(Config.DataPath + 'PAGE.DAT');
         ReadPageSound(Config.DataPath + 'PAGE' + cstrl(ThisUser.SL) + '.DAT');
@@ -456,8 +456,8 @@ end;
 
 function MinutesText(Minutes: LongInt): String;
 begin
-  if Minutes = 0 then MinutesText := LangStr($671)
-  else MinutesText := cstrl(Minutes) + LangStr($670);
+  if Minutes = 0 then MinutesText := LangStr(1649)
+  else MinutesText := cstrl(Minutes) + LangStr(1648);
 end;
 
 function LimitAmount(Amount, First, Second: LongInt; UseFirst, UseSecond: Boolean): LongInt;
@@ -488,15 +488,15 @@ begin
   printf('BANKSTAT');
   if PrintfOk then
   begin
-    lprintn($667);
-    lprintn($668);
-    lprintn($669);
-    if ThisUser.TBToday >= 0 then lprintn($66A)
-    else lprintn($66B);
+    lprintn(1639);
+    lprintn(1640);
+    lprintn(1641);
+    if ThisUser.TBToday >= 0 then lprintn(1642)
+    else lprintn(1643);
     if (ThisUser.TimeBank >= MaxBank) and (MaxBank > 0) then lprintn($663)
     else if (ThisUser.TBToday >= MaxDeposit) and (MaxDeposit > 0) then lprintn($674);
     if (MaxWithdrawal > 0) and (-1 * ThisUser.TBToday >= MaxWithdrawal) then lprintn($665);
-    if choptime > 0 then lprintn($666);
+    if choptime > 0 then lprintn(1638);
   end;
 end;
 
@@ -518,7 +518,7 @@ begin
   MaxDeposit := Config.TimeDeposit[ThisUser.SL];
   if (MaxBank <> 0) and (ThisUser.TimeBank > MaxBank) then ThisUser.TimeBank := MaxBank;
   tbstatus;
-  if CannotDeposit then lprintn($66F)
+  if CannotDeposit then lprintn(1647)
   else
   begin
     Maximum := LimitAmount(nsl div 60, MaxDeposit - ThisUser.TBToday, MaxBank - ThisUser.TimeBank,
@@ -526,7 +526,7 @@ begin
     setparam(3, cstrl(Maximum));
     NodelistInputHelp := cstrl(Maximum);
     Selected := Maximum;
-    if inwq(LangStr($672), Selected, 0, $FFFF) then;
+    if inwq(LangStr(1650), Selected, 0, $FFFF) then;
     Amount := Selected;
     nl;
     if Amount > Maximum then Amount := Maximum;
@@ -536,7 +536,7 @@ begin
       Inc(ThisUser.TimeBank, Amount);
       Dec(ThisUser.TLToday, Amount);
       setparam(1, cstrl(Amount));
-      lprintn($676);
+      lprintn(1654);
       syslog('Time bank: Deposited ' + cstrl(Amount) + ' minutes.');
     end;
   end;
@@ -566,7 +566,7 @@ begin
     setparam(3, cstrl(Maximum));
     Selected := Maximum;
     NodelistInputHelp := cstrl(Maximum);
-    if inwq(LangStr($678), Selected, 0, $FFFF) then;
+    if inwq(LangStr(1656), Selected, 0, $FFFF) then;
     Amount := Selected;
     if Amount > Maximum then Amount := Maximum;
     if Amount > 0 then
@@ -575,7 +575,7 @@ begin
       Dec(ThisUser.TimeBank, Amount);
       Inc(ThisUser.TLToday, Amount);
       setparam(1, cstrl(Amount));
-      lprintn($67B);
+      lprintn(1659);
       syslog('Time bank: Withdrew ' + cstrl(Amount) + ' minutes.');
     end;
   end;
@@ -589,29 +589,29 @@ var
   Entry: UserRec;
 begin
   tbstatus;
-  if ThisUser.TimeBank = 0 then lprintn($6A1)
-  else if inwq(LangStr($69F), Selected, 0, ThisUser.TimeBank) then
+  if ThisUser.TimeBank = 0 then lprintn(1697)
+  else if inwq(LangStr(1695), Selected, 0, ThisUser.TimeBank) then
   begin
     Amount := Selected;
     if Amount > 0 then
     begin
       Recipient := '';
-      input(LangStr($6A2), Recipient, 36, 3, 0);
+      input(LangStr(1698), Recipient, 36, 3, 0);
       UserNumber := finduser(Recipient);
       if UserNumber >= 0 then
       begin
-        OpenFile(UserFile, $40, SizeOf(UserRec));
+        OpenFile(UserFile, 64, SizeOf(UserRec));
         Seek(UserFile, UserNumber);
         Read(UserFile, Entry);
         Close(UserFile);
         Dec(ThisUser.TimeBank, Amount);
         setparam(1, cstrl(Amount));
-        lprintn($6A3);
+        lprintn(1699);
         syslog('Time bank: Transferred ' + cstrl(Amount) + ' minutes to ' + Entry.RealName + '.');
         AdjustUser(Entry.UserID, PackDelta(Amount, 0, 0, 0, 0, 0, 0));
-        ssm(Entry.UserID, LangStr($6A0));
+        ssm(Entry.UserID, LangStr(1696));
       end
-      else lprintn($69E);
+      else lprintn(1694);
     end;
   end;
 end;
@@ -698,17 +698,17 @@ var
         if Hand.Cards[I] <> '' then
         begin
           if (Hand.Cards[I][3] = 'H') or (Hand.Cards[I][3] = 'D') then lpromptn($67E)
-          else lpromptn($67F);
+          else lpromptn(1663);
           sprompt(Hand.Cards[I] + '`07 ');
         end
         else sprompt('    ');
       if (Hand.Score = 21) and (Hand.NextCard = 3) then lprint(LangStr($683) + LangStr($684))
-      else lprint(LangStr($683) + cstrl(Hand.Score));
+      else lprint(LangStr(1667) + cstrl(Hand.Score));
     end
     else
     begin
       if (Hand.Cards[I][3] = 'H') or (Hand.Cards[I][3] = 'D') then setc($7C)
-      else setc($70);
+      else setc(112);
       sprint(Hand.Cards[1] + '`07 `7F ? `07');
     end;
   end;
@@ -740,25 +740,25 @@ var
     Finished := False;
     repeat
       nl;
-      PrintHand(Dealer, False, $685);
-      PrintHand(Player, True, $686);
+      PrintHand(Dealer, False, 1669);
+      PrintHand(Player, True, 1670);
       nl;
       if ((Player.Score = 21) and (Player.NextCard = 3)) or
         (Player.NextCard > 5) or (Player.Score > 21) then
       begin
         Finished := True;
-        if Player.NextCard > 5 then lprintn($693);
+        if Player.NextCard > 5 then lprintn(1683);
       end
       else
       begin
-        lpromptn($694);
-        onek(Key, LangStr($695));
-        if Key = LangChar($695, 2) then Finished := True
-        else if Key = LangChar($695, 1) then
+        lpromptn(1684);
+        onek(Key, LangStr(1685));
+        if Key = LangChar(1685, 2) then Finished := True
+        else if Key = LangChar(1685, 1) then
         begin
           if Player.NextCard < 6 then Deal(Player);
         end
-        else if Key = LangChar($695, 3) then
+        else if Key = LangChar(1685, 3) then
         begin
           if ((Stake = Bet) and (Player.NextCard = 3)) and (Stake * 2 <= ThisUser.TimeBank) then
           begin
@@ -766,11 +766,11 @@ var
             begin
               if Stake > 0 then Stake := Stake * 2;
               setparam(1, cstrl(Stake));
-              lprintn($697);
+              lprintn(1687);
             end
-            else lprintn($680);
+            else lprintn(1664);
           end
-          else lprintn($696);
+          else lprintn(1686);
         end;
       end;
     until Finished or HangUp;
@@ -783,14 +783,14 @@ var
     end;
     while (not Finished) and (not HangUp) do
     begin
-      PrintHand(Dealer, True, $685);
-      PrintHand(Player, True, $686);
+      PrintHand(Dealer, True, 1669);
+      PrintHand(Player, True, 1670);
       nl;
       if ((Player.Score = 21) and (Player.NextCard = 3)) and
         not ((Dealer.Score = 21) and (Dealer.NextCard = 3)) then Finished := True
       else if Dealer.Score > 21 then
       begin
-        lprintn($699);
+        lprintn(1689);
         Dealer.Score := 0;
         Finished := True;
       end
@@ -798,22 +798,22 @@ var
       else if Dealer.NextCard = 6 then Finished := True
       else Deal(Dealer);
     end;
-    if Dealer.Score = Player.Score then lprintn($69A)
+    if Dealer.Score = Player.Score then lprintn(1690)
     else if (Dealer.Score < Player.Score) and (Player.Score <= 21) then
     begin
-      lprintn($69B);
+      lprintn(1691);
       Inc(Winnings, Stake);
       Inc(ThisUser.TimeBank, Stake);
       if (BankLimit > 0) and (ThisUser.TimeBank > BankLimit) then
       begin
         ThisUser.TimeBank := BankLimit;
-        lprintn($68F);
+        lprintn(1679);
       end;
     end
     else
     begin
-      if Player.Score > 21 then lprintn($69C);
-      lprintn($69D);
+      if Player.Score > 21 then lprintn(1692);
+      lprintn(1693);
       Dec(Winnings, Stake);
       Dec(ThisUser.TimeBank, Stake);
     end;
@@ -824,51 +824,51 @@ begin
   MaxBet := value(S);
   Bet := 5;
   BankLimit := Config.TimeBankMax[ThisUser.SL];
-  if MaxBet = 0 then lprintn($687)
+  if MaxBet = 0 then lprintn(1671)
   else
   begin
     Winnings := 0;
-    lprintn($681);
-    lprintn($682);
+    lprintn(1665);
+    lprintn(1666);
     repeat
       clearparams;
       setparam(1, MinutesText(ThisUser.TimeBank));
       setparam(2, MinutesText(Bet));
       setparam(3, MinutesText(Winnings));
       setparam(4, MinutesText(MaxBet));
-      lprintn($688);
-      lprintn($689);
+      lprintn(1672);
+      lprintn(1673);
       tleft;
-      lpromptn($68C);
-      onek(Key, LangStr($68D) + #13);
+      lpromptn(1676);
+      onek(Key, LangStr(1677) + #13);
       if ((Key <> #13) and (Bet > ThisUser.TimeBank)) and (Key <> LangChar($68D, 3)) then
-        Key := LangChar($68D, 1);
-      if Key = LangChar($68D, 3) then
+        Key := LangChar(1677, 1);
+      if Key = LangChar(1677, 3) then
       begin
         if ThisUser.TimeBank >= BankLimit then
-          if Winnings > 0 then lprintn($68E);
+          if Winnings > 0 then lprintn(1678);
       end
-      else if Key = LangChar($68D, 1) then
+      else if Key = LangChar(1677, 1) then
       begin
         if ThisUser.TimeBank > 0 then
         begin
           nl;
           if Bet > ThisUser.TimeBank then
           begin
-            lprintn($691);
+            lprintn(1681);
             Bet := ThisUser.TimeBank;
           end
           else Bet := MaxBet;
-          if inuq(LangStr($692), Bet, 1, Bet) then;
+          if inuq(LangStr(1682), Bet, 1, Bet) then;
           nl;
         end
         else
         begin
-          lprintn($690);
+          lprintn(1680);
           Bet := 0;
         end;
       end
-      else if Key = LangChar($68D, 2) then PlayHand;
+      else if Key = LangChar(1677, 2) then PlayHand;
     until (Key = #13) or (Key = LangChar($68D, 3)) or HangUp;
   end;
 end;
@@ -885,7 +885,7 @@ begin
     Text := mnr(Pct, 3);
     Pct := (Part * 100) mod Total;
     while Pct > 9 do Pct := Pct div 10;
-    Text := Text + LangChar($62, 1) + cstrl(Pct) + '%';
+    Text := Text + LangChar(98, 1) + cstrl(Pct) + '%';
     percent := Text;
   end;
 end;
@@ -904,7 +904,7 @@ var
     setparam(1, cstrl(Question));
     setparam(2, Vote.Question);
     setparam(3, cstrl(Vote.NumUsers));
-    lprintn($6A4);
+    lprintn(1700);
     abort := False;
     Answer := 1;
     LastAnswer := Vote.NumAns;
@@ -916,8 +916,8 @@ var
       setparam(4, cstrl(Answer));
       setparam(6, '');
       setparam(7, '');
-      if Answer = 0 then setparam(5, LangStr($6A5))
-      else if Vote.NumAns + 1 = Answer then setparam(5, LangStr($6A6))
+      if Answer = 0 then setparam(5, LangStr(1701))
+      else if Vote.NumAns + 1 = Answer then setparam(5, LangStr(1702))
       else
       begin
         if Results then
@@ -927,14 +927,14 @@ var
         end;
         setparam(5, Vote.Answer[Answer].Desc);
       end;
-      if ThisUser.Vote[Question] = Answer then lprintn($6A7)
-      else lprintn($6A8);
+      if ThisUser.Vote[Question] = Answer then lprintn(1703)
+      else lprintn(1704);
       Inc(Answer);
     end;
   end;
 
 begin
-  OpenFile(VoteFile, $40, SizeOf(VoteRec));
+  OpenFile(VoteFile, 64, SizeOf(VoteRec));
   Seek(VoteFile, Question - 1);
   Read(VoteFile, Vote);
   Close(VoteFile);
@@ -953,7 +953,7 @@ begin
     begin
       nl;
       if Config.ForceVoting then Minimum := 1 else Minimum := 0;
-      repeat until inuq(LangStr($6AA), Selected, Minimum, Answer - 1);
+      repeat until inuq(LangStr(1706), Selected, Minimum, Answer - 1);
       if (Selected >= Minimum) and (Selected < Answer) then
       begin
         if ThisUser.Vote[Question] <> 0 then
@@ -964,7 +964,7 @@ begin
         if Vote.NumAns < Selected then
         begin
           Reply := '';
-          input(LangStr($6AB), Reply, 60, 0, 2);
+          input(LangStr(1707), Reply, 60, 0, 2);
           if Reply <> '' then
           begin
             Inc(Vote.NumAns);
@@ -984,7 +984,7 @@ begin
         if AnsweringAll then pausescr;
       end;
     end;
-    OpenFile(VoteFile, $41, SizeOf(VoteRec));
+    OpenFile(VoteFile, 65, SizeOf(VoteRec));
     Seek(VoteFile, Question - 1);
     Write(VoteFile, Vote);
     Close(VoteFile);
@@ -1006,11 +1006,11 @@ begin
     Done := False;
     Options := 'Q?';
     abort := False;
-    if ListQuestions then lprintacr(LangStr($6AC));
+    if ListQuestions then lprintacr(LangStr(1708));
     Available := 0;
     for Question := 1 to NumVoteQs do
     begin
-      OpenFile(VoteFile, $40, SizeOf(VoteRec));
+      OpenFile(VoteFile, 64, SizeOf(VoteRec));
       Seek(VoteFile, Question - 1);
       Read(VoteFile, VoteR);
       Close(VoteFile);
@@ -1024,8 +1024,8 @@ begin
           setparam(1, cstrl(Question));
           setparam(2, VoteR.Question);
           setparam(3, cstrl(VoteR.NumUsers));
-          if ThisUser.Vote[Question] = 0 then lprintn($6AD)
-          else lprintn($6AE);
+          if ThisUser.Vote[Question] = 0 then lprintn(1709)
+          else lprintn(1710);
         end;
         Options := Options + cstrl(Question);
       end;
@@ -1033,21 +1033,21 @@ begin
     ListQuestions := False;
     if Available = 0 then
     begin
-      lprintn($6AF);
+      lprintn(1711);
       Done := True;
     end
     else
     begin
       Reply := '';
-      inputmain(LangStr($6B1), Reply, ['0'..'9', '?', LangChar($6B2, 1), LangChar($6B2, 2),
-        LangChar($6B2, 3)], 0, 2, 1, 0);
-      if Reply = LangChar($6B2, 1) then
+      inputmain(LangStr(1713), Reply, ['0'..'9', '?', LangChar(1714, 1), LangChar(1714, 2),
+        LangChar(1714, 3)], 0, 2, 1, 0);
+      if Reply = LangChar(1714, 1) then
       begin
         Voted := 0;
         for Question := 1 to NumVoteQs do
           if not HangUp then
           begin
-            OpenFile(VoteFile, $40, SizeOf(VoteRec));
+            OpenFile(VoteFile, 64, SizeOf(VoteRec));
             Seek(VoteFile, Question - 1);
             Read(VoteFile, VoteR);
             Close(VoteFile);
@@ -1058,7 +1058,7 @@ begin
               Inc(Voted);
             end;
           end;
-        if Voted = 0 then lprintn($6B0);
+        if Voted = 0 then lprintn(1712);
       end;
       if (Reply = '') or (Reply = LangChar($6B2, 3)) then Done := True;
       if (Reply = LangChar($6B2, 2)) or (Reply = '?') then ListQuestions := True;
@@ -1070,7 +1070,7 @@ begin
       Pending := 0;
       for Question := 1 to NumVoteQs do
       begin
-        OpenFile(VoteFile, $40, SizeOf(VoteRec));
+        OpenFile(VoteFile, 64, SizeOf(VoteRec));
         Seek(VoteFile, Question - 1);
         Read(VoteFile, VoteR);
         Close(VoteFile);
@@ -1079,12 +1079,12 @@ begin
       end;
       if Pending <> 0 then
       begin
-        lprintn($6B3);
+        lprintn(1715);
         Done := False;
       end;
     end;
   until Done or HangUp;
-  if Available <> 0 then lprintn($6B4);
+  if Available <> 0 then lprintn(1716);
 end;
 
 procedure voteprint;
@@ -1099,11 +1099,11 @@ begin
   Rewrite(Report);
   Writeln(Report);
   Writeln(Report, 'Votes as of ' + etime(ltime));
-  lprintn($6B5);
+  lprintn(1717);
   Answer := 1;
   for Question := 1 to NumVoteQs do
   begin
-    OpenFile(VoteFile, $40, SizeOf(VoteRec));
+    OpenFile(VoteFile, 64, SizeOf(VoteRec));
     Seek(VoteFile, Question - 1);
     Read(VoteFile, Vote);
     Close(VoteFile);
@@ -1115,7 +1115,7 @@ begin
       for Answer := 1 to Vote.NumAns do
       begin
         Writeln(Report, '   ' + Vote.Answer[Answer].Desc);
-        OpenFile(UserFile, $40, SizeOf(UserRec));
+        OpenFile(UserFile, 64, SizeOf(UserRec));
         UserNumber := 0;
         while not Eof(UserFile) do
         begin
@@ -1130,7 +1130,7 @@ begin
     end;
   end;
   Close(Report);
-  lprintn($6B6);
+  lprintn(1718);
 end;
 
 procedure lastcallers(S: astr);
@@ -1158,11 +1158,11 @@ begin
   end;
   SavedPauseMode := pausemode;
   pausemode := 3;
-  lprintn($6B8);
+  lprintn(1720);
   abort := False;
   clearparams;
-  OpenFile(LastOnFile, $40, SizeOf(LCallers));
-  if FileSize(LastOnFile) = 0 then lprintn($6B9)
+  OpenFile(LastOnFile, 64, SizeOf(LCallers));
+  if FileSize(LastOnFile) = 0 then lprintn(1721)
   else
   begin
     for I := FileSize(LastOnFile) - 1 downto 0 do
@@ -1186,10 +1186,10 @@ begin
         setparam(5, aonoff(Caller.LogonSpeed = 0, LangStr(8), cstrl(Caller.LogonSpeed)));
         setparam(6, ctime(Caller.LogonTime));
         setparam(7, ctime(Caller.LogoffTime));
-        setparam(8, aonoff(Caller.NewUser, LangStr($63E), ''));
+        setparam(8, aonoff(Caller.NewUser, LangStr(1598), ''));
         if (not Caller.Hidden) or cso then
-          if Caller.Hidden then lprintacr(LangStr($6BA))
-          else lprintacr(LangStr($6BB));
+          if Caller.Hidden then lprintacr(LangStr(1722))
+          else lprintacr(LangStr(1723));
       end;
       Inc(StartIndex);
     end;

@@ -950,7 +950,7 @@ begin
     Assign(F, Config.DataPath + 'MODEM.DAT')
   else
     Assign(F, Config.DataPath + 'MODEM' + cstrl(Byte(FromWFC)) + '.DAT');
-  OpenFile(F, $40, SizeOf(ModemRec));
+  OpenFile(F, 64, SizeOf(ModemRec));
   Read(F, Modem);
   Close(F);
   repeat
@@ -1279,7 +1279,7 @@ begin
             begin
               Index := 0;
               PreviousArea := board;
-              OpenFile(MsgAreaFile, $42, SizeOf(MAreaRec));
+              OpenFile(MsgAreaFile, 66, SizeOf(MAreaRec));
               while not Eof(MsgAreaFile) do
               begin
                 Seek(MsgAreaFile, Index);
@@ -1302,7 +1302,7 @@ begin
         begin
           Index := 0;
           PreviousArea := board;
-          OpenFile(MsgAreaFile, $42, SizeOf(MAreaRec));
+          OpenFile(MsgAreaFile, 66, SizeOf(MAreaRec));
           while not Eof(MsgAreaFile) do
           begin
             Seek(MsgAreaFile, Index);
@@ -1363,7 +1363,7 @@ var
 
   function GateAddress: String;
   begin
-    if NetworkSettings.UUCPGate.Zone = 0 then GateAddress := LangStr($E)
+    if NetworkSettings.UUCPGate.Zone = 0 then GateAddress := LangStr(14)
     else
       with NetworkSettings.UUCPGate do GateAddress := addrstr(Zone, Net, Node, Point);
   end;
@@ -1386,7 +1386,7 @@ var
   end;
 
 begin
-  OpenFile(NetworkFile, $40, SizeOf(NetworkRec));
+  OpenFile(NetworkFile, 64, SizeOf(NetworkRec));
   Read(NetworkFile, NetworkSettings);
   Close(NetworkFile);
   repeat
@@ -1409,7 +1409,7 @@ begin
       'O. Confirm FSE Save   ', yesno(Config.CheckFSESave));
     nl;
     printopt('P. Nodelist path   ', 'Version 6, ' + qstr(NetworkSettings.nodepath));
-    printopt('R. Write logging   ', aonoff(Config.WriteScanLog = '', LangStr($E), Config.WriteScanLog));
+    printopt('R. Write logging   ', aonoff(Config.WriteScanLog = '', LangStr(14), Config.WriteScanLog));
     getselection(Key, 'QABCDEFGHIJKLMNOPR');
     case Key of
       'A': EditNetworkAddresses;
@@ -1457,7 +1457,7 @@ begin
         else Config.WriteScanLog := '';
     end;
   until (Key = 'Q') or HangUp;
-  OpenFile(NetworkFile, $41, SizeOf(NetworkRec));
+  OpenFile(NetworkFile, 65, SizeOf(NetworkRec));
   Write(NetworkFile, NetworkSettings);
   Close(NetworkFile);
 end;
@@ -1819,7 +1819,7 @@ begin
   until (Key = 'Q') or HangUp;
   if Changed then
   begin
-    OpenFile(SysopMacroFile, $41, SizeOf(SMacroRec));
+    OpenFile(SysopMacroFile, 65, SizeOf(SMacroRec));
     Write(SysopMacroFile, SysOpMacros);
     Close(SysopMacroFile);
   end;

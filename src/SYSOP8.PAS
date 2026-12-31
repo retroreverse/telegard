@@ -127,7 +127,7 @@ begin
       syslog('* Inserted ' + cstrl(Count) + ' new message areas')
     else
       syslog('* Inserted 1 new message area');
-    OpenFile(MsgAreaFile, $12, SizeOf(MAreaRec));
+    OpenFile(MsgAreaFile, 18, SizeOf(MAreaRec));
     for I := numboards - 1 downto Index do
     begin
       Seek(MsgAreaFile, I);
@@ -175,7 +175,7 @@ var
   I: Integer;
 begin
   syslog('* Inserted new message area (copied)');
-  OpenFile(MsgAreaFile, $12, SizeOf(MAreaRec));
+  OpenFile(MsgAreaFile, 18, SizeOf(MAreaRec));
   for I := numboards - 1 downto Destination do
   begin
     Seek(MsgAreaFile, I);
@@ -203,7 +203,7 @@ var
   I: Integer;
   Area: MAreaRec;
 begin
-  OpenFile(MsgAreaFile, $40, SizeOf(MAreaRec));
+  OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
   Seek(MsgAreaFile, Index);
   Read(MsgAreaFile, CurrentMsgArea);
   Close(MsgAreaFile);
@@ -212,7 +212,7 @@ begin
   if pynq('`0CDelete this? [~&Y]: `0B', False) then
   begin
     syslog('* Deleted message area: `0E' + CurrentMsgArea.Name + '`07');
-    OpenFile(MsgAreaFile, $12, SizeOf(MAreaRec));
+    OpenFile(MsgAreaFile, 18, SizeOf(MAreaRec));
     for I := Index to numboards - 2 do
     begin
       Seek(MsgAreaFile, I + 1);
@@ -238,7 +238,7 @@ var
   I, Step, Count: Integer;
   SavedArea: MAreaRec;
 begin
-  OpenFile(MsgAreaFile, $12, SizeOf(MAreaRec));
+  OpenFile(MsgAreaFile, 18, SizeOf(MAreaRec));
   Seek(MsgAreaFile, Source);
   Read(MsgAreaFile, SavedArea);
   Count := FileSize(MsgAreaFile);
@@ -289,7 +289,7 @@ var
   Key, Choice: Char;
 begin
   Key := ' ';
-  OpenFile(MsgAreaFile, $40, SizeOf(MAreaRec));
+  OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
   Seek(MsgAreaFile, Index);
   Read(MsgAreaFile, CurrentMsgArea);
   Close(MsgAreaFile);
@@ -596,7 +596,7 @@ begin
            else CurrentMsgArea.MaxDays := $FFFF;
       '[': if Index > 0 then
            begin
-             OpenFile(MsgAreaFile, $42, SizeOf(MAreaRec));
+             OpenFile(MsgAreaFile, 66, SizeOf(MAreaRec));
              Seek(MsgAreaFile, Index);
              Write(MsgAreaFile, CurrentMsgArea);
              Dec(Index);
@@ -607,7 +607,7 @@ begin
            else Key := ' ';
       ']': if Index < numboards - 1 then
            begin
-             OpenFile(MsgAreaFile, $42, SizeOf(MAreaRec));
+             OpenFile(MsgAreaFile, 66, SizeOf(MAreaRec));
              Seek(MsgAreaFile, Index);
              Write(MsgAreaFile, CurrentMsgArea);
              Inc(Index);
@@ -617,13 +617,13 @@ begin
            end
            else Key := ' ';
       'J': begin
-             OpenFile(MsgAreaFile, $41, SizeOf(MAreaRec));
+             OpenFile(MsgAreaFile, 65, SizeOf(MAreaRec));
              Seek(MsgAreaFile, Index);
              Write(MsgAreaFile, CurrentMsgArea);
              Close(MsgAreaFile);
              if inwq('`09Jump to which area (~&1-~&2): `0B', Index, 0, numboards - 1) then
              begin
-               OpenFile(MsgAreaFile, $40, SizeOf(MAreaRec));
+               OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
                Seek(MsgAreaFile, Index);
                Read(MsgAreaFile, CurrentMsgArea);
                Close(MsgAreaFile);
@@ -631,7 +631,7 @@ begin
              else Key := ' ';
            end;
       'Q': begin
-             OpenFile(MsgAreaFile, $41, SizeOf(MAreaRec));
+             OpenFile(MsgAreaFile, 65, SizeOf(MAreaRec));
              Seek(MsgAreaFile, Index);
              Write(MsgAreaFile, CurrentMsgArea);
              Close(MsgAreaFile);
@@ -698,7 +698,7 @@ begin
       abort := False;
       while (Index < numboards) and (not abort) and (not HangUp) do
       begin
-        OpenFile(MsgAreaFile, $40, SizeOf(MAreaRec));
+        OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
         Seek(MsgAreaFile, Index);
         Read(MsgAreaFile, CurrentMsgArea);
         Close(MsgAreaFile);
@@ -783,7 +783,7 @@ begin
       ']': if ThisUser.PageLen + First - 8 < numboards then
              First := ThisUser.PageLen + First - 8;
       'Q': begin
-             OpenFile(MsgAreaFile, $10, SizeOf(MAreaRec));
+             OpenFile(MsgAreaFile, 16, SizeOf(MAreaRec));
              while (Key = 'Q') and (not Eof(MsgAreaFile)) do
              begin
                Read(MsgAreaFile, CurrentMsgArea);

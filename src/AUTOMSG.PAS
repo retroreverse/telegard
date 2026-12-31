@@ -29,17 +29,17 @@ begin
   Assign(filv, Config.datapath + 'AUTOMSG.DAT');
   OpenFile(filv, -1, 0);
   if IOResult <> 0 then
-    lprintn($714)
+    lprintn(1812)
   else
   begin
     ReadLn(filv, s);
     if s[1] = '@' then
       if cso then
-        s := LangStr($473) + ' (' + Copy(s, 2, Length(s)) + ')'
+        s := LangStr(1139) + ' (' + Copy(s, 2, Length(s)) + ')'
       else
-        s := LangStr($473);
+        s := LangStr(1139);
     setparam(1, s);
-    lprintn($712);
+    lprintn(1810);
     repeat
       ReadLn(filv, s);
       if lenn(s) > j then j := lenn(s);
@@ -48,12 +48,12 @@ begin
     if j >= 80 then j := 79;
     OpenFile(filv, -1, 0);
     ReadLn(filv, s);
-    lprint(mln(mci(LangStr($713)), j));
+    lprint(mln(mci(LangStr(1811)), j));
     repeat
       ReadLn(filv, s);
       sprint(s);
     until Eof(filv);
-    lprint(mln(mci(LangStr($713)), j));
+    lprint(mln(mci(LangStr(1811)), j));
     Close(filv);
   end;
 end;
@@ -78,11 +78,11 @@ begin
   if maxlines > 30 then maxlines := 30;
   if maxlines = 0 then maxlines := 30;
   if ramsg in ThisUser.ac then
-    lprintn($715)
+    lprintn(1813)
   else
   begin
     abort := False;
-    lprintn($716);
+    lprintn(1814);
     i := 0;
     repeat
       Inc(i);
@@ -98,28 +98,28 @@ begin
         nl;
         for i := 1 to j do sprint(am[i]);
         nl;
-        lpromptn($717);
-        onek(c, LangStr($718) + ^M);
+        lpromptn(1815);
+        onek(c, LangStr(1816) + ^M);
       until (LangChar($718, 3) <> c) or HangUp;
-      if LangChar($718, 2) <> c then
+      if LangChar(1816, 2) <> c then
       begin
         if aacs(Config.anonpubpost) then
-          if pynq(LangStr($719), False) then
+          if pynq(LangStr(1817), False) then
             n := '@' + n;
         Assign(filvar, Config.datapath + 'AUTOMSG.DAT');
         Rewrite(filvar);
         WriteLn(filvar, n);
         for i := 1 to j do WriteLn(filvar, am[i]);
         Close(filvar);
-        lprintn($71A);
+        lprintn(1818);
         syslog('Changed Auto-message to:');
         for i := 1 to j do syslog(am[i]);
       end
       else
-        lprintn($71B);
+        lprintn(1819);
     end
     else
-      lprintn($71B);
+      lprintn(1819);
   end;
 end;
 
@@ -140,12 +140,12 @@ begin
   Assign(f, Config.datapath + 'AUTOMSG.DAT');
   OpenFile(f, -1, 0);
   if IOResult <> 0 then
-    lprintn($714)
+    lprintn(1812)
   else
   begin
     ReadLn(f, s);
     if s[1] = '@' then
-      lprintn($71D)
+      lprintn(1821)
     else
     begin
       msglen := 0;
@@ -159,7 +159,7 @@ begin
       initbrd(0);
       usernum := searchuser(s, False);
       if usernum < 0 then
-        lprintn($71C)
+        lprintn(1820)
       else if not okpost(True) then
       begin
         newmsg(False, ok);
@@ -173,7 +173,7 @@ begin
         if ok then
         begin
           logpost(False);
-          lprintn($71E);
+          lprintn(1822);
         end;
       end;
     end;

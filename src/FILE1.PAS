@@ -71,16 +71,16 @@ var
     if abort then Exit;
     if NewOnly then
       if PreviousFound then nlpause;
-    if NewOnly then statline(LangStr($1F8));
+    if NewOnly then statline(LangStr(504));
     fiscan(ScanArea);
     countfiles;
-    OpenFile(FileBase, $42, SizeOf(FBRec));
+    OpenFile(FileBase, 66, SizeOf(FBRec));
     Count := FileSize(FileBase);
     Close(FileBase);
     for Index := 1 to Count do
     begin
       if HangUp or abort or LeaveTagPrompt then Break;
-      OpenFile(FileBase, $42, SizeOf(FBRec));
+      OpenFile(FileBase, 66, SizeOf(FBRec));
       if Index > FileSize(FileBase) then
       begin
         Close(FileBase);
@@ -114,19 +114,19 @@ var
             3:
               begin
                 printfline(Entry, Description, Filter);
-                lpromptn($272);
-                onek(Key, LangStr($273) + #13);
-                if LangChar($273, 3) = Key then abort := True
-                else if LangChar($273, 1) = Key then BrowseDownload(Entry, Description);
+                lpromptn(626);
+                onek(Key, LangStr(627) + #13);
+                if LangChar(627, 3) = Key then abort := True
+                else if LangChar(627, 1) = Key then BrowseDownload(Entry, Description);
                 if (Pos('*', Name) = 0) and (Pos('?', Name) = 0) then abort := True;
               end;
             4:
               begin
                 printfline(Entry, Description, Filter);
-                lpromptn($274);
-                onek(Key, LangStr($275) + #13);
-                if LangChar($275, 3) = Key then abort := True
-                else if LangChar($275, 1) = Key then
+                lpromptn(628);
+                onek(Key, LangStr(629) + #13);
+                if LangChar(629, 3) = Key then abort := True
+                else if LangChar(629, 1) = Key then
                   if candownload(Entry, True) then
                     addtoqueue(Entry, Description, CurrentFileArea.Path,
                       fbNoRatio in CurrentFileArea.FStatus, fbCDROM in CurrentFileArea.FStatus, CurrentFileAreaNum);
@@ -135,12 +135,12 @@ var
             5:
               if DownloadCount = 20 then
               begin
-                lprintn($271);
+                lprintn(625);
                 abort := True;
               end
               else
               begin
-                lpromptn($257);
+                lpromptn(599);
                 if candownload(Entry, False) then
                   addtoqueue(Entry, Description, CurrentFileArea.Path,
                     fbNoRatio in CurrentFileArea.FStatus, fbCDROM in CurrentFileArea.FStatus, CurrentFileAreaNum);
@@ -152,14 +152,14 @@ var
                 nlpause;
                 showfile(Entry, Description, False);
                 nl;
-                if pynq(LangStr($337), False) then
+                if pynq(LangStr(823), False) then
                   viewarc(CurrentFileArea.Path + sqoutsp(Name));
                 abort := True;
               end;
             6:
               begin
                 nl;
-                if Offline in Entry.FileStatus then lprintn($312)
+                if Offline in Entry.FileStatus then lprintn(786)
                 else viewarc(CurrentFileArea.Path + sqoutsp(Name));
                 abort := True;
               end;
@@ -170,8 +170,8 @@ var
     setparam(1, cstrl(Matches));
     setparam(2, cstrl(Bytes));
     if ((not HangUp) and (not abort)) and (Matches > 0) then
-      if Mode = 0 then lprintacr(LangStr($213))
-      else lprintacr(LangStr($212));
+      if Mode = 0 then lprintacr(LangStr(531))
+      else lprintacr(LangStr(530));
     if (((Matches > 0) and Config.PauseBefore) and (pausemode = 2)) and (not abort) then pausescr;
     PreviousFound := Matches > 0;
     Found := (Matches > 0) or Found;
@@ -251,8 +251,8 @@ begin
   begin
     if not Quiet then sprompt('`0B' + align(Name) + '  `07')
     else nl;
-    if Action = 0 then lprintn($214)
-    else lprintn($215);
+    if Action = 0 then lprintn(532)
+    else lprintn(533);
   end;
   pausemode := SavedPause;
   if Quiet then nl;
@@ -327,7 +327,7 @@ begin
   Converted := False;
   Passed := True;
   Assign(UploadFile, CurrentFileArea.Path + sqoutsp(Entry.FileName));
-  OpenFile(UploadFile, $42, 1);
+  OpenFile(UploadFile, 66, 1);
   if IOResult = 0 then
   begin
     Entry.Size := FileSize(UploadFile);
@@ -343,7 +343,7 @@ begin
     Entry.Size := 0;
     Entry.FileDate := 0;
     Entry.FileStatus := Entry.FileStatus + [Offline];
-    lprintn($2AC);
+    lprintn(684);
     syslog('Upload "' + Entry.FileName + '" missing from directory.');
   end;
   Name := sqoutsp(Entry.FileName);
@@ -358,7 +358,7 @@ begin
       2:
         if Config.VirusScanner <> '' then
         begin
-          lpromptn($2A9);
+          lpromptn(681);
           virusscan(Passed, CurrentFileArea.Path + Name);
           checktestinfo(Entry, Description, Passed);
           setparam(1, Entry.FileName);
@@ -366,11 +366,11 @@ begin
           begin
             Name := sqoutsp(Entry.FileName);
             OldArchive := arctype(Copy(Entry.FileName, 10, 3));
-            lprintn($2AA);
+            lprintn(682);
           end
           else
           begin
-            lprintn($2AB);
+            lprintn(683);
             syslog('Upload "' + Name + '" failed virus scan.');
             Entry.FileStatus := Entry.FileStatus - [Available];
           end;
@@ -384,7 +384,7 @@ begin
     if (OldArchive <> NewArchive) and (NewArchive > 0) then
     begin
       Converted := True;
-      if cso then Converted := pynq(LangStr($2AD), True);
+      if cso then Converted := pynq(LangStr(685), True);
     end;
     if Converted then
     begin
@@ -400,7 +400,7 @@ begin
       Specs := sqoutsp(CurrentFileArea.Path + Entry.FileName);
       arccomment(Passed, NewArchive, Specs);
       Assign(UploadFile, CurrentFileArea.Path + sqoutsp(Entry.FileName));
-      OpenFile(UploadFile, $42, 1);
+      OpenFile(UploadFile, 66, 1);
       if IOResult = 0 then
       begin
         Entry.Size := FileSize(UploadFile);
@@ -413,7 +413,7 @@ begin
     end;
     if Config.ImportFileID and (Common.Archive.Decompress <> '') then
     begin
-      lpromptn($2B3);
+      lpromptn(691);
       getdiz(CurrentFileArea.Path, Entry, Description, Boolean(NewArchive), Passed);
     end;
     Passed := True;
@@ -460,7 +460,7 @@ begin
   KeepFile := True;
   Disconnected := False;
   lil := 0;
-  lprintn($2B9);
+  lprintn(697);
   Count := 0;
   Bytes := 0;
   Accepted := 0;
@@ -475,19 +475,19 @@ begin
   end;
   if Count = 0 then
   begin
-    lprintn($2BA);
+    lprintn(698);
     inbank := False;
     Exit;
   end;
   nl;
   if Elapsed = 0 then CPS := 0
   else CPS := Bytes div Elapsed;
-  lprint(LangStr($2C7) + cstrl(Count) + ' ' +
-    aonoff(Count = 1, LangStr($5A), LangStr($5B)));
-  lprint(LangStr($2C9) + cstrl(Bytes) + ' ' +
-    aonoff(Bytes = 1, LangStr($56), LangStr($57)));
-  lprint(LangStr($2CA) + COMMON.ctime(Elapsed));
-  lprint(LangStr($2CB) + cstrl(CPS) + LangStr($2CC));
+  lprint(LangStr(711) + cstrl(Count) + ' ' +
+    aonoff(Count = 1, LangStr(90), LangStr(91)));
+  lprint(LangStr(713) + cstrl(Bytes) + ' ' +
+    aonoff(Bytes = 1, LangStr(86), LangStr(87)));
+  lprint(LangStr(714) + COMMON.ctime(Elapsed));
+  lprint(LangStr(715) + cstrl(CPS) + LangStr(716));
   FindFirst(ConfigDir + '\FILE\*.*', Dos.Archive, Search);
   clearparams;
   while DosError = 0 do
@@ -502,13 +502,13 @@ begin
     setparam(1, Name);
     if LogName <> '' then checkdszlog(True, LogName, Name, ProtocolKey, Passed)
     else Passed := True;
-    lprintn($2B7);
+    lprintn(695);
     if Passed then
     begin
       QueueIndex := batchindex(True, Name);
       if QueueIndex = -1 then
       begin
-        lprintn($2B6);
+        lprintn(694);
         Passed := canupload(Name);
         if Passed then
         begin
@@ -580,12 +580,12 @@ begin
     if Passed then
     begin
       fiscan(UploadQueue^[QueueIndex].FileArea);
-      lprintn($2BB);
+      lprintn(699);
       MoveFile(Passed, NoSpace, True, sqoutsp(ConfigDir + '\FILE\' + Name),
         sqoutsp(CurrentFileArea.Path + Name));
       if not Passed then
       begin
-        lprintn($2BD);
+        lprintn(701);
         if NoSpace then ErrorText := 'error moving file (no space)'
         else ErrorText := 'error moving file';
         KeepFile := False;
@@ -597,7 +597,7 @@ begin
       kill(ConfigDir + '\' + sqoutsp(Name));
       syslog('Errors uploading "' + sqoutsp(Name) + '"' +
         aonoff(ErrorText <> '', ' - ' + ErrorText, ''));
-      lprintn($2BC);
+      lprintn(700);
       if Bytes <> 0 then
       begin
         Refund := Refund - Round((Entry.Size div Bytes * Elapsed) * (Config.ULRefund / 100));
@@ -608,7 +608,7 @@ begin
     begin
       batchdelete(True, QueueIndex);
       savefdesc(Entry, Description);
-      OpenFile(FileBase, $41, SizeOf(FBRec));
+      OpenFile(FileBase, 65, SizeOf(FBRec));
       Seek(FileBase, FileSize(FileBase));
       Write(FileBase, Entry);
       Close(FileBase);
@@ -625,41 +625,41 @@ begin
     end;
     FindNext(Search);
   end;
-  lprintn($2D4);
-  lprint(LangStr($2C7) + cstrl(Accepted) + ' ' +
-    aonoff(Accepted = 1, LangStr($5A), LangStr($5B)));
-  if Count - Accepted > 0 then lprint(LangStr($2C8) +
-    cstrl(Count - Accepted) + ' ' + aonoff(Count - Accepted = 1, LangStr($5A), LangStr($5B)));
+  lprintn(724);
+  lprint(LangStr(711) + cstrl(Accepted) + ' ' +
+    aonoff(Accepted = 1, LangStr(90), LangStr(91)));
+  if Count - Accepted > 0 then lprint(LangStr(712) +
+    cstrl(Count - Accepted) + ' ' + aonoff(Count - Accepted = 1, LangStr(90), LangStr(91)));
   if Accepted > 0 then
   begin
-    lprint(LangStr($2C9) + FormatNumber(AcceptedBytes, 0) + ' ' +
-      aonoff(AcceptedBytes = 1, LangStr($56), LangStr($57)));
-    if Points <> 0 then lprint(LangStr($2CD) + FormatNumber(Points, 0) + ' ' +
-      aonoff(Points = 1, LangStr($58), LangStr($59)));
-    lprint(LangStr($2CA) + COMMON.ctime(Elapsed));
-    if Converted then lprint(LangStr($2CE) + COMMON.ctime(ConversionTime) + LangStr($2CF));
-    lprint(LangStr($2D0) + COMMON.ctime(Refund) + ' (' + cstrl(Config.ULRefund) + '%)');
+    lprint(LangStr(713) + FormatNumber(AcceptedBytes, 0) + ' ' +
+      aonoff(AcceptedBytes = 1, LangStr(86), LangStr(87)));
+    if Points <> 0 then lprint(LangStr(717) + FormatNumber(Points, 0) + ' ' +
+      aonoff(Points = 1, LangStr(88), LangStr(89)));
+    lprint(LangStr(714) + COMMON.ctime(Elapsed));
+    if Converted then lprint(LangStr(718) + COMMON.ctime(ConversionTime) + LangStr(719));
+    lprint(LangStr(720) + COMMON.ctime(Refund) + ' (' + cstrl(Config.ULRefund) + '%)');
   end;
   if Accepted > 0 then
   begin
-    lprintn($2D1);
+    lprintn(721);
     inchistory(24, Accepted);
     inchistory(26, AcceptedBytes div 1024);
     if aacs(Config.ULValReq) then
     begin
-      lprintn($2D3);
+      lprintn(723);
       Inc(ThisUser.Uploads, Accepted);
       Inc(ThisUser.FilePoints, Points);
       Inc(ThisUser.UK, AcceptedBytes div 1024);
     end
-    else lprintn($2D2);
+    else lprintn(722);
   end;
   if Common.choptime <> 0.0 then
   begin
     Common.choptime := Common.choptime + Refund;
     FreeTime := FreeTime - Refund;
-    lprintn($2BF);
-    lprintn($2C0);
+    lprintn(703);
+    lprintn(704);
   end;
   inbank := False;
   HangUp := Disconnected;
@@ -715,8 +715,8 @@ begin
   if not (fNoDLTime in ThisUser.AC) then
     if batchtime(False) > nsl then
     begin
-      lprintn($279);
-      lprintn($27A);
+      lprintn(633);
+      lprintn(634);
       CanDownloadQueue := False;
     end;
 end;
@@ -733,7 +733,7 @@ begin
   Started := COMMON.ltime;
   if RemoteSession then
   begin
-    update_nodestatus(NodeNumber, LangStr($771));
+    update_nodestatus(NodeNumber, LangStr(1905));
     Assign(Commands, doorbatch);
     Rewrite(Commands);
     WriteLn(Commands, 'ECHO OFF');
@@ -744,10 +744,10 @@ begin
     Close(Commands);
     if useron then Banner := 'Sending file(s) to ' + ThisUser.Name + '!'
     else Banner := 'Sending file(s) . . .';
-    Banner := mln(Banner, $37) + COMMON.etime(COMMON.ltime);
+    Banner := mln(Banner, 55) + COMMON.etime(COMMON.ltime);
     shelldos(False, Config.SwapOnXfer, doorbatch, '', Banner, ErrorLevel);
     kill(doorbatch);
-    update_nodestatus(NodeNumber, LangStr($76D));
+    update_nodestatus(NodeNumber, LangStr(1901));
   end;
   Finished := COMMON.ltime;
 end;
@@ -765,7 +765,7 @@ begin
   Started := COMMON.ltime;
   if RemoteSession then
   begin
-    update_nodestatus(NodeNumber, LangStr($771));
+    update_nodestatus(NodeNumber, LangStr(1905));
     Assign(Commands, doorbatch);
     Rewrite(Commands);
     WriteLn(Commands, 'ECHO OFF');
@@ -776,7 +776,7 @@ begin
     Close(Commands);
     if useron then Banner := 'Receiving file(s) from ' + ThisUser.Name + '!'
     else Banner := 'Receiving file(s) . . .';
-    Banner := mln(Banner, $37) + COMMON.etime(COMMON.ltime);
+    Banner := mln(Banner, 55) + COMMON.etime(COMMON.ltime);
     shelldos(False, Config.SwapOnXfer, doorbatch, ConfigDir + '\FILE', Banner, ErrorLevel);
     if Protocol.Batch then Success := True
     else
@@ -785,7 +785,7 @@ begin
       if not Protocol.Success then Success := not Success;
     end;
     kill(doorbatch);
-    update_nodestatus(NodeNumber, LangStr($76D));
+    update_nodestatus(NodeNumber, LangStr(1901));
   end;
   Finished := COMMON.ltime;
 end;
@@ -803,7 +803,7 @@ begin
       (Protocol.Desc = '')) or (not Protocol.Active) then
     repeat
       ShowProtocols(Download, False, Keys);
-      lpromptn($278);
+      lpromptn(632);
       onek(ProtocolKey, Keys + '?' + #13);
       if ProtocolKey = #13 then ProtocolKey := '!';
       if ProtocolKey = '?' then printf('PROTHELP');
@@ -823,7 +823,7 @@ begin
   fiscan(Area);
   Name := align(Name);
   Index := 0;
-  OpenFile(FileBase, $42, SizeOf(FBRec));
+  OpenFile(FileBase, 66, SizeOf(FBRec));
   while not EOF(FileBase) do
   begin
     Seek(FileBase, Index);
@@ -853,9 +853,9 @@ begin
   Finished := True;
   if CDROM then
   begin
-    lprintn($27B);
+    lprintn(635);
     CopyFile(Finished, NoSpace, True, Path + Name, ConfigDir + '\' + Name);
-    if NoSpace then lprintn($27D);
+    if NoSpace then lprintn(637);
     Source := ConfigDir + '\' + Name;
   end
   else Source := Path + Name;
@@ -905,8 +905,8 @@ begin
   BeepAfter := False;
   if spd = 'KB' then
   begin
-    NodelistInputHelp := LangStr($448);
-    inputpath(LangStr($28F), LocalDownloadPath, 75, True);
+    NodelistInputHelp := LangStr(1096);
+    inputpath(LangStr(655), LocalDownloadPath, 75, True);
     if LocalDownloadPath = '' then Exit;
     nl;
     syslog('Download path ' + LocalDownloadPath);
@@ -927,8 +927,8 @@ begin
     kill(LogName);
     purgedir(ConfigDir + '\FILE\', '*.*');
     IncludeDescriptions := False;
-    if Config.AllowDLDesc then IncludeDescriptions := pynq(LangStr($27E), True);
-    BeepAfter := pynq(LangStr($27F), False);
+    if Config.AllowDLDesc then IncludeDescriptions := pynq(LangStr(638), True);
+    BeepAfter := pynq(LangStr(639), False);
     if IncludeDescriptions then
     begin
       if spd = 'KB' then Assign(DescriptionList, LocalDownloadPath + 'FILES.1')
@@ -967,7 +967,7 @@ begin
     Close(TransferList);
     if spd <> 'KB' then
     begin
-      lprintn($280);
+      lprintn(640);
       RunDownloadProtocol(Protocol.FList + ConfigDir + '\XF.LST', ProtocolKey, Started, Finished, ErrorLevel);
     end
     else
@@ -1021,8 +1021,8 @@ begin
     printf('NBATCHDL');
     if PrintfOk then
     begin
-      lprintn($276);
-      lprintn($277);
+      lprintn(630);
+      lprintn(631);
     end;
     pausescr;
     I := 1;
@@ -1034,22 +1034,22 @@ begin
       clearparams;
       setparam(1, Name);
       Success := False;
-      lpromptn($282);
-      onek(Key, LangStr($283) + #13);
-      if LangChar($283, 1) = Key then Break
-      else if LangChar($283, 2) = Key then Inc(I)
+      lpromptn(642);
+      onek(Key, LangStr(643) + #13);
+      if LangChar(643, 1) = Key then Break
+      else if LangChar(643, 2) = Key then Inc(I)
       else if Key = #13 then Success := True;
       if Success then PrepareDownload(Entry.ReadOnly, Entry.Path, Name, TransferName, Success);
       if Success then
       begin
-        lprintn($280);
+        lprintn(640);
         RunDownloadProtocol(TransferName, ProtocolKey, Started, Finished, ErrorLevel);
         Success := ErrorLevel = value(Protocol.DLCode[1]);
         if not Protocol.Success then Success := not Success;
         if Entry.ReadOnly then kill(TransferName);
         if not Success then
         begin
-          lprintn($281);
+          lprintn(641);
           syslog('Unsuccessful download "' + Name + '".');
         end
         else
@@ -1073,18 +1073,18 @@ begin
     kill(ConfigDir + '\DOWNLOAD.QQD');
     kill(ConfigDir + '\DOWNLOAD.QQQ');
   end;
-  lprintn($2D4);
-  lprint(LangStr($2C7) + cstrl(Count) + ' ' +
-    aonoff(Count = 1, LangStr($5A), LangStr($5B)));
+  lprintn(724);
+  lprint(LangStr(711) + cstrl(Count) + ' ' +
+    aonoff(Count = 1, LangStr(90), LangStr(91)));
   if Count > 0 then
   begin
-    lprint(LangStr($2C9) + FormatNumber(Bytes, 0) + ' ' +
-      aonoff(Bytes = 1, LangStr($56), LangStr($57)));
-    if Points <> 0 then lprint(LangStr($2CD) + FormatNumber(Points, 0) + ' ' +
-      aonoff(Points = 1, LangStr($58), LangStr($59)));
+    lprint(LangStr(713) + FormatNumber(Bytes, 0) + ' ' +
+      aonoff(Bytes = 1, LangStr(86), LangStr(87)));
+    if Points <> 0 then lprint(LangStr(717) + FormatNumber(Points, 0) + ' ' +
+      aonoff(Points = 1, LangStr(88), LangStr(89)));
   end;
-  lprint(LangStr($2CA) + COMMON.ctime(Finished - Started));
-  lprint(LangStr($2CB) + cstrl(CPS) + LangStr($2CC));
+  lprint(LangStr(714) + COMMON.ctime(Finished - Started));
+  lprint(LangStr(715) + cstrl(CPS) + LangStr(716));
   Inc(ThisUser.TodayDL, ChargedCount);
   Inc(ThisUser.TodayDK, ChargedBytes div 1024);
   Inc(ThisUser.Downloads, ChargedCount);
@@ -1098,7 +1098,7 @@ begin
     if numbatchfiles(False) = 0 then WaitTime := 10
     else WaitTime := 30;
     Count := COMMON.ltime;
-    lprompt(LangStr($285) + mn(WaitTime, 2));
+    lprompt(LangStr(645) + mn(WaitTime, 2));
     ProtocolKey := #0;
     LineNumber := WaitTime + 1;
     repeat
@@ -1110,7 +1110,7 @@ begin
       end;
       if not ScriptInputIdle then getkey(ProtocolKey);
       ProtocolKey := UpCase(ProtocolKey);
-      if LangChar($286, 1) <> ProtocolKey then
+      if LangChar(646, 1) <> ProtocolKey then
         if (LangChar($286, 2) = ProtocolKey) or (COMMON.ltime - Count >= WaitTime) then
         begin
           next := False;
@@ -1133,8 +1133,8 @@ var
 begin
   if spd = 'KB' then
   begin
-    NodelistInputHelp := LangStr($448);
-    inputpath(LangStr($28F), LocalDownloadPath, 75, True);
+    NodelistInputHelp := LangStr(1096);
+    inputpath(LangStr(655), LocalDownloadPath, 75, True);
     if LocalDownloadPath = '' then Exit;
     nl;
     syslog('Download path ' + LocalDownloadPath);
@@ -1165,7 +1165,7 @@ begin
   begin
     if spd <> 'KB' then
     begin
-      lprintn($280);
+      lprintn(640);
       RunDownloadProtocol(TransferName, Protocol, Started, Ended, ErrorLevel);
       if Common.Protocol.Batch then
         checkdszlog(False, LogName, Path + Name, Protocol, Finished)
@@ -1192,13 +1192,13 @@ begin
       else CPS := Size;
       syslog(aonoff(spd = 'KB', 'Local d', 'D') + 'ownload "' + Name +
         '" (' + FormatNumber(Size, 0) + ' bytes, ' + cstrl(CPS) + ' cps)');
-      lprint(LangStr($287) + cstrl(CPS) + LangStr($288));
-      lprint(LangStr($28A) + Name + aonoff(Listed, LangStr($289), ''));
-      lprint(LangStr($2C9) + FormatNumber(Size, 0) + ' ' +
-        aonoff(Size = 1, LangStr($56), LangStr($57)));
-      if Points <> 0 then lprint(LangStr($2CD) + cstrl(Points) + ' ' +
-        aonoff(Points = 1, LangStr($58), LangStr($59)));
-      lprint(LangStr($2CA) + COMMON.ctime(Ended - Started));
+      lprint(LangStr(647) + cstrl(CPS) + LangStr(648));
+      lprint(LangStr(650) + Name + aonoff(Listed, LangStr(649), ''));
+      lprint(LangStr(713) + FormatNumber(Size, 0) + ' ' +
+        aonoff(Size = 1, LangStr(86), LangStr(87)));
+      if Points <> 0 then lprint(LangStr(717) + cstrl(Points) + ' ' +
+        aonoff(Points = 1, LangStr(88), LangStr(89)));
+      lprint(LangStr(714) + COMMON.ctime(Ended - Started));
       if Common.Protocol.Batch then
       begin
         if Common.Protocol.Bidirec and (spd <> 'KB') then
@@ -1210,7 +1210,7 @@ begin
   end;
   if not Finished then
   begin
-    lprintn($281);
+    lprintn(641);
     syslog('Unsuccessful download "' + sqoutsp(Name) + '".');
   end;
   nl;
@@ -1231,7 +1231,7 @@ var
 
   procedure ClearReceiveDir;
   begin
-    lprintn($280);
+    lprintn(640);
     purgedir(ConfigDir + '\FILE\', '*.*');
   end;
 
@@ -1248,7 +1248,7 @@ begin
     kill(LogName);
     printf('BATCHUL');
     nl;
-    BeepAfter := pynq(LangStr($2C6), True);
+    BeepAfter := pynq(LangStr(710), True);
     ClearReceiveDir;
     execbatch(Success, '', ProtocolKey, Started, Finished);
     if BeepAfter then pr1(#7#7#7#7#7#7#7#7#7#7);
@@ -1259,8 +1259,8 @@ begin
     printf('NBATCHUL');
     if PrintfOk then
     begin
-      lprintn($2C4);
-      lprintn($2C5);
+      lprintn(708);
+      lprintn(709);
     end;
     pausescr;
     clearparams;
@@ -1271,9 +1271,9 @@ begin
       Name := sqoutsp(QueueEntry.FileName);
       setparam(1, Name);
       Success := False;
-      lpromptn($2C1);
-      onek(Key, LangStr($2C2) + #13);
-      if LangChar($2C2, 1) = Key then Break
+      lpromptn(705);
+      onek(Key, LangStr(706) + #13);
+      if LangChar(706, 1) = Key then Break
       else if Key = #13 then Success := True;
       ReceiveDir := ConfigDir + '\FILE\' + Name;
       if Success then
@@ -1282,7 +1282,7 @@ begin
         execbatch(Success, ReceiveDir, ProtocolKey, Started, Finished);
         if not Success then
         begin
-          lprintn($2BE);
+          lprintn(702);
           syslog('Unsuccessful upload "' + sqoutsp(Name) + '".');
         end
         else ProcessBatchUploads(Finished - Started, ProtocolKey, '');
@@ -1295,21 +1295,21 @@ procedure filepassword(var Entry: FBRec; var Changed: Boolean);
 var
   Password, Confirm: String[21];
 begin
-  Changed := pynq(LangStr($371), False);
+  Changed := pynq(LangStr(881), False);
   if Changed then
   begin
     Password := '';
     Confirm := '';
-    inputmain(LangStr($372), Password, [' '..#254], Ord(LangChar($157, 1)), 20, 1, 0);
+    inputmain(LangStr(882), Password, [' '..#254], Ord(LangChar(343, 1)), 20, 1, 0);
     if Password <> '' then
     begin
-      inputmain(LangStr($373), Confirm, [' '..#254], Ord(LangChar($157, 1)), 20, 1, 0);
+      inputmain(LangStr(883), Confirm, [' '..#254], Ord(LangChar(343, 1)), 20, 1, 0);
       if Confirm = Password then
       begin
         Entry.PasswordCRC := crc32str(Password);
         Changed := False;
       end
-      else lprintn($374);
+      else lprintn(884);
     end;
   end
   else Entry.PasswordCRC := 0;
@@ -1323,7 +1323,7 @@ var
 begin
   Name := '';
   Area := -2;
-  inputset(LangStr($2D5), Name, 12,
+  inputset(LangStr(725), Name, 12,
     ['!', '#'..'&', '(', ')', '-', '.', '0'..'9', '@'..'Z', '^', '_', '{', '}'..'~']);
   if Name <> '' then
   begin
@@ -1376,7 +1376,7 @@ begin
   if CurrentFileAreaNum <> WantedArea then loadfileboard(SavedArea);
   if (fbCDROM in CurrentFileArea.FStatus) and not so then
   begin
-    lprintn($2D6);
+    lprintn(726);
     loadfileboard(SavedArea);
     abort := False;
     if Novice in ThisUser.Flags then pausescr;
@@ -1384,19 +1384,19 @@ begin
   end;
   if not aacs(CurrentFileArea.ULACS) then
   begin
-    lprintn($2D7);
+    lprintn(727);
     abort := False;
     if Novice in ThisUser.Flags then pausescr;
     loadfileboard(SavedArea);
     Exit;
   end;
   printf('upload');
-  lprintn($29E);
+  lprintn(670);
   BlindUpload := False;
   if UploadCount = 0 then
   begin
     BlindUpload := aacs(Config.BlindULACS);
-    if BlindUpload then BlindUpload := pynq(LangStr($2A4), False);
+    if BlindUpload then BlindUpload := pynq(LangStr(676), False);
   end;
   repeat
     Queued := UploadCount;
@@ -1412,14 +1412,14 @@ begin
         repeat
           Finished := True;
           listbatchfiles(True);
-          lpromptn($2DA);
-          onek(Choice, LangStr($2DB) + #13);
-          if LangChar($2DB, 3) = Choice then
+          lpromptn(730);
+          onek(Choice, LangStr(731) + #13);
+          if LangChar(731, 3) = Choice then
           begin
             removebatchfiles(True);
             Finished := False;
           end
-          else if LangChar($2DB, 2) = Choice then
+          else if LangChar(731, 2) = Choice then
           begin
             cstuff(25, 2, False, ThisUser, CurrentUserNum);
             Finished := False;
@@ -1435,7 +1435,7 @@ begin
       if Area <> -2 then
       begin
         if spd = 'KB' then StartTransfer := True
-        else if so then StartTransfer := pynq(LangStr($2DC), False)
+        else if so then StartTransfer := pynq(LangStr(732), False)
         else StartTransfer := False;
         if StartTransfer then
         begin
@@ -1445,7 +1445,7 @@ begin
           if Passed then
           begin
             savefdesc(Entry, Description);
-            OpenFile(FileBase, $41, SizeOf(FBRec));
+            OpenFile(FileBase, 65, SizeOf(FBRec));
             Seek(FileBase, FileSize(FileBase));
             Write(FileBase, Entry);
             Close(FileBase);
@@ -1472,13 +1472,13 @@ var
 begin
   repeat
     listbatchfiles(False);
-    lpromptn($2DA);
-    onek(Choice, LangStr($2DB) + #13);
+    lpromptn(730);
+    onek(Choice, LangStr(731) + #13);
     Finished := False;
-    if LangChar($2DB, 3) = Choice then removebatchfiles(False)
-    else if LangChar($2DB, 2) = Choice then
+    if LangChar(731, 3) = Choice then removebatchfiles(False)
+    else if LangChar(731, 2) = Choice then
       cstuff(25, 2, False, ThisUser, CurrentUserNum)
-    else if LangChar($2DB, 4) = Choice then Finished := True
+    else if LangChar(731, 4) = Choice then Finished := True
     else if (LangChar($2DB, 1) = Choice) or (Choice = #13) then
       if CanDownloadQueue then
       begin
@@ -1498,9 +1498,9 @@ begin
     nl;
     showfile(Entry, Description, False);
     nl;
-    lpromptn($28B);
-    onek(Choice, LangStr($28C) + #13);
-    if LangChar($28C, 3) = Choice then
+    lpromptn(651);
+    onek(Choice, LangStr(652) + #13);
+    if LangChar(652, 3) = Choice then
     begin
       if candownload(Entry, True) then
         addtoqueue(Entry, Description, CurrentFileArea.Path,
@@ -1516,7 +1516,7 @@ begin
         if Finished then UpdateDownloadRecord(CurrentFileAreaNum, Entry.FileName);
       end;
     end
-    else if LangChar($28C, 2) = Choice then
+    else if LangChar(652, 2) = Choice then
     begin
       cstuff(25, 2, False, ThisUser, CurrentUserNum);
       Finished := False;

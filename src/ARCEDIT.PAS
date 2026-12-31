@@ -194,7 +194,7 @@ var
   Key: Char;
   ReservedAfterKey: Byte;
 begin
-  OpenFile(ArchiveFile, $40, SizeOf(ArchiveRec));
+  OpenFile(ArchiveFile, 64, SizeOf(ArchiveRec));
   Read(ArchiveFile, Archive);
   Close(ArchiveFile);
   Key := ' ';

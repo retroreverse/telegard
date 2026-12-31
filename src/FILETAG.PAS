@@ -55,19 +55,19 @@ var
   Status: String[50];
 begin
   if not (Validated in Entry.FileStatus) then
-    Status := LangStr($23D) + ' '
+    Status := LangStr(573) + ' '
   else
-    Status := LangStr($23C) + ' ';
+    Status := LangStr(572) + ' ';
   if not (Available in Entry.FileStatus) then
-    Status := Status + LangStr($23E) + ' ';
+    Status := Status + LangStr(574) + ' ';
   if Offline in Entry.FileStatus then
-    Status := Status + LangStr($23F) + ' ';
+    Status := Status + LangStr(575) + ' ';
   if Hatch in Entry.FileStatus then
-    Status := Status + LangStr($240) + ' ';
+    Status := Status + LangStr(576) + ' ';
   if FreeDL in Entry.FileStatus then
-    Status := Status + LangStr($241) + ' ';
+    Status := Status + LangStr(577) + ' ';
   if NoTime in Entry.FileStatus then
-    Status := Status + LangStr($242) + ' ';
+    Status := Status + LangStr(578) + ' ';
   fstatus := Status;
 end;
 
@@ -141,16 +141,16 @@ var
   Allowed: Boolean;
 begin
   Allowed := True;
-  lprintn($29F);
+  lprintn(671);
   if inbatch(True, Name) then
   begin
-    lprintn($2A0);
+    lprintn(672);
     Allowed := False;
   end;
   if Allowed then
     if Config.MinSpaceUL > freek(exdrv(CurrentFileArea.Path)) then
     begin
-      lprintn($29D);
+      lprintn(669);
       Allowed := False;
     end;
   if Allowed then
@@ -159,7 +159,7 @@ begin
     if Config.SearchDup then
       Allowed := searchb(Name);
   if not Allowed then
-    lprintn($2A1);
+    lprintn(673);
   canupload := Allowed;
 end;
 
@@ -174,7 +174,7 @@ var
     if Allowed then
     begin
       lprintn(MessageID);
-      if Verbose then lprintn($26D);
+      if Verbose then lprintn(621);
     end;
     Allowed := False;
   end;
@@ -183,30 +183,30 @@ begin
   Allowed := True;
   if not aacs(CurrentFileArea.DLACS) then Reject($259);
   if (fbCDROM in CurrentFileArea.FStatus) and (CurrentFileArea.CDLabel <> '') then
-    if drivelabel(CurrentFileArea.Path) <> CurrentFileArea.CDLabel then Reject($25A);
-  if inbatch(False, Entry.FileName) then Reject($25B);
+    if drivelabel(CurrentFileArea.Path) <> CurrentFileArea.CDLabel then Reject(602);
+  if inbatch(False, Entry.FileName) then Reject(603);
   if (not (Available in Entry.FileStatus)) and Allowed then
   begin
     if not aacs(Config.DLUnavail) then
-      Reject($261)
+      Reject(609)
     else
     begin
-      lprintn($25C);
+      lprintn(604);
       if not pynq(LangStr($25D), False) then Allowed := False;
     end;
   end;
   if (not (Validated in Entry.FileStatus)) and not aacs(Config.DLUnval) then
-    Reject($262);
-  if Offline in Entry.FileStatus then Reject($263);
+    Reject(610);
+  if Offline in Entry.FileStatus then Reject(611);
   if Entry.PasswordCRC <> 0 then
   begin
     Password := '';
-    lprintn($25E);
-    inputmain(LangStr($25F), Password, [' '..#254], Ord(LangChar($157, 1)), 20, 1, 0);
+    lprintn(606);
+    inputmain(LangStr(607), Password, [' '..#254], Ord(LangChar(343, 1)), 20, 1, 0);
     nl;
     if crc32str(Password) <> Entry.PasswordCRC then
     begin
-      Reject($260);
+      Reject(608);
       sl1('Incorrect password to download file "' + Entry.FileName + '".');
     end;
   end;
@@ -215,11 +215,11 @@ begin
   begin
     if not (fNoDailyRatio in ThisUser.AC) then
     begin
-      if Config.DailyKRatio[ThisUser.SL] < Entry.Size div 1024 + ThisUser.TodayDK then Reject($265);
-      if Config.DailyRatio[ThisUser.SL] <= ThisUser.TodayDL then Reject($268);
+      if Config.DailyKRatio[ThisUser.SL] < Entry.Size div 1024 + ThisUser.TodayDK then Reject(613);
+      if Config.DailyRatio[ThisUser.SL] <= ThisUser.TodayDL then Reject(616);
       if Config.DailyKRatio[ThisUser.SL] < batchsize(False) + Entry.Size div 1024 + ThisUser.TodayDK then
-        Reject($266);
-      if Config.DailyRatio[ThisUser.SL] <= ThisUser.TodayDL + numbatchfiles(False) then Reject($267);
+        Reject(614);
+      if Config.DailyRatio[ThisUser.SL] <= ThisUser.TodayDL + numbatchfiles(False) then Reject(615);
     end;
     if (Config.DLCheckType = 1) and (not (fNoDLRatio in ThisUser.AC)) then
     begin
@@ -228,34 +228,34 @@ begin
         OverLimit := ThisUser.Uploads = 0;
         if not OverLimit then
           OverLimit := ThisUser.Downloads / ThisUser.Uploads > Config.DLRatio[ThisUser.SL];
-        if OverLimit then Reject($26A);
+        if OverLimit then Reject(618);
       end;
       if Config.DLKRatio[ThisUser.SL] < ThisUser.DK then
       begin
         OverLimit := ThisUser.UK = 0;
         if not OverLimit then
           OverLimit := ThisUser.DK / ThisUser.UK > Config.DLKRatio[ThisUser.SL];
-        if OverLimit then Reject($269);
+        if OverLimit then Reject(617);
       end;
       if Config.DLRatio[ThisUser.SL] < ThisUser.Downloads + numbatchfiles(False) then
       begin
         OverLimit := ThisUser.Uploads = 0;
         if not OverLimit then
           OverLimit := (ThisUser.Downloads + numbatchfiles(False)) / ThisUser.Uploads > Config.DLRatio[ThisUser.SL];
-        if OverLimit then Reject($26B);
+        if OverLimit then Reject(619);
       end;
       if Config.DLKRatio[ThisUser.SL] < ThisUser.DK + batchsize(False) then
       begin
         OverLimit := ThisUser.UK = 0;
         if not OverLimit then
           OverLimit := (ThisUser.DK + batchsize(False)) / ThisUser.UK > Config.DLKRatio[ThisUser.SL];
-        if OverLimit then Reject($26C);
+        if OverLimit then Reject(620);
       end;
     end;
     if (Config.DLCheckType = 2) and (Entry.FilePoints > 0) and (not (fNoFilePts in ThisUser.AC)) then
     begin
-      if Entry.FilePoints > ThisUser.FilePoints then Reject($26E);
-      if Entry.FilePoints > ThisUser.FilePoints + batchpoints(False) then Reject($26E);
+      if Entry.FilePoints > ThisUser.FilePoints then Reject(622);
+      if Entry.FilePoints > ThisUser.FilePoints + batchpoints(False) then Reject(622);
     end;
   end;
   if (not (NoTime in Entry.FileStatus)) and (not (fNoDLTime in ThisUser.AC)) then
@@ -266,8 +266,8 @@ begin
       Rate := value(spd) div 10;
     if TransferRateBoost then Rate := Rate div 10 + Rate;
     Seconds := Entry.Size div Rate;
-    if nsl < Seconds then Reject($26F);
-    if Seconds + batchtime(False) > nsl then Reject($270);
+    if nsl < Seconds then Reject(623);
+    if Seconds + batchtime(False) > nsl then Reject(624);
   end;
   candownload := Allowed;
 end;
@@ -302,8 +302,8 @@ var
   var
     Left, Right: String[50];
   begin
-    Left := aonoff(Scan, LangStr($21C), LangStr($21F));
-    Right := aonoff(Scan, LangStr($21D), LangStr($220));
+    Left := aonoff(Scan, LangStr(540), LangStr(543));
+    Right := aonoff(Scan, LangStr(541), LangStr(544));
     if not Wide then
     begin
       lprint(Left);
@@ -350,15 +350,15 @@ begin
       if Flag then
       begin
         if not HasAccess then
-          setparam(2, LangStr($21B))
+          setparam(2, LangStr(539))
         else if CurrentFileScan.FileScan then
-          setparam(2, LangStr($21A))
+          setparam(2, LangStr(538))
         else
-          setparam(2, LangStr($219));
-        lpromptn($21E);
+          setparam(2, LangStr(537));
+        lpromptn(542);
       end
       else
-        lpromptn($221);
+        lpromptn(545);
       if ThisUser.LineLen < 80 then
         nl
       else if Odd(Displayed) then
@@ -371,7 +371,7 @@ begin
     Inc(Area);
   end;
   if Displayed = 0 then
-    lprintn($222)
+    lprintn(546)
   else if not abort then
     if Odd(Displayed) then
       nl;
@@ -394,7 +394,7 @@ begin
     Title := '`0E' + CurrentFileArea.Desc + '`0E #' +
       cstrl(cfbase(True, CurrentFileAreaNum));
     if fbNoRatio in CurrentFileArea.FStatus then
-      Title := Title + LangStr($1F9);
+      Title := Title + LangStr(505);
     TextWidth := lennmci(Title);
     Indent := (ThisUser.LineLen - TextWidth) div 2;
     Title := replicate(' ', Indent) + Title;
@@ -410,13 +410,13 @@ begin
     print(Border);
     if Config.DLCheckType = 2 then
     begin
-      lprintacr(LangStr($201));
-      lprintacr(LangStr($202));
+      lprintacr(LangStr(513));
+      lprintacr(LangStr(514));
     end
     else
     begin
-      lprintacr(LangStr($203));
-      lprintacr(LangStr($204));
+      lprintacr(LangStr(515));
+      lprintacr(LangStr(516));
     end;
   end;
 end;
@@ -441,13 +441,13 @@ begin
   SavedArea := CurrentFileAreaNum;
   tleft;
   repeat
-    PromptWidth := lennmci(mci(LangStr($248)));
+    PromptWidth := lennmci(mci(LangStr(584)));
     if Config.NodeCheck <= ltime - lastnodechk then
       if checknodemsg(NodeNumber) then nl;
-    lpromptn($248);
+    lpromptn(584);
     Lil := 0;
     onekcr := 0;
-    onek(Key, LangStr($24C) + #13);
+    onek(Key, LangStr(588) + #13);
     if Key = #13 then
     begin
       if okansi or okavatar then
@@ -489,8 +489,8 @@ begin
       nl;
       Answer := '';
       Action := 5;
-      if Key = LangChar($24C, 4) then Action := 6;
-      input(LangStr($24D), Answer, 70, 1, 4);
+      if Key = LangChar(588, 4) then Action := 6;
+      input(LangStr(589), Answer, 70, 1, 4);
       Answer := trim(Answer);
       nl;
       if Answer = '?' then
@@ -528,20 +528,20 @@ begin
       nl;
       abort := False;
     end
-    else if Key = LangChar($24C, 2) then
+    else if Key = LangChar(588, 2) then
       abort := True
-    else if Key = LangChar($24C, 1) then
+    else if Key = LangChar(588, 1) then
     begin
-      lprintn($249);
-      lprintn($24A);
-      lprintn($24B);
+      lprintn(585);
+      lprintn(586);
+      lprintn(587);
     end
-    else if Key = LangChar($24C, 5) then
+    else if Key = LangChar(588, 5) then
     begin
       LeaveTagPrompt := True;
       nl;
     end
-    else if Key = LangChar($24C, 6) then
+    else if Key = LangChar(588, 6) then
     begin
       fiscan(SavedArea);
       nl;
@@ -549,13 +549,13 @@ begin
       if CurrentFileArea.ScanType = 2 then
       begin
         CurrentFileScan.FileScan := True;
-        lprintn($229);
+        lprintn(553);
       end
       else
       begin
         CurrentFileScan.FileScan := not CurrentFileScan.FileScan;
-        if CurrentFileScan.FileScan then lprintn($22A)
-        else lprintn($22B);
+        if CurrentFileScan.FileScan then lprintn(554)
+        else lprintn(555);
       end;
       savefscan;
       nl;
@@ -589,13 +589,13 @@ begin
     Allowed := False;
     setparam(3, sqoutsp(FullName));
     changefileboard(Position);
-    if CurrentFileAreaNum = Position then lprintn($2A2);
+    if CurrentFileAreaNum = Position then lprintn(674);
   end
   else if Config.NoDupeExt then
   begin
     Position := FindFileMask(Name);
     Assign(IndexFile, Config.DataPath + 'FILES.IDX');
-    OpenFile(IndexFile, $40, SizeOf(FileIdxRec));
+    OpenFile(IndexFile, 64, SizeOf(FileIdxRec));
     Read(IndexFile, Rec);
     FirstDataRecord := Rec.FileBase;
     if Position >= 0 then
@@ -612,8 +612,8 @@ begin
           if CurrentFileAreaNum = Rec.FileBase then
           begin
             setparam(3, sqoutsp(Rec.FileName));
-            lprintn($2A2);
-            Allowed := pynq(LangStr($2A3), False);
+            lprintn(674);
+            Allowed := pynq(LangStr(675), False);
           end
           else
             Allowed := False;
@@ -633,8 +633,8 @@ begin
           if CurrentFileAreaNum = Rec.FileBase then
           begin
             setparam(3, sqoutsp(Rec.FileName));
-            lprintn($2A2);
-            Allowed := pynq(LangStr($2A3), False);
+            lprintn(674);
+            Allowed := pynq(LangStr(675), False);
           end
           else
             Allowed := False;
@@ -694,35 +694,35 @@ begin
   setparam(1, zeropad(FileListOrdinal, 2));
   setparam(2, highlight(Entry.FileName, Name));
   if Entry.Size > 999999 then
-    setparam(3, cstrl(Entry.Size div 1000000) + LangChar($62, 1) +
+    setparam(3, cstrl(Entry.Size div 1000000) + LangChar(98, 1) +
       zeropad(Entry.Size mod 1000000 div 10000, 2) + 'MB')
   else
     setparam(3, FormatNumber(Entry.Size, 0));
   if Entry.Size > 10000000 then
     setparam(4, cstrl(Round(Entry.Size / 1000000)) + 'M')
   else if Entry.Size > 1000000 then
-    setparam(4, cstrl(Entry.Size div 1000000) + LangChar($62, 1) +
+    setparam(4, cstrl(Entry.Size div 1000000) + LangChar(98, 1) +
       cstrl(Entry.Size mod 1000000 div 100000) + 'M')
   else
     setparam(4, cstrl(Entry.Size div 1024) + 'K');
   setparam(5, cstrl(Entry.FilePoints));
   setparam(6, unix2ufmt(Entry.FileDate));
-  setparam(7, aonoff(Entry.ULDate > newdate, LangStr($206), ''));
-  setparam(8, aonoff(inbatch(False, Entry.FileName), LangStr($205), ''));
+  setparam(7, aonoff(Entry.ULDate > newdate, LangStr(518), ''));
+  setparam(8, aonoff(inbatch(False, Entry.FileName), LangStr(517), ''));
   setparam(9, highlight(Entry.Description, Name));
   if not (Available in Entry.FileStatus) then
-    Listing := LangStr($20C)
+    Listing := LangStr(524)
   else if not (Validated in Entry.FileStatus) then
-    Listing := LangStr($20B)
+    Listing := LangStr(523)
   else if Offline in Entry.FileStatus then
   begin
-    Listing := LangStr($20A);
+    Listing := LangStr(522);
     setparam(1, '  ');
   end
   else if Config.DLCheckType = 2 then
-    Listing := LangStr($209)
+    Listing := LangStr(521)
   else
-    Listing := LangStr($208);
+    Listing := LangStr(520);
   lprintacr(Listing);
   printdesc(-526, Entry, Description, Name);
   if aacs(CurrentFileArea.NameACS) and Config.ShowULName then
@@ -731,14 +731,14 @@ begin
     setparam(2, unix2ufmt(Entry.ULDate));
     setparam(3, unix2ufmt(Entry.DLDate));
     setparam(4, cstrl(Entry.Downloads));
-    lprintacr(LangStr($20D));
+    lprintacr(LangStr(525));
   end;
   if FreeDL in Entry.FileStatus then
-    lprintacr(LangStr($20F));
+    lprintacr(LangStr(527));
   if NoTime in Entry.FileStatus then
-    lprintacr(LangStr($210));
+    lprintacr(LangStr(528));
   if Entry.PasswordCRC <> 0 then
-    lprintacr(LangStr($211));
+    lprintacr(LangStr(529));
 end;
 
 procedure showfile(var Entry: FBRec; var Description: FileDescription; Flag: Boolean);
@@ -746,28 +746,28 @@ var
   Indent: Integer;
 begin
   abort := False;
-  sprint(aonoff(Flag, '`071. ', '') + LangStr($230) + Entry.FileName);
-  sprint(aonoff(Flag, '`072. ', '') + LangStr($231) + Entry.Description);
-  Indent := lennmci(LangStr($231));
+  sprint(aonoff(Flag, '`071. ', '') + LangStr(560) + Entry.FileName);
+  sprint(aonoff(Flag, '`072. ', '') + LangStr(561) + Entry.Description);
+  Indent := lennmci(LangStr(561));
   if Flag then Inc(Indent, 3);
   printdesc(Indent, Entry, Description, '');
-  sprint(aonoff(Flag, '`073. ', '') + LangStr($232) + unix2ufmt(Entry.FileDate));
-  sprint(aonoff(Flag, '`074. ', '') + LangStr($233) + FormatNumber(Entry.Size, 0) +
-    ' ' + aonoff(Entry.Size = 1, LangStr($56), LangStr($57)));
+  sprint(aonoff(Flag, '`073. ', '') + LangStr(562) + unix2ufmt(Entry.FileDate));
+  sprint(aonoff(Flag, '`074. ', '') + LangStr(563) + FormatNumber(Entry.Size, 0) +
+    ' ' + aonoff(Entry.Size = 1, LangStr(86), LangStr(87)));
   if (Entry.FilePoints > 0) or Flag then
-    lprint(aonoff(Flag, '`075. ', '') + LangStr($234) + cstrl(Entry.FilePoints) +
-      ' ' + aonoff(Entry.FilePoints = 1, LangStr($58), LangStr($59)));
-  sprint(aonoff(Flag, '`076. ', '') + LangStr($235) +
-    aonoff(aacs(CurrentFileArea.NameACS), LangStr($236) + Entry.Uploader +
-      LangStr($237), LangStr($238)) + unix2ufmt(Entry.ULDate));
-  sprint(aonoff(Flag, '`077. ', '') + LangStr($239) + cstrl(Entry.Downloads) +
-    ' ' + aonoff(Entry.Downloads = 1, LangStr($5C), LangStr($5D)) +
-    LangStr($23A) + unix2ufmt(Entry.DLDate));
+    lprint(aonoff(Flag, '`075. ', '') + LangStr(564) + cstrl(Entry.FilePoints) +
+      ' ' + aonoff(Entry.FilePoints = 1, LangStr(88), LangStr(89)));
+  sprint(aonoff(Flag, '`076. ', '') + LangStr(565) +
+    aonoff(aacs(CurrentFileArea.NameACS), LangStr(566) + Entry.Uploader +
+      LangStr(567), LangStr(568)) + unix2ufmt(Entry.ULDate));
+  sprint(aonoff(Flag, '`077. ', '') + LangStr(569) + cstrl(Entry.Downloads) +
+    ' ' + aonoff(Entry.Downloads = 1, LangStr(92), LangStr(93)) +
+    LangStr(570) + unix2ufmt(Entry.DLDate));
   if Flag then
   begin
-    sprint('`078. ' + LangStr($23B) + fstatus(Entry));
-    sprint('`079. ' + LangStr($243) +
-      aonoff(Entry.PasswordCRC = 0, LangStr(9), LangStr($55)));
+    sprint('`078. ' + LangStr(571) + fstatus(Entry));
+    sprint('`079. ' + LangStr(579) +
+      aonoff(Entry.PasswordCRC = 0, LangStr(9), LangStr(85)));
   end;
 end;
 

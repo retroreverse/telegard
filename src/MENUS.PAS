@@ -112,13 +112,13 @@ begin
   begin
     Password := '';
     inputmain('~SM`0CPassword: `0B', Password, [' '..#254],
-      Ord(LangChar($157, 1)), 15, 1, 0);
+      Ord(LangChar(343, 1)), 15, 1, 0);
     Denied := Password <> menur.Password;
   end;
   if Denied then
   begin
-    pausemsg(LangStr($17C));
-    lprintn($17D);
+    pausemsg(LangStr(380));
+    lprintn(381);
     MenuOverridePath := MenuFilePath(menur.Fallback + '.MNU');
     LoadMenu(True);
   end
@@ -403,7 +403,7 @@ begin
     if not Handled then
       if (not Allowed) and (Command <> '') then
         if Visible and Exists then lprintn($183)
-        else lprintn($184);
+        else lprintn(388);
   end;
 end;
 
@@ -464,7 +464,7 @@ begin
           begin
             Answer := '';
             inputmain(MenuArgument(2, Command), Answer, [' '..#254],
-              Ord(LangChar($157, 1)), 20, 1, 0);
+              Ord(LangChar(343, 1)), 20, 1, 0);
             if Answer <> allcaps(MenuArgument(1, Command)) then
             begin
               Handled := True;
@@ -523,10 +523,10 @@ begin
         'Z': setdirs;
         '%':
           begin
-            lprintn($181);
+            lprintn(385);
             loaddrives;
           end;
-        '#': lprintn($180);
+        '#': lprintn(384);
         else Invalid := True;
       end;
     'H':
@@ -562,8 +562,8 @@ begin
       case Minor of
         'M':
           if ThisUser.Mailbox <> '' then
-            if ThisUser.Mailbox = 'CLOSED' then lprintn($172)
-            else lprintn($173);
+            if ThisUser.Mailbox = 'CLOSED' then lprintn(370)
+            else lprintn(371);
         'S': rsm(True);
         'V': newvotes;
         else Invalid := True;
@@ -573,7 +573,7 @@ begin
         'A': mbasechange(Command);
         'B':
           if nlexists then nlsearch(Command)
-          else lprintn($4AC);
+          else lprintn(1196);
         'C':
           if mailwaiting then
           begin
@@ -584,7 +584,7 @@ begin
               pausescr;
               readmail;
             end
-            else if pynq(LangStr($16D), False) then readmail;
+            else if pynq(LangStr(365), False) then readmail;
           end;
         'E': ssmail(Command);
         'L': datescan;
@@ -601,7 +601,7 @@ begin
         'Y': newmbases;
         'Z': chbds(False);
         '!': mbasestats;
-        '#': lprintn($17F);
+        '#': lprintn(383);
         else Invalid := True;
       end;
     'N':
@@ -721,8 +721,8 @@ begin
             begin
               if Command = '' then
               begin
-                lprintn($799);
-                if Command = '' then inputmain(LangStr($79A), Command, ['0'..'9'], 0, 3, 1, 0);
+                lprintn(1945);
+                if Command = '' then inputmain(LangStr(1946), Command, ['0'..'9'], 0, 3, 1, 0);
               end;
               if (Command <> '') and (value(Command) <> 0) then
                 ssmnode(value(Command), 0, 3, '');
@@ -753,8 +753,8 @@ begin
   begin
     syslog('Invalid menu command type "' + Major + Minor + Command + '"');
     if cso then
-      lprint(LangStr($185) + ' ("' + Major + Minor + Command + '").')
-    else lprint(LangStr($185) + LangStr($186));
+      lprint(LangStr(389) + ' ("' + Major + Minor + Command + '").')
+    else lprint(LangStr(389) + LangStr(390));
   end;
   if MenuOverride then
   begin
@@ -783,19 +783,19 @@ begin
   FirstMenuCommands := '';
   noc := 0;
   Assign(MenuFile, MenuOverridePath);
-  OpenFile(MenuFile, $40, 1);
+  OpenFile(MenuFile, 64, 1);
   if IOResult <> 0 then
   begin
     syslog('"' + MenuOverridePath + '" is MISSING - using fallback.');
-    lprintn($187);
-    lprintn($17D);
+    lprintn(391);
+    lprintn(381);
     MenuOverridePath := MenuFilePath(menur.Fallback + '.MNU');
     Assign(MenuFile, MenuOverridePath);
-    OpenFile(MenuFile, $40, 1);
+    OpenFile(MenuFile, 64, 1);
     if IOResult <> 0 then
     begin
       syslog('Fallback "' + MenuOverridePath + '" is MISSING - hung user up.');
-      lprintn($188);
+      lprintn(392);
       HangUp := True;
     end;
   end;
@@ -811,7 +811,7 @@ begin
     if IncludeGlobal and menur.Global then
     begin
       Assign(MenuFile, MenuFilePath('GLOBAL.MNU'));
-      OpenFile(MenuFile, $40, 1);
+      OpenFile(MenuFile, 64, 1);
       if IOResult = 0 then
       begin
         BlockRead(MenuFile, GlobalHeader, SizeOf(MenuRec));

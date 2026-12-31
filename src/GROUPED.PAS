@@ -19,7 +19,7 @@ var
   cmd, c1, c2: Char;
   s: String[40];
 begin
-  OpenFile(GroupFile, $40, SizeOf(confrec));
+  OpenFile(GroupFile, 64, SizeOf(confrec));
   Read(GroupFile, Groups);
   Close(GroupFile);
   cmd := ' ';
@@ -117,7 +117,7 @@ begin
         end;
     end;
   until (cmd = 'Q') or HangUp;
-  OpenFile(GroupFile, $41, SizeOf(confrec));
+  OpenFile(GroupFile, 65, SizeOf(confrec));
   Write(GroupFile, Groups);
   Close(GroupFile);
   if curconf <> '@' then

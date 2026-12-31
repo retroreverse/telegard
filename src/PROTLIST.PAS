@@ -21,7 +21,7 @@ procedure LoadProtocol(c: Char);
 var
   i: Byte;
 begin
-  OpenFile(ProtFile, $40, SizeOf(ProtRec));
+  OpenFile(ProtFile, 64, SizeOf(ProtRec));
   i := Pos(c, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
   if i > 0 then i := i - 1;
   Seek(ProtFile, i);
@@ -33,7 +33,7 @@ procedure SaveProtocol(c: Char);
 var
   i: Byte;
 begin
-  OpenFile(ProtFile, $41, SizeOf(ProtRec));
+  OpenFile(ProtFile, 65, SizeOf(ProtRec));
   i := Pos(c, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
   if i > 0 then i := i - 1;
   Seek(ProtFile, i);
@@ -57,7 +57,7 @@ begin
   if sel then
   begin
     if shown then
-      lprompt(mln(LangStr($108), $25));
+      lprompt(mln(LangStr(264), 37));
     n := 1;
     keys := '!';
   end
@@ -77,7 +77,7 @@ begin
         setparam(1, c);
         setparam(2, aonoff(Protocol.batch, '*', ''));
         setparam(3, Protocol.desc);
-        lpromptn($10B);
+        lpromptn(267);
         if Protocol.batch then anybatch := True;
         Inc(n);
         if not Odd(n) then nl;
@@ -89,7 +89,7 @@ begin
   begin
     if Odd(n) then nl;
     nl;
-    if anybatch then lprintn($109);
+    if anybatch then lprintn(265);
   end;
 end;
 

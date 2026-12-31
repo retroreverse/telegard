@@ -681,7 +681,7 @@ begin
       State^.Input.Count := 1;
       State^.Input.Position := 2;
       Assign(State^.SourceFile, State^.ScriptPath);
-      OpenFile(State^.SourceFile, $40, 1);
+      OpenFile(State^.SourceFile, 64, 1);
       while ((State^.Input.Count <> 0) and not State^.Failed) and not HangUp do
       begin
         ReadLine(Line);

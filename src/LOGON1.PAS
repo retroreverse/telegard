@@ -37,7 +37,7 @@ begin
       trapping := False;
     end;
     LogonStamp := ltime;
-    OpenFile(LastOnFile, $12, SizeOf(LCallers));
+    OpenFile(LastOnFile, 18, SizeOf(LCallers));
     for CallerIndex := Integer(FileSize(LastOnFile) - 1) downto 0 do
     begin
       Seek(LastOnFile, CallerIndex);
@@ -77,7 +77,7 @@ begin
     ThisUser.Illegal := 0;
     ThisUser.TotalTime := MinutesOnline + ThisUser.TotalTime;
     if checknodemsg(NodeNumber) then ;
-    OpenFile(UserFile, $41, SizeOf(UserRec));
+    OpenFile(UserFile, 65, SizeOf(UserRec));
     if (FileSize(UserFile) - 1 >= CurrentUserNum) and (CurrentUserNum > -1) then
     begin
       Seek(UserFile, CurrentUserNum);
@@ -85,7 +85,7 @@ begin
     end;
     Close(UserFile);
     if (spd <> 'KB') or Config.UpdateLocal then
-      inchistory($11, MinutesOnline);
+      inchistory(17, MinutesOnline);
     SetWindow(1, 1, 80, ScreenRows);
     ClrScr;
     if next then
@@ -152,8 +152,8 @@ var
         clearparams;
         setparam(1, Mask);
         DisplayCheck(' ' + caps(Kind) + ' phone # - ' + Phone);
-        inputmain(aonoff(PhoneType = 1, LangStr($162), LangStr($163)),
-          Answer, [' '..#254] - [';'], Ord(LangChar($157, 1)), 4, 1, 4);
+        inputmain(aonoff(PhoneType = 1, LangStr(354), LangStr(355)),
+          Answer, [' '..#254] - [';'], Ord(LangChar(343, 1)), 4, 1, 4);
       end
       else
         while Length(Answer) > 4 do Delete(Answer, 1, 1);
@@ -189,7 +189,7 @@ var
       begin
         if (not Config.HiddenPW) and (crc32str(Account.PWText) = Account.PWCRC) then
           DisplayCheck(' Password - "' + Account.PWText + '"');
-        inputmain(LangStr($164), Password, [' '..#254] - [';'], Ord(LangChar($157, 1)), 20, 1, 4);
+        inputmain(LangStr(356), Password, [' '..#254] - [';'], Ord(LangChar(343, 1)), 20, 1, 4);
       end;
       if Config.DataPW and (Length(Account.DataPh) > 4) then
         CompletePhone(DataPhone, Account.DataPh, 'data', 0)
@@ -202,8 +202,8 @@ var
       if (crc32str(Password) <> Account.PWCRC) or
         (Account.DataPh <> DataPhone) or (Account.VoicePh <> VoicePhone) then
       begin
-        lprintn($158);
-        lprintn($165);
+        lprintn(344);
+        lprintn(357);
         if not next then
         begin
           UserName := '`0C>> Illegal logon "' + LoginName + '" : Tried PW="' + Password + '"';
@@ -212,7 +212,7 @@ var
           sl1(UserName + '`07');
         end;
         Inc(Account.Illegal);
-        OpenFile(UserFile, $41, SizeOf(UserRec));
+        OpenFile(UserFile, 65, SizeOf(UserRec));
         Seek(UserFile, CurrentUserNum);
         Write(UserFile, Account);
         Close(UserFile);
@@ -223,15 +223,15 @@ var
       else if aacs1(Account, Config.SPW, 0) then
       begin
         DataPhone := '';
-        inputmain(LangStr($166), DataPhone, [' '..#254], Ord(LangChar($157, 1)), 20, 1, 4);
+        inputmain(LangStr(358), DataPhone, [' '..#254], Ord(LangChar(343, 1)), 20, 1, 4);
         if DataPhone <> Config.SysOpPW then
         begin
-          lprintn($158);
-          lprintn($165);
+          lprintn(344);
+          lprintn(357);
           if not next then
             sl1('`0C>> Illegal login "' + LoginName + '" : Tried System PW="' + DataPhone + '"`07');
           Inc(Account.Illegal);
-          OpenFile(UserFile, $41, SizeOf(UserRec));
+          OpenFile(UserFile, 65, SizeOf(UserRec));
           Seek(UserFile, CurrentUserNum);
           Write(UserFile, Account);
           Close(UserFile);
@@ -247,7 +247,7 @@ var
         if (not Config.HiddenPW) and Allowed and (Account.PWText = '') then Account.PWText := Password;
         CheckPassword := Allowed;
       end;
-      lprintn($158);
+      lprintn(344);
     end;
   end;
 
@@ -273,7 +273,7 @@ begin
   board := -1;
   CurrentFileAreaNum := -1;
   InitLanguage(Config.Language, True);
-  update_node(NodeNumber, LangStr($76F), LangStr($76F), '', LangStr($770), 0, -1, -1);
+  update_node(NodeNumber, LangStr(1903), LangStr(1903), '', LangStr(1904), 0, -1, -1);
   sl1('');
   sl1('`0BLogin `0E[' + FormatTimeStamp('%m/%d/%Y %h:%n:%s', ltime) + ']`09' + ' (' +
     aonoff(spd = 'KB', 'Local', spd + ' bps') + ') ' +
@@ -307,7 +307,7 @@ begin
       2: ThisUser.UGraphics := 0;
       3: ThisUser.UGraphics := 1;
     else
-      if pynq(LangStr($154), False) then ThisUser.UGraphics := 1;
+      if pynq(LangStr(340), False) then ThisUser.UGraphics := 1;
     end;
     printf('WELCOME');
     WelcomeNumber := 0;
@@ -332,7 +332,7 @@ begin
         CurrentUserNum := 0
       else
       begin
-        lprintn($155);
+        lprintn(341);
         DoIEMSI(UserName, Reply, CurrentUserNum, (Tries = 0) and Config.IEMSI and (iemsiok = 0));
         nl;
       end;
@@ -340,8 +340,8 @@ begin
       begin
         clearparams;
         setparam(1, UserName);
-        if allcaps(UserName) <> '' then lprintn($159);
-        if pynq(LangStr($167), False) then CurrentUserNum := -1
+        if allcaps(UserName) <> '' then lprintn(345);
+        if pynq(LangStr(359), False) then CurrentUserNum := -1
         else CurrentUserNum := -3;
         nl;
       end;
@@ -353,7 +353,7 @@ begin
       begin
         if not Config.OpenSystem then
         begin
-          lprintn($168);
+          lprintn(360);
           HangUp := True;
         end
         else
@@ -362,7 +362,7 @@ begin
       end
       else
       begin
-        OpenFile(UserFile, $40, SizeOf(UserRec));
+        OpenFile(UserFile, 64, SizeOf(UserRec));
         Seek(UserFile, CurrentUserNum);
         Read(UserFile, Account);
         Close(UserFile);
@@ -383,9 +383,9 @@ begin
           if Config.InquiryArea <> '' then
           begin
             printf('INQUIRE');
-            if pynq(LangStr($169), False) then
+            if pynq(LangStr(361), False) then
             begin
-              OpenFile(UserFile, $40, SizeOf(UserRec));
+              OpenFile(UserFile, 64, SizeOf(UserRec));
               Seek(UserFile, CurrentUserNum);
               Read(UserFile, ThisUser);
               Close(UserFile);
@@ -429,7 +429,7 @@ begin
   if Config.LanguageFirst then
   begin
     if CurLanguage.FileName <> ThisUser.language then
-      if pynq(LangStr($15A), True) then InitLanguage(ThisUser.language, False);
+      if pynq(LangStr(346), True) then InitLanguage(ThisUser.language, False);
   end
   else
     InitLanguage(ThisUser.language, False);
@@ -448,7 +448,7 @@ begin
     begin
       nl;
       printf('NOACS' + cstrl(EventIndex));
-      if PrintfOk then lprintn($16A);
+      if PrintfOk then lprintn(362);
       syslog('`0C[*] `0B' + ThisUser.Name +
         '`0C --> `0EAttempt to access system during ACS event`0C <--`07');
       pausemsg('');
@@ -460,7 +460,7 @@ begin
     begin
       nl;
       printf('NODEA' + cstrl(NodeNumber));
-      if PrintfOk then lprintn($16E);
+      if PrintfOk then lprintn(366);
       syslog('`0C[*] `0B' + ThisUser.Name +
         '`0C ---> `0ENot enough ACS security to login on node `0C<---`07');
       pausemsg('');
@@ -469,7 +469,7 @@ begin
     if Config.CheckMulti then
       if onnode(ThisUser.UserID) > -1 then
       begin
-        lprintn($153);
+        lprintn(339);
         syslog('`0C[*] `0B' + ThisUser.Name +
           '`0C ---> User already logged onto another node `0C<---`07');
         pausemsg('');
@@ -498,7 +498,7 @@ begin
   if (ThisUser.UGraphics <> 0) and (spd <> 'KB') then
     if value(spd) < Config.GraphicsBaud then
     begin
-      lpromptn($175);
+      lpromptn(373);
       ThisUser.UGraphics := 0;
       ThisUser.Fallback := 0;
     end;
@@ -522,10 +522,10 @@ begin
     sl1('`0B' + cstrl(SystemSettings.callernum) + '`09 -- `0B' + ThisUser.Name +
       '`09 -- `0B' + 'Today ' + cstrl(Integer(ThisUser.TodayCalls) + 1) + '`07');
     update_node(NodeNumber, ThisUser.RealName, ThisUser.Name, ThisUser.Location,
-      LangStr($76D), ltime, -1, ThisUser.UserID);
+      LangStr(1901), ltime, -1, ThisUser.UserID);
     useron := False;
     inittrapfile;
-    lprintn($161);
+    lprintn(353);
     timeon := ltime;
     extratime := 0;
     FreeTime := 0;
@@ -543,15 +543,15 @@ begin
   if (not HangUp) and (((RLogon in ThisUser.AC) and (ThisUser.TodayCalls >= 1)) or
     (Config.CallAllow[ThisUser.SL] <= ThisUser.TodayCalls)) then
   begin
-    if RLogon in ThisUser.AC then lprintn($15F)
-    else lprintn($160);
+    if RLogon in ThisUser.AC then lprintn(351)
+    else lprintn(352);
     sl1('`0C*!* Call limit exceeded, logged user off.`07');
     pausemsg('');
     HangUp := True;
   end;
   if (not HangUp) and (ThisUser.TLToday <= 0) and (ThisUser.TimeBank <= 0) then
   begin
-    lprintn($15E);
+    lprintn(350);
     sl1('`0C*!* Time limit exceeded, logged user off.`07');
     pausemsg('');
     HangUp := True;
@@ -561,7 +561,7 @@ begin
     begin
       printf('EXPIRED' + ThisUser.Level);
       if PrintfOk then printf('EXPIRED');
-      if PrintfOk then lprintn($15D);
+      if PrintfOk then lprintn(349);
       sl1('User account expired.');
       if ThisUser.ExpireTo = '!' then
       begin
@@ -580,23 +580,23 @@ begin
       end;
       printf('EXPIRE-' + ThisUser.Level);
       if PrintfOk then
-        if ThisUser.Level = '!' then lprintn($15C)
-        else lprintn($16B);
+        if ThisUser.Level = '!' then lprintn(348)
+        else lprintn(363);
     end
     else if str2unix(ThisUser.ExpireDate) - ltime < 30 * 86400 then
     begin
       printf('EXPIRY' + ThisUser.Level);
       if PrintfOk then printf('EXPIRY');
-      if PrintfOk then lprintn($15B);
+      if PrintfOk then lprintn(347);
     end;
   if (CurrentUserNum > -1) and not HangUp then
   begin
     Inc(ThisUser.TodayCalls);
     if (spd <> 'KB') or Config.UpdateLocal then
     begin
-      inchistory($12, 1);
+      inchistory(18, 1);
       if spd = 'KB' then
-        inchistory($1E, 1)
+        inchistory(30, 1)
       else
         for BaudIndex := 1 to 25 do
           if value(spd) = SysopValues[BaudIndex] then inchistory(BaudIndex + 30, 1);
@@ -614,7 +614,7 @@ begin
       if wasnewuser then Caller.NewUser := True;
       if HiddenLog in ThisUser.Flags then Caller.Hidden := True;
       Caller.Node := NodeNumber;
-      OpenFile(LastOnFile, $11, SizeOf(LCallers));
+      OpenFile(LastOnFile, 17, SizeOf(LCallers));
       Seek(LastOnFile, FileSize(LastOnFile));
       Write(LastOnFile, Caller);
       Close(LastOnFile);
@@ -627,7 +627,7 @@ begin
       (ltime - str2unix(ThisUser.PWDate) > LongInt(Config.PassDays) * 86400) then
     begin
       sl1('>> Password expired, forced user to update password.');
-      cstuff($52, 1, False, ThisUser, CurrentUserNum);
+      cstuff(82, 1, False, ThisUser, CurrentUserNum);
     end;
   end;
   macok := True;
@@ -666,7 +666,7 @@ begin
   end;
   if (not HangUp) and ((ThisUser.SL = 255) and (tshuttlelogon = 0)) then
   begin
-    if pynq(LangStr($16C), False) then tshuttlelogon := 1;
+    if pynq(LangStr(364), False) then tshuttlelogon := 1;
     nl;
   end;
   if tshuttlelogon = 0 then
@@ -723,8 +723,8 @@ begin
       if PrintfOk then printf('EVENT');
       if PrintfOk then
       begin
-        lprintn($16F);
-        lprintn($170);
+        lprintn(367);
+        lprintn(368);
       end;
     end;
   end;

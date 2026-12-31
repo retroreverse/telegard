@@ -143,7 +143,7 @@ var
     PadField(allcaps(Line), Header.MsgFrom, 25);
     PadField(getsubfield(6, PJamBuffer(mheader)), Header.Subject, 25);
     Header.Reference[1] := '0';
-    Header.Active := $E1;
+    Header.Active := 225;
     Header.AreaNum := Conference;
     BlockWrite(Messages, Header, SizeOf(Header));
     loadmhead1(Msg);
@@ -158,7 +158,7 @@ var
       begin
         if Key = #13 then
         begin
-          Key := #$E3;
+          Key := #227;
           if iskludge(Line) then Line := ''
           else Line := Line + Key;
         end
@@ -226,7 +226,7 @@ begin
   TotalPersonal := 0;
   SavedPause := pausemode;
   pausemode := 0;
-  lprintn($616);
+  lprintn(1558);
   if ThisUser.QWKSession then
   begin
     Assign(SessionLog, ConfigDir + '\MAIL\SESSION.TXT');
@@ -237,13 +237,13 @@ begin
   Rewrite(StartTable);
   if IOResult <> 0 then
   begin
-    FinishPacket(LangStr($60E) + LangStr($615));
+    FinishPacket(LangStr(1550) + LangStr(1557));
     Exit;
   end;
-  ShowStatus(LangStr($617));
-  ShowStatus(LangStr($618));
-  ShowStatus(LangStr($619));
-  ShowStatus(LangStr($61A));
+  ShowStatus(LangStr(1559));
+  ShowStatus(LangStr(1560));
+  ShowStatus(LangStr(1561));
+  ShowStatus(LangStr(1562));
   abort := False;
   Area := 0;
   ReadableAreas := 0;
@@ -287,8 +287,8 @@ begin
         sprompt(#8);
         setparam(1, cstrl(AreaMessages));
         setparam(2, cstrl(AreaPersonal));
-        if aacs(CurrentMsgArea.NetACS) then ShowStatus(LangStr($61B))
-        else ShowStatus(LangStr($61C));
+        if aacs(CurrentMsgArea.NetACS) then ShowStatus(LangStr(1563))
+        else ShowStatus(LangStr(1564));
         PacketMessages := PacketMessages + AreaHigh;
         TotalMessages := TotalMessages + AreaMessages;
         TotalPersonal := TotalPersonal + AreaPersonal;
@@ -305,13 +305,13 @@ begin
   begin
     setparam(1, cstrl(TotalMessages));
     setparam(2, cstrl(TotalPersonal));
-    ShowStatus(LangStr($61D));
-    ShowStatus(LangStr($61E));
+    ShowStatus(LangStr(1565));
+    ShowStatus(LangStr(1566));
     if TotalMessages = 0 then
     begin
       Ok := not PackQWKAtStartup;
       if not Ok then lprint(LangStr($60D) + LangStr($615))
-      else Ok := pynq(LangStr($620), False);
+      else Ok := pynq(LangStr(1568), False);
     end
     else
     begin
@@ -323,13 +323,13 @@ begin
     else
     begin
       nl;
-      ShowProgress(LangStr($622));
+      ShowProgress(LangStr(1570));
       sprompt('0% ');
       Assign(Control, ConfigDir + '\MAIL\CONTROL.DAT');
       Rewrite(Control);
       if IOResult <> 0 then
       begin
-        FinishPacket(LangStr($612) + LangStr($615));
+        FinishPacket(LangStr(1554) + LangStr(1557));
         Exit;
       end;
       WriteLn(Control, StripColor(Config.BBSName));
@@ -391,7 +391,7 @@ begin
       Rewrite(Control);
       if IOResult <> 0 then
       begin
-        FinishPacket(LangStr($611) + LangStr($615));
+        FinishPacket(LangStr(1553) + LangStr(1557));
         Exit;
       end;
       WriteLn(Control, 'DOOR = Telegard');
@@ -410,7 +410,7 @@ begin
         Rewrite(ExtraIndex);
         if IOResult <> 0 then
         begin
-          FinishPacket(LangStr($610) + LangStr($615));
+          FinishPacket(LangStr(1552) + LangStr(1557));
           Exit;
         end;
       end;
@@ -419,7 +419,7 @@ begin
       Rewrite(Messages, 1);
       if IOResult <> 0 then
       begin
-        FinishPacket(LangStr($614) + LangStr($615));
+        FinishPacket(LangStr(1556) + LangStr(1557));
         Exit;
       end;
       Command := mln(
@@ -432,10 +432,10 @@ begin
       if IOResult <> 0 then
       begin
         Close(Messages);
-        FinishPacket(LangStr($613) + LangStr($615));
+        FinishPacket(LangStr(1555) + LangStr(1557));
         Exit;
       end;
-      OpenFile(StartTable, $42, SizeOf(LongInt));
+      OpenFile(StartTable, 66, SizeOf(LongInt));
       for Area := 0 to Integer(numboards - 1) do
       begin
         Seek(StartTable, Area);
@@ -450,7 +450,7 @@ begin
             Close(Pointers);
             Close(Messages);
             Close(StartTable);
-            FinishPacket(LangStr($60F) + LangStr($615));
+            FinishPacket(LangStr(1551) + LangStr(1557));
             Exit;
           end;
           AreaMessages := 0;
@@ -499,20 +499,20 @@ begin
         end;
       end;
       sprompt(#8#8#8);
-      ShowStatus(LangStr($623));
+      ShowStatus(LangStr(1571));
       Close(Messages);
       Close(Pointers);
       Close(StartTable);
       if ThisUser.QWKBWCtrl then Close(ExtraIndex);
       initbrd(SavedArea);
-      ShowStatus(LangStr($625));
+      ShowStatus(LangStr(1573));
       if IncludeFile(ThisUser.QWKWelcome, Config.QWKWelcome) then
         IncludeText(Config.QWKWelcomeFile, ConfigDir + '\MAIL\');
       if IncludeFile(ThisUser.QWKNews, Config.QWKNews) then
       begin
         if Config.QWKNewsGen <> '' then
         begin
-          ShowStatus(LangStr($626));
+          ShowStatus(LangStr(1574));
           Command := expandcmd(Config.QWKNewsGen);
           shelldos(False, Config.SwapOnDoor, Command, '', 'Creating news listing . . .', Msg);
         end;
@@ -524,7 +524,7 @@ begin
       begin
         if Config.QWKFilesGen <> '' then
         begin
-          ShowStatus(LangStr($627));
+          ShowStatus(LangStr(1575));
           Command := expandcmd(Config.QWKFilesGen);
           shelldos(False, Config.SwapOnDoor, Command, '', 'Creating new files listing . . .', Msg);
         end;
@@ -532,7 +532,7 @@ begin
       end;
       if ThisUser.QWKPointer then IncludeText(Config.QWKPktName + '.QPT', ConfigDir + '\MAIL\');
       nl;
-      ShowStatus(LangStr($628));
+      ShowStatus(LangStr(1576));
       ArchiveName := Config.QWKPktName + '.QWK';
       if (spd = 'KB') or PackQWKAtStartup then
       begin
@@ -547,14 +547,14 @@ begin
           until not exist(ArchiveName);
         end
         else ArchiveName := ArchiveName;
-        lprintn($62B);
+        lprintn(1579);
       end
       else ArchiveName := ConfigDir + '\' + ArchiveName;
       kill(ArchiveName);
       ArchiveType := arctype(ThisUser.QWKArc);
       if ArchiveType = 0 then
       begin
-        lprint(LangStr($62A) + LangStr($615));
+        lprint(LangStr(1578) + LangStr(1557));
         purgedir(ConfigDir + '\MAIL\', '*.*');
       end
       else
@@ -563,7 +563,7 @@ begin
         if Ok then
         begin
           Assign(PacketFile, ArchiveName);
-          OpenFile(PacketFile, $40, 1);
+          OpenFile(PacketFile, 64, 1);
           if IOResult = 0 then
           begin
             Progress := FileSize(PacketFile);
@@ -577,23 +577,23 @@ begin
           if (spd <> 'KB') and (not PackQWKAtStartup) then
             repeat
               Finished := True;
-              lprint(LangStr($62C) + Config.QWKPktName + '.QWK');
-              lprint(LangStr($62D) + FormatNumber(PacketMessages, 0) + ' ' +
-                aonoff(PacketMessages = 1, LangStr($5F), LangStr($60)));
-              lprint(LangStr($62E) + FormatNumber(Progress, 0) + ' ' +
-                aonoff(Progress = 1, LangStr($56), LangStr($57)));
+              lprint(LangStr(1580) + Config.QWKPktName + '.QWK');
+              lprint(LangStr(1581) + FormatNumber(PacketMessages, 0) + ' ' +
+                aonoff(PacketMessages = 1, LangStr(95), LangStr(96)));
+              lprint(LangStr(1582) + FormatNumber(Progress, 0) + ' ' +
+                aonoff(Progress = 1, LangStr(86), LangStr(87)));
               nl;
-              lpromptn($62F);
-              onek(Key, LangStr($630) + #13);
+              lpromptn(1583);
+              onek(Key, LangStr(1584) + #13);
               if (Key = #13) or (Key = LangChar($630, 1)) then
                 send1(ConfigDir + '\', Config.QWKPktName + '.QWK', Progress, 0,
                   True, False, ThisUser.DefProtocol, Ok)
-              else if Key = LangChar($630, 2) then
+              else if Key = LangChar(1584, 2) then
               begin
                 cstuff(25, 2, False, ThisUser, CurrentUserNum);
                 Finished := False;
               end
-              else if Key = LangChar($630, 3) then Ok := pynq(LangStr($5F5), False);
+              else if Key = LangChar(1584, 3) then Ok := pynq(LangStr(1525), False);
               nl;
             until Finished or HangUp
           else
@@ -604,13 +604,13 @@ begin
           end;
           if Ok then RestorePointers(ConfigDir + '\' + Config.QWKPktName + '.QPT');
         end
-        else lprintn($629);
+        else lprintn(1577);
       end;
     end;
   end
   else
   begin
-    lprint(LangStr($624) + LangStr($615));
+    lprint(LangStr(1572) + LangStr(1557));
     purgedir(ConfigDir + '\MAIL\', '*.*');
   end;
   kill(ConfigDir + '\' + Config.QWKPktName + '.QPT');
@@ -646,10 +646,10 @@ var
   Entry: QPtrRec;
   SavedArea, I, Last: Integer;
 begin
-  lprompt(LangStr($5F6) + '  0%');
+  lprompt(LangStr(1526) + '  0%');
   SavedArea := board;
   Assign(F, FileName);
-  OpenFile(F, $10, SizeOf(QPtrRec));
+  OpenFile(F, 16, SizeOf(QPtrRec));
   if IOResult = 0 then
   begin
     Last := FileSize(F) - 1;
@@ -665,7 +665,7 @@ begin
     end;
     Close(F);
   end;
-  lprint(#8#8#8#8 + LangStr($10));
+  lprint(#8#8#8#8 + LangStr(16));
   initbrd(SavedArea);
 end;
 
@@ -707,7 +707,7 @@ var
     Found: Boolean;
   begin
     for I := 1 to Integer(msglen) do
-      if msgbuf^[I] = #$E3 then msgbuf^[I] := #13;
+      if msgbuf^[I] = #227 then msgbuf^[I] := #13;
     Dec(I);
     while (I > 0) and ((msgbuf^[I] = ' ') or (msgbuf^[I] = #13)) do
     begin
@@ -751,7 +751,7 @@ var
           if AreaOrPointer <> -1 then
           begin
             MsgScanFlags.ReadAll := True;
-            lprintn($607);
+            lprintn(1543);
             savezscanr;
           end;
         end
@@ -762,10 +762,10 @@ var
             if CurrentMsgArea.ScanType <> 2 then
             begin
               MsgScanFlags.ReadAll := False;
-              lprintn($608);
+              lprintn(1544);
               savezscanr;
             end
-            else lprintn($609);
+            else lprintn(1545);
         end
         else if Command = 'RESET' then
         begin
@@ -776,7 +776,7 @@ var
             if AreaOrPointer < lomsg then AreaOrPointer := lomsg;
             if AreaOrPointer > himsg then AreaOrPointer := himsg;
             mlastread := AreaOrPointer;
-            lprintn($60A);
+            lprintn(1546);
             savezscanr;
           end;
         end;
@@ -836,7 +836,7 @@ var
     if allcaps(PostedSender) <> allcaps(UserName) then
       addsubfield(2000, 'REALNAME: ' + UserName, PJamBuffer(msgptr));
     if allcaps(PostedSender) <> allcaps(OriginalSender) then
-      lprint(LangStr($602) + PostedSender);
+      lprint(LangStr(1538) + PostedSender);
   end;
 
   procedure SaveReply;
@@ -859,12 +859,12 @@ var
       else UserName := ThisUser.Name;
       if aacs(CurrentMsgArea.NetACS) then
       begin
-        if CurrentMsgArea.Anonymous = atForced then SetSender(Recipient, LangStr($473), UserName)
+        if CurrentMsgArea.Anonymous = atForced then SetSender(Recipient, LangStr(1139), UserName)
         else SetSender(Recipient, Recipient, UserName);
       end
       else
         case CurrentMsgArea.Anonymous of
-          atForced: SetSender(Recipient, LangStr($473), UserName);
+          atForced: SetSender(Recipient, LangStr(1139), UserName);
           atAnyName: SetSender(Recipient, Recipient, UserName);
           else SetSender(Recipient, UserName, UserName);
         end;
@@ -893,7 +893,7 @@ begin
   SavedScanLoad := ScanAreaLoad;
   ScanAreaLoad := True;
   SavedArea := board;
-  lprintn($5FD);
+  lprintn(1533);
   Assign(QWKIndexFile, Config.DataPath + 'QWK.IDX');
   ReplyArchive := Config.QWKPktName + '.REP';
   if (spd <> 'KB') and (not UnpackQWKAtStartup) then
@@ -903,7 +903,7 @@ begin
     selectprotocol(False, TransferProtocol);
     if TransferProtocol = '!' then
     begin
-      FinishImport(LangStr($5F1));
+      FinishImport(LangStr(1521));
       Exit;
     end;
     LoadProtocol(TransferProtocol);
@@ -912,7 +912,7 @@ begin
       ProtocolList := substitute(Protocol.TempLog, '~PT', ConfigDir);
       kill(ProtocolList);
     end;
-    lprintn($5F0);
+    lprintn(1520);
     purgedir(ConfigDir + '\FILE\', '*.*');
     if Protocol.Batch then
     begin
@@ -922,57 +922,57 @@ begin
     else execbatch(Done, ReplyArchive, TransferProtocol, TransferTime, TransferTime);
     if not Done then
     begin
-      lprintn($5FB);
+      lprintn(1531);
       kill(ReplyArchive);
     end;
   end
   else ReplyArchive := Config.QWKLocalULPath + ReplyArchive;
   if not exist(ReplyArchive) then
   begin
-    FinishImport(LangStr($5FA));
+    FinishImport(LangStr(1530));
     Exit;
   end;
   ArchiveType := arctype(ThisUser.QWKArc);
   if ArchiveType = 0 then
   begin
-    FinishImport(LangStr($5F2));
+    FinishImport(LangStr(1522));
     Exit;
   end;
   arcdecomp(Done, ArchiveType, ReplyArchive, ConfigDir + '\MAIL', '*.*', True);
   if not Done then
   begin
-    FinishImport(LangStr($5F9));
+    FinishImport(LangStr(1529));
     Exit;
   end;
   MessageFile := ConfigDir + '\MAIL\' + Config.QWKPktName + '.MSG';
   if not exist(MessageFile) then
   begin
-    FinishImport(LangStr($605));
+    FinishImport(LangStr(1541));
     Exit;
   end;
   Assign(Replies, MessageFile);
-  OpenFile(Replies, $40, 1);
+  OpenFile(Replies, 64, 1);
   if IOResult <> 0 then
   begin
-    FinishImport(LangStr($5FC));
+    FinishImport(LangStr(1532));
     Exit;
   end;
   {$I+} BlockRead(Replies, PacketID[1], 128, HeaderRead); {$I-}
   if (IOResult <> 0) or (HeaderRead <> 128) then
   begin
     {$I+} Close(Replies); {$I-}
-    FinishImport(LangStr($5FC));
+    FinishImport(LangStr(1532));
     Exit;
   end;
   PacketID[0] := #128;
   if rtrim(Copy(PacketID, 1, 8)) <> Config.QWKPktName then
   begin
     {$I+} Close(Replies); {$I-}
-    FinishImport(LangStr($5F8));
+    FinishImport(LangStr(1528));
     Exit;
   end;
-  lprintn($5FE);
-  lprintn($5FF);
+  lprintn(1534);
+  lprintn(1535);
   Done := False;
   ReplyNumber := 1;
   board := -1;
@@ -983,7 +983,7 @@ begin
     if (IOResult <> 0) or (BodyRead <> 128) then
     begin
       {$I+} Close(Replies); {$I-}
-      FinishImport(LangStr($5FC));
+      FinishImport(LangStr(1532));
       Exit;
     end;
     Recipient := caps(ReadField(Header.MsgFrom, 25));
@@ -997,17 +997,17 @@ begin
     if Area = -1 then
     begin
       {$I+} Seek(Replies, FilePos(Replies) + Blocks * LongInt(128)); {$I-}
-      lprintn($601);
+      lprintn(1537);
     end
     else
     begin
-      lprintn($600);
+      lprintn(1536);
       if Blocks > 248 then msglen := 31744
       else msglen := Blocks * 128;
       {$I+} BlockRead(Replies, msgbuf^, msglen, BodyRead); {$I-}
       if (IOResult <> 0) or (BodyRead <> msglen) then
       begin
-        lprintn($5F7);
+        lprintn(1527);
         Done := True;
       end
       else
@@ -1028,7 +1028,7 @@ begin
   end;
   if exist(ConfigDir + '\OFFLINE.QWK') then
   begin
-    lprintn($606);
+    lprintn(1542);
     ApplyOfflineCommands;
   end;
   {$I+} Close(Replies); {$I-}
@@ -1036,7 +1036,7 @@ begin
   else
   begin
     nl;
-    Done := pynq(LangStr($60B), False);
+    Done := pynq(LangStr(1547), False);
   end;
   if Done then kill(ReplyArchive);
   initbrd(SavedArea);
@@ -1057,18 +1057,18 @@ var
     Extensions: String;
   begin
     Extensions := listarctypes;
-    if Extensions = '' then lprintn($636)
+    if Extensions = '' then lprintn(1590)
     else
     begin
-      lprint(LangStr($637) + Extensions);
-      lprintn($638);
+      lprint(LangStr(1591) + Extensions);
+      lprintn(1592);
       Extensions := '';
-      inputset(LangStr($639), Extensions, 3, ['!', '#'..'&', '(', ')', '-', '0'..'9',
+      inputset(LangStr(1593), Extensions, 3, ['!', '#'..'&', '(', ')', '-', '0'..'9',
         '@'..'Z', '^', '_', '{', '}', '~']);
       if Extensions <> '' then
         if Extensions <> User.QWKArc then
           if arctype(Extensions) <> 0 then User.QWKArc := Extensions
-          else lprintn($63A);
+          else lprintn(1594);
     end;
   end;
 

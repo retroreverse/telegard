@@ -31,7 +31,7 @@ var
   PackedTime: Dos.DateTime;
   SwapTime: DateTimeRec;
 begin
-  OpenFile(HistoryFile, $12, SizeOf(HistoryRec));
+  OpenFile(HistoryFile, 18, SizeOf(HistoryRec));
   {$I+}
   if FileSize(HistoryFile) > 0 then
   begin
@@ -78,7 +78,7 @@ begin
   Write(HistoryFile, History);
   Close(HistoryFile);
 
-  OpenFile(LastOnFile, $12, SizeOf(LCallers));
+  OpenFile(LastOnFile, 18, SizeOf(LCallers));
   Start := FileSize(LastOnFile) - 1;
   for Index := Integer(FileSize(LastOnFile) - 1) downto 0 do
   begin
@@ -138,7 +138,7 @@ begin
       if MaxLen >= 1 then
       begin
         Choice := '';
-        input(LangStr($6D2), Choice, MaxLen, 1, 0);
+        input(LangStr(1746), Choice, MaxLen, 1, 0);
         Choice := sqoutsp(Choice);
         if not HangUp and (Choice <> '') then
           if Choice = '?' then printf(MenuName)
@@ -161,7 +161,7 @@ begin
   setparam(8, unix2fmt(Listing.LastEdit, ThisUser.DateFmt) + ' ' + ctime(Listing.LastEdit));
   setparam(9, Listing.Editor);
   if not Edit then lprintacr(LangStr($6CC))
-  else lprintacr(LangStr($6CD));
+  else lprintacr(LangStr(1741));
 end;
 
 procedure listbbs(Name: String);
@@ -175,14 +175,14 @@ begin
   Name := stripext(Name);
   if Name = '' then Name := 'BBSLIST';
   Assign(ListingFile, Config.DataPath + Name + '.BBS');
-  OpenFile(ListingFile, $40, SizeOf(BBSListRec));
-  if IOResult = 2 then lprintn($6CE)
+  OpenFile(ListingFile, 64, SizeOf(BBSListRec));
+  if IOResult = 2 then lprintn(1742)
   else
   begin
     SavedPause := pausemode;
     pausemode := 3;
     nl;
-    Edit := pynq(LangStr($6CB), False);
+    Edit := pynq(LangStr(1739), False);
     nl;
     printf('BBSLVIEW');
     abort := False;
@@ -226,7 +226,7 @@ begin
   Name := stripext(Name);
   if Name = '' then Name := 'BBSLIST';
   Assign(ListingFile, Config.DataPath + Name + '.BBS');
-  OpenFile(ListingFile, $42, SizeOf(BBSListRec));
+  OpenFile(ListingFile, 66, SizeOf(BBSListRec));
   if IOResult = 2 then
   begin
     {$I+} Rewrite(ListingFile); {$I-}
@@ -235,9 +235,9 @@ begin
   nl;
   Found := False;
   FillChar(Edited, SizeOf(Edited), 0);
-  inputphone(LangStr($6CF), Edited.Phone, 2);
+  inputphone(LangStr(1743), Edited.Phone, 2);
   nl;
-  OpenFile(ListingFile, $40, SizeOf(BBSListRec));
+  OpenFile(ListingFile, 64, SizeOf(BBSListRec));
   Index := 0;
   {$I+}
   if Edited.Phone <> '' then
@@ -255,21 +255,21 @@ begin
     Edited := Current;
     ShowBBSListing(Edited, True);
     if (allcaps(ThisUser.Name) <> Edited.Editor) and not cso then
-      lprintn($6D0)
+      lprintn(1744)
     else
     begin
-      input(LangStr($6C2), Edited.Name, 30, 0, 0);
-      input(LangStr($6C3), Edited.Description, 30, 0, 0);
-      input(LangStr($6C4), Edited.Sysop, 30, 0, 0);
-      input(LangStr($6C5), Edited.Speed, 4, 0, 0);
-      input(LangStr($6C6), Edited.Software, 8, 1, 0);
+      input(LangStr(1730), Edited.Name, 30, 0, 0);
+      input(LangStr(1731), Edited.Description, 30, 0, 0);
+      input(LangStr(1732), Edited.Sysop, 30, 0, 0);
+      input(LangStr(1733), Edited.Speed, 4, 0, 0);
+      input(LangStr(1734), Edited.Software, 8, 1, 0);
       CleanBBSListing(Edited);
       Edited.LastEdit := ltime;
       nl;
       ShowBBSListing(Edited, True);
-      if pynq(LangStr($6CA), False) then
+      if pynq(LangStr(1738), False) then
       begin
-        OpenFile(ListingFile, $41, SizeOf(BBSListRec));
+        OpenFile(ListingFile, 65, SizeOf(BBSListRec));
         {$I+}
         Seek(ListingFile, Index - 1);
         Write(ListingFile, Edited);
@@ -282,7 +282,7 @@ begin
       end;
     end;
   end
-  else if Edited.Phone <> '' then lprintn($6D1);
+  else if Edited.Phone <> '' then lprintn(1745);
   nl;
 end;
 
@@ -296,33 +296,33 @@ begin
   Name := stripext(Name);
   if Name = '' then Name := 'BBSLIST';
   Assign(ListingFile, Config.DataPath + Name + '.BBS');
-  OpenFile(ListingFile, $42, SizeOf(BBSListRec));
+  OpenFile(ListingFile, 66, SizeOf(BBSListRec));
   if IOResult = 2 then
   begin
     {$I+} Rewrite(ListingFile); {$I-}
   end;
   {$I+} Close(ListingFile); {$I-}
   nl;
-  if pynq(LangStr($6BD), False) then
+  if pynq(LangStr(1725), False) then
   begin
     FillChar(Added, SizeOf(Added), 0);
     AddComment := cso;
-    if AddComment then AddComment := pynq(LangStr($6C7), False);
+    if AddComment then AddComment := pynq(LangStr(1735), False);
     if AddComment then
     begin
       nl;
       Added.Phone := '**COMMENT**';
       Comment := '';
-      input(LangStr($6C9), Comment, 90, 0, 2);
+      input(LangStr(1737), Comment, 90, 0, 2);
       Added.Name := Copy(Comment, 1, 30);
       Added.Description := Copy(Comment, 31, 30);
       Added.Sysop := Copy(Comment, 61, 30);
       nl;
       lprint('`0E' + Added.Name + Added.Description + Added.Sysop);
       nl;
-      if pynq(LangStr($6CA), False) then
+      if pynq(LangStr(1738), False) then
       begin
-        OpenFile(ListingFile, $41, SizeOf(BBSListRec));
+        OpenFile(ListingFile, 65, SizeOf(BBSListRec));
         {$I+}
         Seek(ListingFile, FileSize(ListingFile));
         Write(ListingFile, Added);
@@ -337,13 +337,13 @@ begin
       printf('BBSLADD');
       nl;
       Added.Phone := '';
-      UseOwnPhone := pynq(LangStr($6BE), True);
+      UseOwnPhone := pynq(LangStr(1726), True);
       nl;
-      if UseOwnPhone then inputphone(LangStr($6BF), Added.Phone, 1)
-      else inputphone(LangStr($6C0), Added.Phone, 2);
+      if UseOwnPhone then inputphone(LangStr(1727), Added.Phone, 1)
+      else inputphone(LangStr(1728), Added.Phone, 2);
       nl;
       Duplicate := False;
-      OpenFile(ListingFile, $40, SizeOf(BBSListRec));
+      OpenFile(ListingFile, 64, SizeOf(BBSListRec));
       {$I+}
       while not Eof(ListingFile) do
       begin
@@ -354,25 +354,25 @@ begin
       {$I-}
       if Duplicate or (Added.Phone = '') or (Added.Phone = '**COMMENT**') then
       begin
-        if Duplicate then lprintn($6C1);
-        if Added.Phone = '**COMMENT**' then lprintn($6C8);
+        if Duplicate then lprintn(1729);
+        if Added.Phone = '**COMMENT**' then lprintn(1736);
       end
       else
       begin
-        input(LangStr($6C2), Added.Name, 30, 0, 0);
-        input(LangStr($6C3), Added.Description, 30, 0, 0);
-        input(LangStr($6C4), Added.Sysop, 30, 0, 0);
-        input(LangStr($6C5), Added.Speed, 4, 0, 0);
-        input(LangStr($6C6), Added.Software, 8, 1, 0);
+        input(LangStr(1730), Added.Name, 30, 0, 0);
+        input(LangStr(1731), Added.Description, 30, 0, 0);
+        input(LangStr(1732), Added.Sysop, 30, 0, 0);
+        input(LangStr(1733), Added.Speed, 4, 0, 0);
+        input(LangStr(1734), Added.Software, 8, 1, 0);
         CleanBBSListing(Added);
         Added.FirstDate := ltime;
         Added.LastEdit := ltime;
         Added.Editor := allcaps(ThisUser.Name);
         nl;
         ShowBBSListing(Added, True);
-        if pynq(LangStr($6CA), False) then
+        if pynq(LangStr(1738), False) then
         begin
-          OpenFile(ListingFile, $41, SizeOf(BBSListRec));
+          OpenFile(ListingFile, 65, SizeOf(BBSListRec));
           {$I+}
           Seek(ListingFile, FileSize(ListingFile));
           Write(ListingFile, Added);

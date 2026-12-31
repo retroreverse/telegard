@@ -84,14 +84,14 @@ begin
     end
     else
     begin
-      lprint(LangStr($189) + 'FN' + LangStr($18A));
+      lprint(LangStr(393) + 'FN' + LangStr(394));
       Exit;
     end;
   end
   else
   begin
-    lprintn($1FF);
-    GlobalScan := pynq(LangStr($200), False);
+    lprintn(511);
+    GlobalScan := pynq(LangStr(512), False);
   end;
   filescan(0, Area, '', '', True, True, True, GlobalScan, False);
 end;
@@ -113,12 +113,12 @@ var
   GlobalScan: Boolean;
 begin
   abort := False;
-  lprintn($30D);
+  lprintn(781);
   Query := '';
-  input(LangStr($30E), Query, 20, 1, 0);
+  input(LangStr(782), Query, 20, 1, 0);
   if Query <> '' then
   begin
-    GlobalScan := pynq(LangStr($30F), False);
+    GlobalScan := pynq(LangStr(783), False);
     filescan(2, CurrentFileAreaNum, Query, '', True, True, True, GlobalScan, True);
   end;
 end;
@@ -129,9 +129,9 @@ var
 begin
   lil := 0;
   abort := False;
-  lprintn($310);
+  lprintn(784);
   Name := '';
-  inputset(LangStr($1F6), Name, 12,
+  inputset(LangStr(502), Name, 12,
     ['!', '#', '$', '%', '&', '(', ')', '-', '.', '0'..'9', '@', 'A'..'Z', '^', '_', '{', '}', '~']);
   if Name = '' then Exit;
   Name := align(Name);
@@ -147,7 +147,7 @@ begin
   begin
     UseQueue := False;
     if S = '/' then UseQueue := True
-    else if S = '' then UseQueue := pynq(LangStr($28D), False);
+    else if S = '' then UseQueue := pynq(LangStr(653), False);
     if UseQueue then
     begin
       batchdl;
@@ -158,15 +158,15 @@ begin
   if S = '/' then
   begin
     nl;
-    lprintn($3B7);
+    lprintn(951);
   end
   else
   begin
     if S = '' then
     begin
-      lprintn($258);
+      lprintn(600);
       Name := '';
-      inputset(LangStr($1F5), Name, 12,
+      inputset(LangStr(501), Name, 12,
         ['!', '#', '$', '%', '&', '(', ')', '*', '-', '.', '0'..'9', '?', '@', 'A'..'Z', '^', '_', '{', '}', '~']);
     end
     else Name := allcaps(S);
@@ -184,31 +184,31 @@ var
   Result: Integer;
 begin
   Result := 0;
-  if LangChar($31A, 7) = SortKey then
+  if LangChar(794, 7) = SortKey then
     if A.Description < B.Description then Result := -1
     else if A.Description > B.Description then Result := 1;
-  if LangChar($31A, 5) = SortKey then
+  if LangChar(794, 5) = SortKey then
     if A.ULDate < B.ULDate then Result := -1
     else if A.ULDate > B.ULDate then Result := 1;
-  if LangChar($31A, 2) = SortKey then
+  if LangChar(794, 2) = SortKey then
     if A.FileDate < B.FileDate then Result := -1
     else if A.FileDate > B.FileDate then Result := 1;
-  if LangChar($31A, 6) = SortKey then
+  if LangChar(794, 6) = SortKey then
     if Copy(A.FileName, 10, 3) < Copy(B.FileName, 10, 3) then Result := -1
     else if Copy(A.FileName, 10, 3) > Copy(B.FileName, 10, 3) then Result := 1;
-  if LangChar($31A, 4) = SortKey then
+  if LangChar(794, 4) = SortKey then
     if A.FilePoints < B.FilePoints then Result := -1
     else if A.FilePoints > B.FilePoints then Result := 1;
-  if LangChar($31A, 1) = SortKey then
+  if LangChar(794, 1) = SortKey then
     if A.FileName < B.FileName then Result := -1
     else if A.FileName > B.FileName then Result := 1;
-  if LangChar($31A, 9) = SortKey then
+  if LangChar(794, 9) = SortKey then
     if A.Uploader < B.Uploader then Result := -1
     else if A.Uploader > B.Uploader then Result := 1;
-  if LangChar($31A, 3) = SortKey then
+  if LangChar(794, 3) = SortKey then
     if A.Size < B.Size then Result := -1
     else if A.Size > B.Size then Result := 1;
-  if LangChar($31A, 8) = SortKey then
+  if LangChar(794, 8) = SortKey then
     if A.Downloads < B.Downloads then Result := -1
     else if A.Downloads > B.Downloads then Result := 1;
   if ReverseSort then Result := -Result;
@@ -223,7 +223,7 @@ var
 begin
   Unsorted := False;
   I := 1;
-  OpenFile(FileBase, $40, SizeOf(FBRec));
+  OpenFile(FileBase, 64, SizeOf(FBRec));
   Count := FileSize(FileBase);
   while (I < Count) and (not Unsorted) do
   begin
@@ -281,17 +281,17 @@ begin
   if Area = CurrentFileAreaNum then
   begin
     fiscan(CurrentFileAreaNum);
-    lpromptn($313);
+    lpromptn(787);
     if issorted then
     begin
       sprompt('*');
-      OpenFile(FileBase, $12, SizeOf(FBRec));
+      OpenFile(FileBase, 18, SizeOf(FBRec));
       Count := FileSize(FileBase);
       SortRecords(Count);
       Close(FileBase);
       sprompt(#8);
     end;
-    lprintn($10);
+    lprintn(16);
   end;
   loadfileboard(SavedArea);
 end;
@@ -304,33 +304,33 @@ var
   AllAreas: Boolean;
 begin
   abort := False;
-  lprintn($314);
-  lprintn($315);
-  lprintn($316);
-  lprintn($317);
-  lprintn($318);
-  lprintn($319);
+  lprintn(788);
+  lprintn(789);
+  lprintn(790);
+  lprintn(791);
+  lprintn(792);
+  lprintn(793);
   nl;
-  lpromptn($31B);
-  onek(Key, LangStr($31A) + #13);
-  if Key = #13 then Key := LangChar($31A, 1);
-  if LangChar($31A, 10) <> Key then
+  lpromptn(795);
+  onek(Key, LangStr(794) + #13);
+  if Key = #13 then Key := LangChar(794, 1);
+  if LangChar(794, 10) <> Key then
   begin
     if (LangChar($31A, 1) = Key) or (LangChar($31A, 6) = Key) or
        (LangChar($31A, 7) = Key) or (LangChar($31A, 9) = Key) then ReverseSort := False
     else ReverseSort := True;
     SortKey := Key;
-    if ReverseSort then Key := LangChar($31D, 2)
-    else Key := LangChar($31D, 1);
+    if ReverseSort then Key := LangChar(797, 2)
+    else Key := LangChar(797, 1);
     clearparams;
     setparam(1, Key);
-    lpromptn($31C);
-    onek(Key, LangStr($31D) + #13);
-    if LangChar($31D, 3) = Key then Exit
-    else if LangChar($31D, 1) = Key then ReverseSort := False
-    else if LangChar($31D, 2) = Key then ReverseSort := True;
-    AllAreas := pynq(LangStr($31E), False);
-    if pynq(LangStr($31F), False) then
+    lpromptn(796);
+    onek(Key, LangStr(797) + #13);
+    if LangChar(797, 3) = Key then Exit
+    else if LangChar(797, 1) = Key then ReverseSort := False
+    else if LangChar(797, 2) = Key then ReverseSort := True;
+    AllAreas := pynq(LangStr(798), False);
+    if pynq(LangStr(799), False) then
     begin
       nl;
       if AllAreas then
@@ -382,9 +382,9 @@ var
       begin
         fiscan(CurrentFileAreaNum);
         countfiles;
-        OpenFile(FileBase, $42, SizeOf(FBRec));
+        OpenFile(FileBase, 66, SizeOf(FBRec));
         if NeedHeading then nl;
-        statline(LangStr($1F8));
+        statline(LangStr(504));
         NeedHeading := False;
         FindFirst(CurrentFileArea.Path + '*.*', $27, Search);
         Found := DosError = 0;
@@ -427,37 +427,37 @@ var
             if ExistingArea <> -1 then
             begin
               sprompt(Line);
-              lprintn($33F);
+              lprintn(831);
             end
             else
               repeat
                 sprompt(Line);
-                if Automatic then Key := LangChar($323, 1)
+                if Automatic then Key := LangChar(803, 1)
                 else
                 begin
-                  lpromptn($324);
-                  onek(Key, '?' + LangStr($323) + #13);
+                  lpromptn(804);
+                  onek(Key, '?' + LangStr(803) + #13);
                 end;
                 Allowed := True;
                 if Key = '?' then
                 begin
-                  lprintn($320);
-                  lprintn($321);
-                  lprintn($322);
+                  lprintn(800);
+                  lprintn(801);
+                  lprintn(802);
                   Allowed := False;
                 end
-                else if LangChar($323, 1) = Key then
+                else if LangChar(803, 1) = Key then
                 begin
                   loadfdesc(Entry, Description);
                   Imported := False;
                   if arctype(Copy(Entry.FileName, 10, 3)) > 0 then
                   begin
-                    lpromptn($2B3);
+                    lpromptn(691);
                     getdiz(CurrentFileArea.Path, Entry, Description, False, Imported);
                   end
-                  else if Automatic then lprintn($341);
+                  else if Automatic then lprintn(833);
                   if not Imported then
-                    if Automatic then Entry.Description := LangStr($341)
+                    if Automatic then Entry.Description := LangStr(833)
                     else fileinfo(Entry, Description, True);
                   if isgifext(Entry.FileName) then
                     if fbusegifspecs in CurrentFileArea.FStatus then
@@ -479,15 +479,15 @@ var
                   AddFileIdx(Entry.FileName, CurrentFileAreaNum);
                   sl1('Uploaded "' + sqoutsp(Name) + '" to `0E' + CurrentFileArea.Desc + '`07');
                 end
-                else if LangChar($323, 2) = Key then
+                else if LangChar(803, 2) = Key then
                 begin
                   setparam(1, sqoutsp(Search.Name));
-                  if pynq(LangStr($325), False) then kill(CurrentFileArea.Path + Search.Name)
+                  if pynq(LangStr(805), False) then kill(CurrentFileArea.Path + Search.Name)
                   else Allowed := False;
                 end
-                else if LangChar($323, 3) = Key then
+                else if LangChar(803, 3) = Key then
                 begin
-                  if pynq(LangStr($326), False) then
+                  if pynq(LangStr(806), False) then
                   begin
                     LeaveArea := True;
                     Close(FileBase);
@@ -496,7 +496,7 @@ var
                   end
                   else Allowed := False;
                 end
-                else if LangChar($323, 4) = Key then
+                else if LangChar(803, 4) = Key then
                 begin
                   abort := True;
                   Close(FileBase);
@@ -514,15 +514,15 @@ var
   end;
 
 begin
-  lprintn($327);
+  lprintn(807);
   abort := False;
   NeedHeading := True;
   SavedPause := pausemode;
   pausemode := 0;
   IncludeCD := False;
-  AllAreas := pynq(LangStr($328), False);
-  if AllAreas then IncludeCD := pynq(LangStr($329), False);
-  Automatic := pynq(LangStr($340), False);
+  AllAreas := pynq(LangStr(808), False);
+  if AllAreas then IncludeCD := pynq(LangStr(809), False);
+  Automatic := pynq(LangStr(832), False);
   statline('');
   if AllAreas then
   begin
@@ -549,8 +549,8 @@ var
 begin
   lil := 0;
   SavedDate := newdate;
-  inputdatetime(LangStr($32B), newdate, True, False);
-  if SavedDate <> newdate then lprintn($32C);
+  inputdatetime(LangStr(811), newdate, True, False);
+  if SavedDate <> newdate then lprintn(812);
 end;
 
 procedure dirf(Show: Boolean);
@@ -597,7 +597,7 @@ begin
                until (CurrentFileAreaNum = Area) or (Area > maxulb);
              if CurrentFileAreaNum <> Area then
              begin
-               lprintn($223);
+               lprintn(547);
                changefileboard(CurrentFileAreaNum);
              end
              else MsgAreaChanged := True;
@@ -612,7 +612,7 @@ begin
                until (CurrentFileAreaNum = Area) or (Area <= 0);
              if CurrentFileAreaNum <> Area then
              begin
-               lprintn($224);
+               lprintn(548);
                changefileboard(CurrentFileAreaNum);
              end
              else MsgAreaChanged := True;
@@ -628,7 +628,7 @@ begin
     while (not Done) and (not HangUp) do
     begin
       Reply := '';
-      inputmain(LangStr($225), Reply, ['0'..'9', '?', LangChar($226, 1)], 0, 5, 1, 0);
+      inputmain(LangStr(549), Reply, ['0'..'9', '?', LangChar(550, 1)], 0, 5, 1, 0);
       if (Reply = '') or (Reply = LangChar($226, 1)) then Done := True
       else if Reply = '?' then
       begin
@@ -668,7 +668,7 @@ begin
   while (not Done) and (not HangUp) do
   begin
     Reply := '';
-    inputmain(LangStr($227), Reply, [' ', '+', '-', '0'..'9', '?', LangChar($228, 1)], 0, 70, 1, 0);
+    inputmain(LangStr(551), Reply, [' ', '+', '-', '0'..'9', '?', LangChar(552, 1)], 0, 70, 1, 0);
     Reply := trim(Reply);
     if (Reply = '') or (Reply = LangChar($228, 1)) then Done := True
     else if Reply = '?' then
@@ -721,7 +721,7 @@ begin
                   if CurrentFileArea.ScanType = 2 then
                   begin
                     CurrentFileScan.FileScan := True;
-                    lprintn($229);
+                    lprintn(553);
                   end
                   else
                   begin
@@ -730,8 +730,8 @@ begin
                       1: CurrentFileScan.FileScan := True;
                       2: CurrentFileScan.FileScan := False;
                     end;
-                    if CurrentFileScan.FileScan then lprintn($22A)
-                    else lprintn($22B);
+                    if CurrentFileScan.FileScan then lprintn(554)
+                    else lprintn(555);
                     savefscan;
                   end;
             end;
@@ -761,7 +761,7 @@ begin
       Name := stripname(Path);
       Path := Copy(Path, 1, Length(Path) - Length(Name));
       Assign(F, Path + Name);
-      OpenFile(F, $40, 1);
+      OpenFile(F, 64, 1);
       if IOResult = 0 then
       begin
         Size := FileSize(F);
@@ -770,15 +770,15 @@ begin
       CDROM := disktype(Path) = 3;
       repeat
         Finished := True;
-        lprintn($33B);
-        lprint(LangStr($28A) + Name);
-        lprint(LangStr($2C9) + FormatNumber(Size, 0) + ' ' +
-          aonoff(Size = 1, LangStr($56), LangStr($57)));
-        lpromptn($33C);
-        onek(Key, LangStr($33D) + #13);
+        lprintn(827);
+        lprint(LangStr(650) + Name);
+        lprint(LangStr(713) + FormatNumber(Size, 0) + ' ' +
+          aonoff(Size = 1, LangStr(86), LangStr(87)));
+        lpromptn(828);
+        onek(Key, LangStr(829) + #13);
         if (Key = #13) or (LangChar($33D, 1) = Key) then
           send1(Path, Name, Size, Config.UnlistFP, False, CDROM, ThisUser.DefProtocol, Finished)
-        else if LangChar($33D, 2) = Key then
+        else if LangChar(829, 2) = Key then
         begin
           cstuff(25, 2, False, ThisUser, CurrentUserNum);
           Finished := False;
@@ -791,7 +791,7 @@ end;
 procedure do_unlisted_download(S: astr);
 begin
   if S = '' then
-    inputset(LangStr($339), S, 70,
+    inputset(LangStr(825), S, 70,
       ['!', '#', '$', '%', '&', '(', ')', '-', '.', '0'..'9', ':', '@', 'A'..'Z', '\', '^', '_', '{', '}', '~']);
   unlisted_download(S);
 end;
@@ -801,9 +801,9 @@ var
   Name: String[15];
 begin
   abort := False;
-  lprintn($338);
+  lprintn(824);
   Name := '';
-  inputset(LangStr($1F5), Name, 12,
+  inputset(LangStr(501), Name, 12,
     ['!', '#', '$', '%', '&', '(', ')', '*', '-', '.', '0'..'9', '?', '@', 'A'..'Z', '^', '_', '{', '}', '~']);
   if Name = '' then Exit;
   Name := align(Name);
@@ -817,8 +817,8 @@ begin
   lil := 0;
   abort := False;
   Name := '';
-  lprintn($336);
-  inputset(LangStr($1F6), Name, 12,
+  lprintn(822);
+  inputset(LangStr(502), Name, 12,
     ['!', '#', '$', '%', '&', '(', ')', '-', '.', '0'..'9', '@', 'A'..'Z', '^', '_', '{', '}', '~']);
   if Name = '' then Exit;
   Name := align(Name);
@@ -845,9 +845,9 @@ var
       begin
         if ChangedHere > 0 then nl;
         ChangedHere := 0;
-        statline(LangStr($1F8));
+        statline(LangStr(504));
         fiscan(CurrentFileAreaNum);
-        OpenFile(FileBase, $42, SizeOf(FBRec));
+        OpenFile(FileBase, 66, SizeOf(FBRec));
         for Position := 0 to FileSize(FileBase) - 1 do
         begin
           if abort or HangUp then Break;
@@ -877,7 +877,7 @@ begin
   if SkipPrompts then AllAreas := True
   else
   begin
-    AllAreas := pynq(LangStr($328), False);
+    AllAreas := pynq(LangStr(808), False);
     if AllAreas and AllowCD then IncludeCD := pynq(LangStr($329), False);
   end;
   lil := 0;
@@ -900,8 +900,8 @@ begin
     else ProcessArea(CurrentFileAreaNum);
     if ChangedHere = 0 then nl;
     setparam(1, cstrl(ChangedTotal));
-    if ChangedTotal > 0 then lprintn($334)
-    else lprintn($335);
+    if ChangedTotal > 0 then lprintn(820)
+    else lprintn(821);
   end
   else nl;
 end;
@@ -925,7 +925,7 @@ begin
       nl;
       First := False;
     end;
-    if Kind = 'NOTGIF' then lprintn($330)
+    if Kind = 'NOTGIF' then lprintn(816)
     else
     begin
       loadfdesc(Entry, Description);
@@ -984,7 +984,7 @@ begin
       First := False;
     end;
     sprint('`0E' + Entry.FileName + '  `0B' + cstrl(Points) + ' ' +
-      aonoff(Points = 1, LangStr($58), LangStr($59)));
+      aonoff(Points = 1, LangStr(88), LangStr(89)));
     Entry.FilePoints := Points;
     Changed := True;
   end;
@@ -1003,7 +1003,7 @@ begin
     if offline in Entry.FileStatus then Changed := True;
     Exclude(Entry.FileStatus, offline);
     Assign(F, sqoutsp(CurrentFileArea.Path + Entry.FileName));
-    OpenFile(F, $40, 1);
+    OpenFile(F, 64, 1);
     if IOResult = 0 then
     begin
       GetFTime(F, Stamp);
@@ -1038,10 +1038,10 @@ begin
       First := False;
     end;
     if offline in Entry.FileStatus then
-      sprint('`0E' + Entry.FileName + '  `0B' + LangStr($23F))
+      sprint('`0E' + Entry.FileName + '  `0B' + LangStr(575))
     else
       sprint('`0E' + Entry.FileName + '  `0B' + FormatTimeStamp('%m/%d/%Y', Entry.FileDate) +
-        ', ' + cstrl(Entry.Size) + ' ' + aonoff(Entry.Size = 1, LangStr($56), LangStr($57)));
+        ', ' + cstrl(Entry.Size) + ' ' + aonoff(Entry.Size = 1, LangStr(86), LangStr(87)));
   end;
 end;
 
@@ -1071,28 +1071,28 @@ end;
 
 procedure addgifspecs;
 begin
-  lprintn($331);
+  lprintn(817);
   FileEditAction := dogifspecs;
   doallfiles(False, True, '');
 end;
 
 procedure adddiz;
 begin
-  lprintn($333);
+  lprintn(819);
   FileEditAction := dodiz;
   doallfiles(False, True, '');
 end;
 
 procedure recalcpoints;
 begin
-  lprintn($332);
+  lprintn(818);
   FileEditAction := dopoints;
   doallfiles(False, True, '');
 end;
 
 procedure validatefiles;
 begin
-  lprintn($32F);
+  lprintn(815);
   FileEditAction := dovalidate;
   doallfiles(False, True, '');
 end;
@@ -1104,20 +1104,20 @@ begin
   FileEditAction := dorezip;
   gfn(Mask, LangStr($398));
   Extensions := listarctypes;
-  if Extensions = '' then lprintn($636)
+  if Extensions = '' then lprintn(1590)
   else
   begin
-    lpromptn($637);
+    lpromptn(1591);
     sprint(Extensions);
     nl;
     TargetExtension := '';
-    inputset(LangStr($639), TargetExtension, 3,
+    inputset(LangStr(1593), TargetExtension, 3,
       ['!', '#', '$', '%', '&', '(', ')', '-', '0'..'9', '@', 'A'..'Z', '^', '_', '{', '}', '~']);
-    if arctype(TargetExtension) = 0 then lprintn($63A)
+    if arctype(TargetExtension) = 0 then lprintn(1594)
     else if TargetExtension <> '' then
     begin
       TargetArchive := arctype(TargetExtension);
-      ArchiveOption := pynq(LangStr($399), False);
+      ArchiveOption := pynq(LangStr(921), False);
       doallfiles(False, False, Mask);
     end;
   end;
@@ -1139,12 +1139,12 @@ begin
     if (CurrentFileAreaNum = Area) and (CurrentFileArea.CreateDate >= ThisUser.LastDate) then
       if aacs(CurrentFileArea.ListACS) then
       begin
-        if Count = 0 then lprintn($2E9);
-        lprintn($2EA);
+        if Count = 0 then lprintn(745);
+        lprintn(746);
         Inc(Count);
       end;
   end;
-  if Count = 0 then lprintn($2EB);
+  if Count = 0 then lprintn(747);
   ScanAreaLoad := SavedScan;
   loadfileboard(SavedArea);
 end;
@@ -1168,13 +1168,13 @@ begin
       loadarc(ToKind);
       NewName := sqoutsp(Copy(Entry.FileName, 1, 9) + Common.Archive.Extension);
       setparam(2, Common.Archive.Extension);
-      lpromptn($2AF);
+      lpromptn(687);
       OK := True;
       conva(OK, FromKind, ToKind, CurrentFileArea.Path, OldName, NewName);
       if OK then
       begin
         Assign(F, CurrentFileArea.Path + NewName);
-        OpenFile(F, $42, 1);
+        OpenFile(F, 66, 1);
         if IOResult = 0 then
         begin
           {$I+}
@@ -1190,7 +1190,7 @@ begin
             Erase(F);
           end;
           {$I-}
-          lprintn($2B1);
+          lprintn(689);
           initdesc(Entry, Description);
           OK := True;
         end
@@ -1198,7 +1198,7 @@ begin
       end
       else
       begin
-        lprintn($2B2);
+        lprintn(690);
         kill(CurrentFileArea.Path + NewName);
         syslog('Failed to convert "' + Entry.FileName + '" to ' + Common.Archive.Extension + ' format!');
       end;

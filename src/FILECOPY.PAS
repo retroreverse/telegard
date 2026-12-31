@@ -79,7 +79,7 @@ begin
   ok := True;
   nospace := False;
   Assign(f1, src);
-  OpenFile(f1, $20, 1);
+  OpenFile(f1, 32, 1);
   if IOResult <> 0 then
   begin
     ok := False;
@@ -106,12 +106,12 @@ begin
     end;
     if show then
     begin
-      lprompt(LangStr($F) + '  0%');
+      lprompt(LangStr(15) + '  0%');
       lastpct := 0;
       total := 0;
     end;
     total := 0;
-    if fsize = 0 then numread := 0 else numread := $400;
+    if fsize = 0 then numread := 0 else numread := 1024;
     err := False;
     while (numread >= $400) and not err do
     begin
@@ -124,7 +124,7 @@ begin
           sprompt(#8#8#8#8 + mnr(pct, 3) + '%');
         end;
       end;
-      BlockRead(f1, buf, $400, numread);
+      BlockRead(f1, buf, 1024, numread);
       Inc(total, numread);
       err := IOResult <> 0;
       if not err then
@@ -134,7 +134,7 @@ begin
       end;
     end;
     if show then
-      lprint(#8#8#8#8 + LangStr($10));
+      lprint(#8#8#8#8 + LangStr(16));
     Close(f2);
     Close(f1);
     CopyFileTime(src, dst);
@@ -148,7 +148,7 @@ begin
   if DosRename(src, dst) then
   begin
     if show then
-      lprint(LangStr($F) + LangStr($10));
+      lprint(LangStr(15) + LangStr(16));
   end
   else
   begin

@@ -112,7 +112,7 @@ begin
       end;
     end;
   until (Key = 'Q') or HangUp;
-  OpenFile(ConfigFile, $11, SizeOf(ConfigRec));
+  OpenFile(ConfigFile, 17, SizeOf(ConfigRec));
   Write(ConfigFile, Config);
   Close(ConfigFile);
 end;

@@ -78,12 +78,12 @@ begin
   clearparams;
   setparam(1, sqoutsp(Entry.FileName));
   if not Editing then lprintn($2A5);
-  lprintn($2A7);
+  lprintn(679);
   I := 0;
   repeat
     if I = 0 then Line := Entry.Description
     else Line := Description[(I - 1) div 5 + 1].Lines[(I - 1) mod 5 + 1];
-    input(LangStr($2A6), Line, 45, 0, 0);
+    input(LangStr(678), Line, 45, 0, 0);
     if I = 0 then Entry.Description := Line
     else
     begin
@@ -92,7 +92,7 @@ begin
     end;
     if (Line = '') and (I = 0) then
     begin
-      lprintn($2A8);
+      lprintn(680);
       Line := ' ';
     end
     else Inc(I);
@@ -232,7 +232,7 @@ var
   Input: File;
 begin
   Assign(Input, Path);
-  OpenFile(Input, $40, 1);
+  OpenFile(Input, 64, 1);
   BlockRead(Input, Info.Desc, SizeOf(Info.Desc), Info.Desc_Length);
   Close(Input);
   Info.Desc_FileName := 'FILE_ID.DIZ';
@@ -244,7 +244,7 @@ end;
 {$I+}
 procedure LoadFileScan;
 begin
-  OpenFile(FileScanFile, $42, SizeOf(FBScanRec));
+  OpenFile(FileScanFile, 66, SizeOf(FBScanRec));
   while ThisUser.userID - 1 >= FileSize(FileScanFile) do
   begin
     case CurrentFileArea.ScanType of
@@ -260,7 +260,7 @@ end;
 
 procedure savefscan;
 begin
-  OpenFile(FileScanFile, $41, SizeOf(FBScanRec));
+  OpenFile(FileScanFile, 65, SizeOf(FBScanRec));
   Seek(FileScanFile, ThisUser.userID - 1);
   Write(FileScanFile, CurrentFileScan);
   Close(FileScanFile);
@@ -272,7 +272,7 @@ var
 begin
   FileAreaCount := 0;
   FileAreaBytes := 0;
-  OpenFile(FileBase, $40, SizeOf(FBRec));
+  OpenFile(FileBase, 64, SizeOf(FBRec));
   while not Eof(FileBase) do
   begin
     Read(FileBase, Entry);
@@ -296,15 +296,15 @@ begin
   if readuboard <> Area then
   begin
     Assign(FileBase, fbpath + CurrentFileArea.FileName + '.FB');
-    {$I-} OpenFile(FileBase, $40, SizeOf(FBRec)); {$I+}
+    {$I-} OpenFile(FileBase, 64, SizeOf(FBRec)); {$I+}
     if IOResult = 2 then Rewrite(FileBase);
     Close(FileBase);
     Assign(FileExtFile, fbpath + CurrentFileArea.FileName + '.FBE');
-    {$I-} OpenFile(FileExtFile, $40, SizeOf(FileExtData)); {$I+}
+    {$I-} OpenFile(FileExtFile, 64, SizeOf(FileExtData)); {$I+}
     if IOResult = 2 then Rewrite(FileExtFile);
     Close(FileExtFile);
     Assign(FileScanFile, fbpath + CurrentFileArea.FileName + '.FSI');
-    {$I-} OpenFile(FileScanFile, $40, SizeOf(FBScanRec)); {$I+}
+    {$I-} OpenFile(FileScanFile, 64, SizeOf(FBScanRec)); {$I+}
     if IOResult = 2 then Rewrite(FileScanFile);
     Close(FileScanFile);
     LoadFileScan;
@@ -328,7 +328,7 @@ begin
   end;
   if Entry.Extended > -1 then
   begin
-    OpenFile(FileExtFile, $40, SizeOf(DiskEntry));
+    OpenFile(FileExtFile, 64, SizeOf(DiskEntry));
     if FileSize(FileExtFile) > Entry.Extended then
     begin
       Link := Entry.Extended;
@@ -356,7 +356,7 @@ var
   I: Integer;
   Link: LongInt;
 begin
-  OpenFile(FileExtFile, $42, SizeOf(DiskEntry));
+  OpenFile(FileExtFile, 66, SizeOf(DiskEntry));
   for I := 1 to 5 do
   begin
     Link := -1;
@@ -409,7 +409,7 @@ var
   Entry: FBRec;
   Desc: FileDescription;
 begin
-  OpenFile(FileBase, $42, SizeOf(FBRec));
+  OpenFile(FileBase, 66, SizeOf(FBRec));
   Count := FileSize(FileBase);
   if (Count > 0) and (Area < Count) then
   begin
@@ -482,10 +482,10 @@ procedure gfn(var Filter: String; Prompt: String);
 begin
   if Prompt <> '' then lprint(Prompt);
   nl;
-  lprintn($1F4);
+  lprintn(500);
   Filter := '';
   NodelistInputHelp := '*.*';
-  inputset(LangStr($1F5), Filter, 12,
+  inputset(LangStr(501), Filter, 12,
     ['!', '#'..'&', '('..'*', '-'..'.', '0'..'9', '?'..'Z', '^'..'_', '{', '}'..'~']);
   if Pos('.', Filter) = 0 then Filter := Filter + '*.*';
   Filter := align(Filter);
@@ -559,7 +559,7 @@ begin
   Colors := 0;
   Kind := 'NOTGIF';
   Assign(ImageFile, Name);
-  {$I-} OpenFile(ImageFile, $40, 1); {$I+}
+  {$I-} OpenFile(ImageFile, 64, 1); {$I+}
   if IOResult > 0 then Exit;
   if FileSize(ImageFile) >= 35 then
   begin
@@ -613,7 +613,7 @@ begin
   Colors := 0;
   Kind := 'NOTGIF';
   Assign(ImageFile, Name);
-  {$I-} OpenFile(ImageFile, $40, 1); {$I+}
+  {$I-} OpenFile(ImageFile, 64, 1); {$I+}
   if IOResult > 0 then Exit;
   if FileSize(ImageFile) >= 54 then
   begin
@@ -647,7 +647,7 @@ begin
   Colors := 0;
   Kind := 'NOTGIF';
   Assign(ImageFile, Name);
-  {$I-} OpenFile(ImageFile, $40, 1); {$I+}
+  {$I-} OpenFile(ImageFile, 64, 1); {$I+}
   if IOResult > 0 then Exit;
   if FileSize(ImageFile) >= 6 then
   begin
@@ -734,7 +734,7 @@ begin
   if Config.UseTestInfo then
   begin
     Assign(InfoFile, Config.TestPath + 'TESTINFO.DAT');
-    OpenFile(InfoFile, $42, SizeOf(Info));
+    OpenFile(InfoFile, 66, SizeOf(Info));
     {$I+}
     if IOResult <= 0 then
     begin
@@ -786,8 +786,8 @@ begin
     else if exist(ConfigDir + '\ARC\DESC.SDI') then
       ReadDiz(ConfigDir + '\ARC\DESC.SDI', Entry, Description)
     else Changed := False;
-    if Changed then lprintn($2B4)
-    else lprintn($2B5);
+    if Changed then lprintn(692)
+    else lprintn(693);
     kill(ConfigDir + '\ARC\FILE_ID.DIZ');
     kill(ConfigDir + '\ARC\DESC.SDI');
   end;

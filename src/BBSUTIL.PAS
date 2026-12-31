@@ -137,7 +137,7 @@ begin
   begin
     Formatted := Digits[Index] + Formatted;
     if Length(Formatted) mod 4 = 0 then
-      Insert(LangChar($61, 1), Formatted, 2);
+      Insert(LangChar(97, 1), Formatted, 2);
   end;
   if Width > 0 then
     Formatted := mrn(Formatted, Width);
@@ -181,13 +181,13 @@ var
 begin
   if Color > 128 then
   begin
-    Blink := LangStr($25);
+    Blink := LangStr(37);
     Color := Color - 128;
   end
   else Blink := '';
   Foreground := Color mod 16;
   Background := Word(Color) div 16;
-  colorname := LangStr(Foreground + $14) + LangStr($24) + LangStr(Background + $14) + Blink;
+  colorname := LangStr(Foreground + 20) + LangStr(36) + LangStr(Background + 20) + Blink;
 end;
 
 function idstr(Value: LongInt): String;
@@ -274,7 +274,7 @@ begin
           begin
             loadfileboard(CurrentFileAreaNum);
             Text := mci(CurrentFileArea.Desc);
-            if fbnoratio in CurrentFileArea.FStatus then Text := Text + LangStr($1F9);
+            if fbnoratio in CurrentFileArea.FStatus then Text := Text + LangStr(505);
           end;
         'F': Text := CurrentFileArea.FileName;
         'I': Text := CurrentFileArea.InfoFile;
@@ -414,8 +414,8 @@ begin
         'E': Text := ThisUser.DataPh;
         'F': Text := Copy(ThisUser.RealName, 1, Pos(' ', ThisUser.RealName) - 1);
         'G':
-          if ThisUser.Gender = 'M' then Text := LangStr($C9)
-          else if ThisUser.Gender = 'F' then Text := LangStr($CA)
+          if ThisUser.Gender = 'M' then Text := LangStr(201)
+          else if ThisUser.Gender = 'F' then Text := LangStr(202)
           else Text := LangStr(7);
         'H': Text := ThisUser.Name;
         'I': Text := unix2ufmt(ThisUser.LastDate);
@@ -431,9 +431,9 @@ begin
             end;
           end;
         'M':
-          if ThisUser.Mailbox = 'CLOSED' then Text := LangStr($EC)
-          else if ThisUser.Mailbox <> '' then Text := LangStr($ED) + ThisUser.Mailbox
-          else Text := LangStr($EB);
+          if ThisUser.Mailbox = 'CLOSED' then Text := LangStr(236)
+          else if ThisUser.Mailbox <> '' then Text := LangStr(237) + ThisUser.Mailbox
+          else Text := LangStr(235);
         'N': Text := cstrl(CurrentUserNum);
         'O': Text := str2ufmt(ThisUser.BirthDate);
         'P': Text := cstrl(ageuser(ThisUser.BirthDate));
@@ -441,17 +441,17 @@ begin
         'S': Text := cstrl(ThisUser.SL);
         'T':
           case ThisUser.UGraphics of
-            1: Text := LangStr($DC);
-            2: Text := LangStr($DB);
-            3: Text := LangStr($DD);
-            else Text := LangStr($DE);
+            1: Text := LangStr(220);
+            2: Text := LangStr(219);
+            3: Text := LangStr(221);
+            else Text := LangStr(222);
           end;
         'U': Text := idstr(ThisUser.UserID);
         'V':
           case ThisUser.Fallback of
-            1: Text := LangStr($DC);
-            2: Text := LangStr($DB);
-            3: Text := LangStr($DD);
+            1: Text := LangStr(220);
+            2: Text := LangStr(219);
+            3: Text := LangStr(221);
             else Text := LangStr(9);
           end;
         'W': Text := cstrl(ThisUser.UGraphics);
@@ -484,9 +484,9 @@ begin
         'F': Text := onoff(flinput in ThisUser.Flags);
         'G':
           case CountryCode of
-            1: Text := LangStr($9A);
-            2: Text := LangStr($9B);
-            3: Text := LangStr($9C);
+            1: Text := LangStr(154);
+            2: Text := LangStr(155);
+            3: Text := LangStr(156);
           end;
         'H': Text := onoff(hotkey in ThisUser.Flags);
         'I': Text := ThisUser.Notes[1];
@@ -987,7 +987,7 @@ begin
     Position := Pos(Search, allcaps(S));
     while Position > 0 do
     begin
-      ResultText := ResultText + Copy(S, 1, Position - 1) + #11 + LangStr($52) +
+      ResultText := ResultText + Copy(S, 1, Position - 1) + #11 + LangStr(82) +
         Copy(S, Position, SearchLength) + #14;
       Delete(S, 1, Position + SearchLength - 1);
       Position := Pos(Search, allcaps(S));

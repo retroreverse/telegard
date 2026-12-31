@@ -198,7 +198,7 @@ var
   Level: Integer;
 begin
   InitPaths;
-  Config.versionid := $0301;
+  Config.versionid := 769;
   Config.bbsname := 'New BBS';
   Config.bbsphone := '000-000-0000';
   Config.bbslocation := 'City, State/Province';

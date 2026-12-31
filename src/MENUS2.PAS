@@ -39,7 +39,7 @@ begin
     nl;
     if ltime - lastnodechk >= Config.nodecheck then
       if checknodemsg(NodeNumber) then nl;
-    if autotime in menur.menuflags then lprintn($182);
+    if autotime in menur.menuflags then lprintn(386);
     lprompt(menur.prompt);
   end;
 end;

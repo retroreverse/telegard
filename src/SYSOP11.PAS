@@ -37,7 +37,7 @@ var
   Activity: NodeActivityRecord;
   Index: LongInt;
 begin
-  OpenFile(NodeActivityFile, $42, SizeOf(Activity));
+  OpenFile(NodeActivityFile, 66, SizeOf(Activity));
   if Config.MultiNode then Index := NodeNumber - 1
   else Index := 0;
   FillChar(Activity, SizeOf(Activity), 0);
@@ -59,7 +59,7 @@ var
   Today: LongInt;
   Minutes, Slot: Integer;
 begin
-  OpenFile(NodeActivityFile, $42, SizeOf(Activity));
+  OpenFile(NodeActivityFile, 66, SizeOf(Activity));
   if Config.MultiNode then Seek(NodeActivityFile, NodeNumber - 1)
   else Seek(NodeActivityFile, 0);
   Read(NodeActivityFile, Activity);
@@ -130,11 +130,11 @@ var
   Number: LongInt;
 begin
   UserName := '';
-  input(LangStr($6F2), UserName, 36, 3, 0);
+  input(LangStr(1778), UserName, 36, 3, 0);
   Number := finduser(UserName);
   if Number >= 0 then
   begin
-    OpenFile(UserFile, $42, SizeOf(UserRec));
+    OpenFile(UserFile, 66, SizeOf(UserRec));
     Seek(UserFile, CurrentUserNum);
     Write(UserFile, ThisUser);
     Seek(UserFile, Number);
@@ -149,7 +149,7 @@ begin
     newcomptables;
     readinmacros;
     update_node(NodeNumber, ThisUser.RealName, ThisUser.Name, ThisUser.Location,
-      LangStr($76D), -1, -1, ThisUser.userID);
+      LangStr(1901), -1, -1, ThisUser.userID);
   end;
 end;
 
@@ -167,7 +167,7 @@ var
   end;
   RecordData: HistoryRec;
 begin
-  lprintn($6F4);
+  lprintn(1780);
   Graphics := okansi or okavatar;
   for I := 1 to 24 do
   begin
@@ -175,7 +175,7 @@ begin
     Daily[I].Month := -1;
     Daily[I].Percent := 0;
   end;
-  OpenFile(HistoryFile, $40, SizeOf(RecordData));
+  OpenFile(HistoryFile, 64, SizeOf(RecordData));
   if FileSize(HistoryFile) < 24 then I := 25 - FileSize(HistoryFile)
   else
   begin
@@ -273,14 +273,14 @@ begin
   if Node = '' then Slot := NodeNumber - 1
   else Slot := value(Node) - 1;
   if (Slot < 0) or (not Config.MultiNode) then Slot := 0;
-  OpenFile(NodeActivityFile, $40, SizeOf(Activity));
+  OpenFile(NodeActivityFile, 64, SizeOf(Activity));
   Seek(NodeActivityFile, Slot);
   Read(NodeActivityFile, Activity);
   Close(NodeActivityFile);
   clearparams;
   setparam(1, unix2ufmt(Activity.Started));
   setparam(2, cstrl(Slot + 1));
-  lprintn($6F5);
+  lprintn(1781);
   sprint('`09     ' + aonoff(Graphics, #218, '.') +
     replicate(aonoff(Graphics, #196, '-'), 72) + aonoff(Graphics, #191, '.'));
   Days := (COMMON.ltime - Activity.Started) div 86400;
@@ -319,8 +319,8 @@ begin
   end;
   sprint('`09     ' + aonoff(Graphics, #192, '`') +
     replicate(aonoff(Graphics, #196, '-'), 72) + aonoff(Graphics, #217, ''''));
-  lprintn($6F7);
-  lprintn($6F8);
+  lprintn(1783);
+  lprintn(1784);
   sprompt('`0F               ' + aonoff(Graphics, #186, '['));
   for Day := 1 to 4 do
     for Slot := 1 to 4 do Plot(Day * 25 - 1);
@@ -329,7 +329,7 @@ begin
     sprompt(aonoff(Stamp.Dow = Day, '`8E', '`0E') +
       Copy(LangStr(Day + 46), 1, 3) + '  ');
   nl;
-  lpromptn($6F9);
+  lpromptn(1785);
   for Day := 0 to 6 do
   begin
     if DayMinutes[Day] > 1 then Percent := Round(DayMinutes[Day] / DayCount[Day] / 1440 * 100)
@@ -354,14 +354,14 @@ begin
   if Node = '' then Level := NodeNumber - 1
   else Level := value(Node) - 1;
   if (Level < 0) or (not Config.MultiNode) then Level := 0;
-  OpenFile(NodeActivityFile, $40, SizeOf(Activity));
+  OpenFile(NodeActivityFile, 64, SizeOf(Activity));
   Seek(NodeActivityFile, Level);
   Read(NodeActivityFile, Activity);
   Close(NodeActivityFile);
   clearparams;
   setparam(1, unix2ufmt(Activity.Started));
   setparam(2, cstrl(Level + 1));
-  lprintn($6FA);
+  lprintn(1786);
   Days := (COMMON.ltime - Activity.Started) div 86400;
   if Days = 0 then Days := 1;
   for I := 0 to 23 do
@@ -399,8 +399,8 @@ begin
   sprompt('`0F  0 `09' + aonoff(Graphics, #193, '+'));
   for I := 1 to 24 do sprompt(aonoff(Graphics, #196#205#205, '-=='));
   sprint(aonoff(Graphics, #196#217, '-'''));
-  lprintn($6FC);
-  lprintn($6FD);
+  lprintn(1788);
+  lprintn(1789);
 end;
 {$I-}
 
@@ -429,11 +429,11 @@ var
 begin
   Saved := pausemode;
   pausemode := 3;
-  OpenFile(HistoryFile, $40, SizeOf(RecordData));
+  OpenFile(HistoryFile, 64, SizeOf(RecordData));
   abort := False;
-  lprintacr(LangStr($703));
-  lprintacr(LangStr($704));
-  lprintacr(LangStr($705));
+  lprintacr(LangStr(1795));
+  lprintacr(LangStr(1796));
+  lprintacr(LangStr(1797));
   Index := FileSize(HistoryFile) - 1;
   while (Index >= 0) and (not abort) do
   begin
@@ -453,7 +453,7 @@ var
   RecordData: HistoryRec;
   Index: Integer;
 begin
-  OpenFile(HistoryFile, $42, SizeOf(RecordData));
+  OpenFile(HistoryFile, 66, SizeOf(RecordData));
   if FileSize(HistoryFile) = 0 then
   begin
     Close(HistoryFile);
@@ -504,17 +504,17 @@ var
   DaysAgo: Byte;
 begin
   repeat
-    lprintn($708);
+    lprintn(1800);
     dosdir(Config.LogsPath, 'SYSOP*.LOG', True);
     Selection := '';
-    inputmain(LangStr($709), Selection, ['0'..'9', LangChar($70A, 1)], 0, 3, 1, 0);
+    inputmain(LangStr(1801), Selection, ['0'..'9', LangChar(1802, 1)], 0, 3, 1, 0);
     DaysAgo := value(Selection);
     if (Selection <> '') and (Pos(LangChar($70A, 1), Selection) = 0) then
       if (DaysAgo >= 0) and (DaysAgo <= Config.BackSysOpLogs) then
       begin
         if DaysAgo = 0 then printfile(Config.LogsPath + 'sysop.log')
         else printfile(Config.LogsPath + 'sysop' + cstrl(DaysAgo) + '.log');
-        if PrintfOk then lprintn($70B)
+        if PrintfOk then lprintn(1803)
         else pausescr;
         if useron then
         begin

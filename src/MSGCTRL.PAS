@@ -203,7 +203,7 @@ begin
     begin
       FieldSize := Field^.DataLen + 8;
       Move(Header^.Subfields[Index + 8 + Field^.DataLen], Header^.Subfields[Index],
-        $1FA0 - Index - 8 - Field^.DataLen);
+        8096 - Index - 8 - Field^.DataLen);
       Dec(Header^.Header.SubfieldLen, FieldSize);
       Found := ID;
     end
@@ -236,7 +236,7 @@ begin
       if Pos(Prefix, Value) = 1 then
       begin
         FieldSize := Field^.DataLen + 8;
-        Move(Header^.Subfields[Index + FieldSize], Header^.Subfields[Index], $1FA0 - Index - FieldSize);
+        Move(Header^.Subfields[Index + FieldSize], Header^.Subfields[Index], 8096 - Index - FieldSize);
         Dec(Header^.Header.SubfieldLen, FieldSize);
         Found := ID;
       end;
