@@ -9,8 +9,8 @@ interface
 uses Common;
 
 var
-  AllowedNameChars: CharSet;
-  searchkey: String[71];
+  AllowedNameChars: CharSet;  { Allowed name chars in CUSER }
+  searchkey: String[71];  { Searchkey in CUSER }
 
 procedure cstuff(Field, Mode: Byte; SysopEdit: Boolean; var User: UserRec; UserNum: Integer);
 
@@ -29,12 +29,13 @@ uses
 const
   ProbeTimeout: LongInt = 6;
 
+{ Return Years after calling Unix2DT. }
 function ageuser(BirthDate: String): Byte;
 var
-  ReservedDate: String[8];
-  BirthDay, BirthMonth, BirthYear: Word;
-  Today: DateTimeRec;
-  Years: ShortInt;
+  ReservedDate: String[8];  { Reserved storage }
+  BirthDay, BirthMonth, BirthYear: Word;  { Birth day, birth month and birth year for ageuser }
+  Today: DateTimeRec;  { Working DateTimeRec record }
+  Years: ShortInt;  { Years for ageuser }
 begin
   Unix2DT(LTime, Today);
   BirthMonth := value(Copy(BirthDate, 1, 2));
@@ -48,18 +49,20 @@ begin
 end;
 
 
+{ Update Allowed during namechars. }
 procedure namechars(AllowHighBit: Boolean; var Allowed: CharSet);
 begin
   if AllowHighBit then Allowed := [#32..#58, #60..#125, #128..#254]
   else Allowed := [#32..#58, #60..#125];
 end;
 
+{ Access TRASHCAN.TXT. }
 function trashname(Name: String): Boolean;
 var
-  Reserved: Word;
-  Line, Search: String;
-  Trash: Text;
-  Wildcard, IsTrash: Boolean;
+  Reserved: Word;  { Reserved storage }
+  Line, Search: String;  { Line and search for trashname }
+  Trash: Text;  { File opened using Config.DataPath }
+  Wildcard, IsTrash: Boolean;  { Wildcard and is trash flag for trashname }
 begin
   IsTrash := True;
   Name := allcaps(Name);
@@ -91,11 +94,12 @@ begin
   trashname := not IsTrash;
 end;
 
+{ Update Rip and Avatar during detectemu. }
 procedure detectemu(var Rip, Avatar, Ansi: Boolean);
 var
-  Started: LongInt;
-  FirstColumn, SecondColumn: Integer;
-  Reply, AnsiEnd, RipEnd: String[10];
+  Started: LongInt;  { Started for detectemu }
+  FirstColumn, SecondColumn: Integer;  { First column and second column for detectemu }
+  Reply, AnsiEnd, RipEnd: String[10];  { Reply, ANSI end and rip end for detectemu }
   C: Char;
 begin
   Rip := False;
@@ -152,17 +156,19 @@ begin
   end;
 end;
 
+{ Update Attempts during cstuff. }
 procedure cstuff(Field, Mode: Byte; SysopEdit: Boolean; var User: UserRec; UserNum: Integer);
 var
-  Done: Boolean;
-  WaitKey: Char;
-  Reserved: Word;
-  Attempts: Byte;
+  Done: Boolean;  { Signals completion of the loop }
+  WaitKey: Char;  { Wait key for cstuff }
+  Reserved: Word;  { Reserved storage }
+  Attempts: Byte;  { Attempts for cstuff }
 
+  { Select country using lprintn. }
   procedure SelectCountry;
   var
-    Key: Char;
-    Reserved: Byte;
+    Key: Char;  { Key for SelectCountry }
+    Reserved: Byte;  { Reserved storage }
   begin
     CountryCode := Config.CountryInput;
     if CountryCode = 0 then
@@ -178,6 +184,7 @@ var
     Done := True;
   end;
 
+  { Call clearparams and setparam for cstuff. }
   function NameUnavailable(Name: String): Boolean;
   begin
     clearparams;
@@ -195,6 +202,7 @@ var
     end;
   end;
 
+  { Update Accepted and Name for cstuff. }
   procedure ConfirmPlainName(var Name: String; var Accepted: Boolean);
   begin
     Accepted := True;
@@ -215,10 +223,11 @@ var
     end;
   end;
 
+  { Set alias and update Answer. }
   procedure SetAlias;
   var
-    Answer: String[36];
-    UseIemsi: Boolean;
+    Answer: String[36];  { Answer from trim }
+    UseIemsi: Boolean;  { Use iemsi flag for SetAlias }
   begin
     Answer := '';
     if not Config.AllowAlias then
@@ -257,10 +266,11 @@ var
     User.Name := Answer;
   end;
 
+  { Set real name and update UseIemsi. }
   procedure SetRealName;
   var
-    Answer: String[36];
-    UseIemsi: Boolean;
+    Answer: String[36];  { Answer from trim }
+    UseIemsi: Boolean;  { Use iemsi flag for SetRealName }
   begin
     UseIemsi := (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi;
     if UseIemsi then Answer := IemsiSession.RealName
@@ -299,6 +309,7 @@ var
     end;
   end;
 
+  { Set street and update User.Street. }
   procedure SetStreet;
   begin
     if (not Config.MailAddress) and (Mode <> 3) then
@@ -316,10 +327,11 @@ var
     if Config.KillColor then User.Street := stripcolor(User.Street);
   end;
 
+  { Set location and update User.Location. }
   procedure SetLocation;
   var
-    City: String[30];
-    Region: String[2];
+    City: String[30];  { City from trim }
+    Region: String[2];  { Region for SetLocation }
   begin
     if Mode = 2 then SelectCountry;
     if (Mode = 3) or (CountryCode = 3) then
@@ -361,6 +373,7 @@ var
     Done := User.Location <> '';
   end;
 
+  { Set postal code and update User.PostalCode. }
   procedure SetPostalCode;
   begin
     if not Config.MailAddress and (Mode <> 3) then
@@ -382,9 +395,10 @@ var
     end;
   end;
 
+  { Set phone and update User.DataPh. }
   procedure SetPhone(Kind: Byte);
   var
-    PhoneFormat: Byte;
+    PhoneFormat: Byte;  { Phone format for SetPhone }
   begin
     if ((Kind = 1) and not Config.DataPh) or ((Kind = 2) and not Config.VoicePh) then
     begin
@@ -416,12 +430,14 @@ var
     end;
   end;
 
+  { Set password using lprintn. }
   procedure SetPassword(ShowIntro: Boolean);
   var
-    Generated: String[10];
-    Password, Confirm: String[20];
-    Key: Char;
+    Generated: String[10];  { Generated for SetPassword }
+    Password, Confirm: String[20];  { Password and confirm for SetPassword }
+    Key: Char;  { Key for SetPassword }
 
+    { Enter new password and update Generated. }
     procedure EnterNewPassword;
     begin
       if (Mode <> 1) or (Attempts <> 1) or (iemsiok = 0) or not Config.NewIemsi then
@@ -532,6 +548,7 @@ var
     end;
   end;
 
+  { Prompt for password change and update Attempts. }
   procedure PromptPasswordChange;
   begin
     nl;
@@ -543,6 +560,7 @@ var
     nl;
   end;
 
+  { Set birth date and update User.BirthDate. }
   procedure SetBirthDate;
   begin
     if (Mode <> 3) and not Config.DOB then
@@ -562,9 +580,10 @@ var
     Done := (Length(User.BirthDate) = 8) and (ageuser(User.BirthDate) > 3);
   end;
 
+  { Set gender using lpromptn. }
   procedure SetGender;
   var
-    Key: Char;
+    Key: Char;  { Key for SetGender }
   begin
     if not Config.Gender then
     begin
@@ -588,13 +607,14 @@ var
     else Done := False;
   end;
 
+  { Set notes and update Directory. }
   procedure SetNotes(Slot: Byte);
   var
-    NoteFile: Text;
-    Choices: array[1..30] of String[40];
-    Choice: Byte;
-    Directory: String[120];
-    Count, I: Integer;
+    NoteFile: Text;  { File opened using Directory }
+    Choices: array[1..30] of String[40];  { Choices table for SetNotes }
+    Choice: Byte;  { Index into Choices }
+    Directory: String[120];  { Directory for SetNotes }
+    Count, I: Integer;  { Count and i for SetNotes }
   begin
     if LangStr(244 + (Slot - 1) * 4) = '' then
     begin
@@ -655,6 +675,7 @@ var
     end;
   end;
 
+  { Set screen size and update User.LineLen. }
   procedure SetScreenSize;
   begin
     if Mode = 1 then
@@ -672,11 +693,13 @@ var
     Done := True;
   end;
 
+  { Prompt for graphics and update User.UGraphics. }
   procedure AskGraphics;
   var
-    Choice: Byte;
-    Rip, Avatar, Ansi: Boolean;
+    Choice: Byte;  { Selected option }
+    Rip, Avatar, Ansi: Boolean;  { Rip, avatar and ANSI flag for AskGraphics }
 
+    { Update Choice for AskGraphics. }
     procedure ReportGraphics(S: String; NewChoice: Byte);
     begin
       lprint(S);
@@ -728,6 +751,7 @@ var
     Done := True;
   end;
 
+  { Prompt for editor and update User.FSEType. }
   procedure AskEditor;
   begin
     if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
@@ -757,10 +781,11 @@ var
     end;
   end;
 
+  { Prompt for mail forwarding and update Answer. }
   procedure AskMailForwarding;
   var
-    Recipient: Integer;
-    Answer: String;
+    Recipient: Integer;  { Recipient from searchuser }
+    Answer: String;  { Answer for AskMailForwarding }
   begin
     lprintn(231);
     Answer := User.Mailbox;
@@ -780,6 +805,7 @@ var
     end;
   end;
 
+  { Set mailbox and update User.Mailbox. }
   procedure SetMailbox;
   begin
     if User.Mailbox = 'CLOSED' then
@@ -808,9 +834,10 @@ var
     Done := True;
   end;
 
+  { Set language and update User.Language. }
   procedure SetLanguage;
   var
-    Found: Boolean;
+    Found: Boolean;  { Indicates a matching entry }
   begin
     if (Mode = 1) and (Config.Language <> '') then
     begin
@@ -839,6 +866,7 @@ var
     SelectLanguage(Done, User, False);
   end;
 
+  { Prompt for date format and update User.DateFmt. }
   procedure AskDateFormat;
   begin
     if (Mode = 1) and (Config.DateFmt <> 0) then
@@ -860,6 +888,7 @@ var
     end;
   end;
 
+  { Prompt for pause using Exclude. }
   procedure AskPause;
   begin
     if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
@@ -887,6 +916,7 @@ var
     end;
   end;
 
+  { Prompt for clear messages using Exclude. }
   procedure AskClearMessages;
   begin
     if Mode <> 1 then nl;
@@ -905,6 +935,7 @@ var
     Done := True;
   end;
 
+  { Prompt for full line input using Exclude. }
   procedure AskFullLineInput;
   begin
     if Mode <> 1 then nl;
@@ -923,6 +954,7 @@ var
     Done := True;
   end;
 
+  { Prompt for hotkeys using Exclude. }
   procedure AskHotkeys;
   begin
     if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
@@ -950,6 +982,7 @@ var
     end;
   end;
 
+  { Prompt for expert mode using Include. }
   procedure AskExpertMode;
   begin
     if Mode <> 1 then nl;
@@ -958,10 +991,11 @@ var
     Done := True;
   end;
 
+  { Set protocol and update User.DefProtocol. }
   procedure SetProtocol;
   var
-    Keys: String;
-    Key: Char;
+    Keys: String;  { Keys for SetProtocol }
+    Key: Char;  { Key for SetProtocol }
   begin
     if (Mode = 1) and (Attempts = 1) and Boolean(iemsiok) and Config.NewIemsi then
       if Pos('ZMO', IemsiSession.Protocols) > 0 then
@@ -996,6 +1030,7 @@ var
       end;
   end;
 
+  { Set graphics and update User.UGraphics. }
   procedure SetGraphics(Choice: Byte);
   begin
     if (spd <> 'KB') and (value(spd) < Config.GraphicsBaud) then
@@ -1019,6 +1054,7 @@ var
     Done := True;
   end;
 
+  { Set editor and update User.FSEType. }
   procedure SetEditor(Choice: Byte);
   begin
     nl;
@@ -1033,6 +1069,7 @@ var
     Done := True;
   end;
 
+  { Set date format and update User.DateFmt. }
   procedure SetDateFormat(Choice: Byte);
   begin
     if Choice = 0 then Inc(User.DateFmt)
@@ -1046,6 +1083,7 @@ var
     Done := True;
   end;
 
+  { Set clear messages using Include. }
   procedure SetClearMessages(Choice: Byte);
   begin
     case Choice of
@@ -1059,6 +1097,7 @@ var
     Done := True;
   end;
 
+  { Set full line input using Include. }
   procedure SetFullLineInput(Choice: Byte);
   begin
     case Choice of
@@ -1072,6 +1111,7 @@ var
     Done := True;
   end;
 
+  { Set hotkeys using Include. }
   procedure SetHotkeys(Choice: Byte);
   begin
     case Choice of
@@ -1085,6 +1125,7 @@ var
     Done := True;
   end;
 
+  { Set hidden listing using Include. }
   procedure SetHiddenListing(Choice: Byte);
   begin
     case Choice of
@@ -1095,6 +1136,7 @@ var
     end;
   end;
 
+  { Set pause using Include. }
   procedure SetPause(Choice: Byte);
   begin
     case Choice of
@@ -1108,6 +1150,7 @@ var
     Done := True;
   end;
 
+  { Set novice using Include. }
   procedure SetNovice(Choice: Byte);
   begin
     case Choice of
@@ -1121,12 +1164,14 @@ var
     Done := True;
   end;
 
+  { Handle AcceptDefault using Done. }
   procedure AcceptDefault;
   begin
     nl;
     Done := True;
   end;
 
+  { Edit field. }
   procedure EditField(Selected, Choice: Byte);
   begin
     case Selected of

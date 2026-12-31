@@ -21,6 +21,7 @@ implementation
 uses Common, Crt, CUser, Fossil, Logon2, Script, Sysop3, Sysop11;
 
 
+{ Call lprompt and mln from twocol. }
 procedure twocol(LKey: Char; LText: String; LEnabled: Boolean;
   RKey: Char; RText: String; REnabled: Boolean);
 begin
@@ -32,12 +33,14 @@ begin
   nl;
 end;
 
+{ Compare the two phone numbers. }
 function samephone(Phone, OtherData, OtherVoice: String): Boolean;
 begin
   samephone := (((Phone = OtherData) or (Phone = OtherVoice)) and
     (Phone <> '000-000-0000') and (Phone <> '')) and (Phone <> 'N/A');
 end;
 
+{ Update HangUp and SavedUser during newuser. }
 procedure newuser;
 const
   { The retail reader uses these offsets in the 3.01 user record. }
@@ -47,10 +50,10 @@ const
 type
   TUserBytes = array[0..SizeOf(UserRec) - 1] of Byte;
 var
-  Key: Char;
+  Key: Char;  { Key for newuser }
   I: Integer;
-  SavedUser: UserRec;
-  Duplicate, Done: Boolean;
+  SavedUser: UserRec;  { Data read from UserFile }
+  Duplicate, Done: Boolean;  { Duplicate and done flag for newuser }
 begin
   RegisteringUser := True;
   sl1('`0C *** `0BNew User`0C ***');

@@ -18,9 +18,10 @@ implementation
 uses DOSFILE;
 
 
+{ Update src and dst during DosRename. }
 function DosRename(src, dst: String): Boolean;
 var
-  regs: Registers;
+  regs: Registers;  { Regs for DosRename }
 begin
   src := src + #0;
   dst := dst + #0;
@@ -33,10 +34,11 @@ begin
   DosRename := regs.flags and 1 = 0;
 end;
 
+{ Copy file time using Intr. }
 procedure CopyFileTime(src, dst: String);
 var
-  regs: Registers;
-  fdate, ftime, h: Word;
+  regs: Registers;  { Regs for CopyFileTime }
+  fdate, ftime, h: Word;  { Fdate, ftime and h for CopyFileTime }
 begin
   src := src + #0;
   dst := dst + #0;
@@ -68,13 +70,14 @@ begin
   Intr($21, regs);
 end;
 
+{ Copy file and update nospace. }
 procedure CopyFile(var ok, nospace: Boolean; show: Boolean; src, dst: String);
 var
-  fsize, blocks, free, pct, lastpct, total: LongInt;
-  buf: array[1..1024] of Byte;
-  numread, numwritten: Word;
-  f1, f2: file;
-  err: Boolean;
+  fsize, blocks, free, pct, lastpct, total: LongInt;  { Fsize through total for CopyFile }
+  buf: array[1..1024] of Byte;  { Data read from f1 }
+  numread, numwritten: Word;  { Numread and numwritten for CopyFile }
+  f1, f2: file;  { Binary file handle for CopyFile }
+  err: Boolean;  { Error flag for CopyFile }
 begin
   ok := True;
   nospace := False;
@@ -141,6 +144,7 @@ begin
   end;
 end;
 
+{ Move file and update nospace. }
 procedure MoveFile(var ok, nospace: Boolean; show: Boolean; src, dst: String);
 begin
   ok := True;

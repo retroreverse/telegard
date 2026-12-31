@@ -22,6 +22,7 @@ uses FILETEST, LOGON2;
 
 
 { Command i is visible/usable by the current user. }
+{ Update visible during oksecurity. }
 function oksecurity(i: Integer; var visible: Boolean): Boolean;
 begin
   oksecurity := False;
@@ -31,6 +32,7 @@ begin
 end;
 
 { Menu prompt. }
+{ Update lil during menuprompt. }
 procedure menuprompt;
 begin
   if not (nomenuprompt in menur.menuflags) then
@@ -45,6 +47,7 @@ begin
 end;
 
 { Menu titles. }
+{ Call lprintacr from dotitles. }
 procedure dotitles(done: Boolean);
 var
   i: Integer;
@@ -66,13 +69,15 @@ end;
 
 { Generic menu: mode 2 lists short descriptions in columns, otherwise long
   descriptions one per line. }
+{ Update abort and acsok during genericmenu. }
 procedure genericmenu(mode: Byte);
 var
-  cols: array[1..3] of Byte;
-  colwidth, ncols, cnt: Byte;
-  vis, acsok: Boolean;
+  cols: array[1..3] of Byte;  { Cols table for genericmenu }
+  colwidth, ncols, cnt: Byte;  { Colwidth, ncols and count for genericmenu }
+  vis, acsok: Boolean;  { Vis and acsok flag for genericmenu }
   i, p: Integer;
 
+  { Call Insert for genericmenu. }
   function fmt(keys, desc, s: astr; ok: Boolean): astr;
   begin
     p := Pos(allcaps(keys), allcaps(s));
@@ -86,6 +91,7 @@ var
     fmt := colorcode(cols[3]) + s;
   end;
 
+  { Advance the counter for genericmenu. }
   function field(s: String; n: Integer): String;
   var
     i, j: Integer;
@@ -105,6 +111,7 @@ var
     field := s;
   end;
 
+  { Set cols and update ncols. }
   procedure setcols(n: Byte);
   begin
     ncols := n;
@@ -121,6 +128,7 @@ var
       ncols := ThisUser.linelen div colwidth;
   end;
 
+  { Handle options using field and cols. }
   procedure options(s: String);
   var
     t: String;
@@ -187,6 +195,7 @@ end;
 
 { Menu help: the display file (help level 2) or tutorial file (level 3),
   trying the SL-specific name first; falls back to the generic menu. }
+{ Show thismenu and update inhelp. }
 procedure showthismenu;
 var
   s: String[25];

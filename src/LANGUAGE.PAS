@@ -16,10 +16,11 @@ implementation
 uses PROTLIST;
 
 
+{ Select language and update last. }
 procedure SelectLanguage(var done: Boolean; var u: UserRec; auto: Boolean);
 var
-  first, last, i, choice: Byte;
-  lang: LanguageRec;
+  first, last, i, choice: Byte;  { First, last, i and choice for SelectLanguage }
+  lang: LanguageRec;  { Data read from LangFile }
 begin
   OpenFile(LangFile, 64, SizeOf(LanguageRec));
   i := 0;
@@ -75,9 +76,10 @@ begin
   Close(LangFile);
 end;
 
+{ Load language using OpenFile. }
 procedure LoadLanguage(fn: String);
 var
-  f: file;
+  f: file;  { File opened using Config.langpath }
   w: Word;
 begin
   Assign(f, Config.langpath + fn + '.TGL');
@@ -87,9 +89,10 @@ begin
   Close(f);
 end;
 
+{ Initialize language and update ThisUser.language. }
 procedure InitLanguage(fn: String; noacs: Boolean);
 var
-  found: Boolean;
+  found: Boolean;  { Indicates a matching entry }
 begin
   clearparams;
   setparam(1, fn);

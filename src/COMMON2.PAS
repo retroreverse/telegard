@@ -1,3 +1,4 @@
+{ Window output and history retrieval. }
 unit Common2;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -35,9 +36,10 @@ uses
   WFCMENU, Common1, Crt, CUser, Doors, FileQue, Fossil, MailRead,
   Misc1, MiscX, ProtList, SysOp3;
 
+{ Write window text and update Last. }
 procedure WriteWindowText(S: String);
 var
-  Last, Index: Integer;
+  Last, Index: Integer;  { Last and index for WriteWindowText }
 begin
   Index := 1;
   Last := Length(S);
@@ -58,12 +60,14 @@ begin
   end;
 end;
 
+{ Write window text at using WriteWindowText. }
 procedure WriteWindowTextAt(X, Y: Integer; S: String);
 begin
   GotoXY(X, Y);
   WriteWindowText(S);
 end;
 
+{ Read history entry using OpenFile. }
 procedure ReadHistoryEntry(var Entry: HistoryRec; DaysAgo: Byte);
 begin
   FillChar(Entry, SizeOf(Entry), 0);
@@ -78,9 +82,10 @@ begin
   {$I-}
 end;
 
+{ Change logging mode using commandline. }
 procedure ChangeLoggingMode;
 var
-  Key: Char;
+  Key: Char;  { Key for ChangeLoggingMode }
 begin
   commandline(' Log options - [T]rap activity [C]hat buffering');
   Key := UpCase(GetKey);
@@ -120,12 +125,13 @@ begin
   commandline('');
 end;
 
+{ Update Opened and FileName during CaptureScreen. }
 procedure CaptureScreen;
 var
-  FileName: String[50];
-  CaptureFile: Text;
-  Opened: Boolean;
-  Key: Char;
+  FileName: String[50];  { File name for CaptureScreen }
+  CaptureFile: Text;  { File opened using FileName }
+  Opened: Boolean;  { Opened flag for CaptureScreen }
+  Key: Char;  { Key for CaptureScreen }
 begin
   Opened := False;
   FileName := '';
@@ -164,9 +170,10 @@ begin
   if not Opened then commandline(' Screen capture aborted.');
 end;
 
+{ Update Level during AdjustUserValidation. }
 procedure AdjustUserValidation;
 var
-  Level: Char;
+  Level: Char;  { Level for AdjustUserValidation }
 begin
   commandline(' Upgrade to which level? (A-Z) : ');
   Level := UpCase(GetKey);
@@ -185,9 +192,10 @@ begin
   else commandline(' Validation level not changed.');
 end;
 
+{ Update SavedPause and inchat during DecreaseUserTime. }
 procedure DecreaseUserTime(Minutes: Integer);
 var
-  SavedPause: Boolean;
+  SavedPause: Boolean;  { Saved pause flag for DecreaseUserTime }
 begin
   SavedPause := inchat;
   inchat := True;
@@ -198,9 +206,10 @@ begin
   inchat := SavedPause;
 end;
 
+{ Update SavedPause and inchat during IncreaseUserTime. }
 procedure IncreaseUserTime(Minutes: Integer);
 var
-  SavedPause: Boolean;
+  SavedPause: Boolean;  { Saved pause flag for IncreaseUserTime }
 begin
   SavedPause := inchat;
   inchat := True;
@@ -211,9 +220,10 @@ begin
   inchat := SavedPause;
 end;
 
+{ Display file to user using commandinput. }
 procedure DisplayFileToUser;
 var
-  FileName: String[50];
+  FileName: String[50];  { File name for DisplayFileToUser }
 begin
   commandinput(' Filename: ', FileName);
   if FileName <> '' then
@@ -229,10 +239,11 @@ begin
   end;
 end;
 
+{ Update buf and ChatRequested during SysOpKeys. }
 procedure SysOpKeys(Key: Char);
 var
-  UnusedFlag, SavedPause, SavedRemote, SavedOut, SavedDisplay: Boolean;
-  Index: Integer;
+  UnusedFlag, SavedPause, SavedRemote, SavedOut, SavedDisplay: Boolean;  { Reserved storage }
+  Index: Integer;  { Index into Macro }
 begin
   case Key of
     #$10:
@@ -430,6 +441,7 @@ begin
     end;
 end;
 
+{ Retrieve windysize. }
 function getwindysize(WindowType: Integer): Integer;
 begin
   case WindowType of
@@ -438,6 +450,7 @@ begin
   end;
 end;
 
+{ Restore user window using SetWindow. }
 procedure RestoreUserWindow;
 begin
   if cwindowon then
@@ -447,10 +460,11 @@ begin
       SetWindow(1, 1, 80, ScreenRows - getwindysize(SystemSettings.CurWindow));
 end;
 
+{ Update SavedX and SavedY during commandline. }
 procedure commandline(S: String);
 var
-  Row: Integer;
-  SavedX, SavedY, SavedAttr: Byte;
+  Row: Integer;  { Row from getwindysize }
+  SavedX, SavedY, SavedAttr: Byte;  { Saved x, saved y and saved attribute for commandline }
 begin
   if (not useron) and (not inwfcmenu) then Exit;
   SavedX := WhereX;
@@ -475,10 +489,11 @@ begin
   TextAttr := SavedAttr;
 end;
 
+{ Update SavedX and SavedY during commandinput. }
 procedure commandinput(Prompt: String; var Answer: String);
 var
-  Row: Integer;
-  SavedX, SavedY, SavedAttr: Byte;
+  Row: Integer;  { Row from getwindysize }
+  SavedX, SavedY, SavedAttr: Byte;  { Saved x, saved y and saved attribute for commandinput }
 begin
   SavedX := WhereX;
   SavedY := WhereY;
@@ -504,16 +519,18 @@ begin
   TextAttr := SavedAttr;
 end;
 
+{ Clear window row using ClrEol. }
 procedure ClearWindowRow(Row: Integer);
 begin
   GotoXY(1, Row);
   ClrEol;
 end;
 
+{ Update SystemSettings.CurWindow and SavedX during sclearwindow. }
 procedure sclearwindow;
 var
   Row: Integer;
-  SavedX, SavedY, SavedAttr: Byte;
+  SavedX, SavedY, SavedAttr: Byte;  { Saved x, saved y and saved attribute for sclearwindow }
 begin
   if (not cwindowon) or (not useron) or (not SystemSettings.WindowOn) then Exit;
   if (SystemSettings.CurWindow < 1) or (SystemSettings.CurWindow > 7) then SystemSettings.CurWindow := 1;
@@ -537,10 +554,11 @@ begin
   SetCursor(True);
 end;
 
+{ Update SavedX and SavedY during schangewindow. }
 procedure schangewindow(Redraw: Boolean; WindowType: Integer);
 var
-  Row, TopRow, BottomRow, ScrollRows: Integer;
-  SavedX, SavedY, SavedAttr: Byte;
+  Row, TopRow, BottomRow, ScrollRows: Integer;  { Row, top row, bottom row and scroll rows for schangewindow }
+  SavedX, SavedY, SavedAttr: Byte;  { Saved x, saved y and saved attribute for schangewindow }
 begin
   if ((not useron) and (not Redraw)) or (not SystemSettings.WindowOn) then Exit;
   SavedX := WhereX;
@@ -593,6 +611,7 @@ begin
   if SystemSettings.CurWindow = 1 then topscr;
 end;
 
+{ Set status window and update SystemSettings.WindowOn. }
 procedure SetStatusWindow(Show: Boolean; WindowType: Integer);
 begin
   if Show then
@@ -618,10 +637,11 @@ begin
   end;
 end;
 
+{ Restore console color and update SavedAttr. }
 procedure RestoreConsoleColor;
 var
-  SavedAttr: Byte;
-  SavedRemoteOutput: Boolean;
+  SavedAttr: Byte;  { Text attributes to restore }
+  SavedRemoteOutput: Boolean;  { Saved remote output flag for RestoreConsoleColor }
 begin
   if okansi then
   begin
@@ -633,6 +653,7 @@ begin
   end;
 end;
 
+{ Use Str for ratiostr. }
 function ratiostr(First, Second: LongInt): String;
 var
   UnusedLocal: LongInt; { original stack slot }
@@ -648,12 +669,13 @@ begin
   ratiostr := S;
 end;
 
+{ Update SystemSettings.CurWindow and SavedX during topscr. }
 procedure topscr;
 var
-  History: array[1..2] of HistoryRec;
+  History: array[1..2] of HistoryRec;  { Working array[1..2] of HistoryRec record }
   ReservedText1, ReservedText2: String; { original stack slots }
-  Row, ReservedIndex1, ReservedIndex2: Integer;
-  SavedX, SavedY, SavedAttr, ReservedByte, Height: Byte;
+  Row, ReservedIndex1, ReservedIndex2: Integer;  { Row, reserved index1 and reserved index2 for topscr }
+  SavedX, SavedY, SavedAttr, ReservedByte, Height: Byte;  { Saved x, saved y, saved attribute, reserved byte and height for topscr }
 begin
   if (CurrentUserNum = -1) or (not cwindowon) or (not useron) then Exit;
   if (SystemSettings.CurWindow < 1) or (SystemSettings.CurWindow > 7) then
@@ -824,9 +846,10 @@ begin
   SetCursor(True);
 end;
 
+{ Update Bottom during GotoWindowRow. }
 procedure GotoWindowRow(Column, FromBottom: Integer);
 var
-  Bottom: Integer;
+  Bottom: Integer;  { Bottom from getwindysize }
 begin
   if SystemSettings.IsTopWindow then
     Bottom := getwindysize(SystemSettings.CurWindow) - 1
@@ -836,10 +859,11 @@ begin
   GotoXY(Column, Bottom - FromBottom);
 end;
 
+{ Return the remaining session time. }
 procedure tleft;
 var
   UnusedLocals: array[1..24] of Byte; { original stack slots }
-  SavedX, SavedY, SavedAttr: Byte;
+  SavedX, SavedY, SavedAttr: Byte;  { Saved x, saved y and saved attribute for tleft }
 begin
   if ((CurrentUserNum > -1) and cwindowon and useron) and (topwin <> 6) and (topwin <> 7) then
   begin

@@ -30,10 +30,11 @@ implementation
 uses
   DEFIMPRT, Common3, MsgCtrl, Logon2, MsgBase, SysOp21, DosFile;
 
+{ Retrieve address using mln. }
 procedure getaddr(var Address: Byte);
 var
-  Row, Column: Byte;
-  Text: String[25];
+  Row, Column: Byte;  { Row and column for getaddr }
+  Text: String[25];  { Text for getaddr }
 begin
   nl;
   for Row := 1 to 5 do
@@ -54,9 +55,10 @@ begin
   ini('`09Enter network address (1-20): `1F', Address, 1, 20);
 end;
 
+{ Return Flags. }
 function MessageFlags(Area: MAreaRec): String;
 var
-  Flags: String[12];
+  Flags: String[12];  { Flags for MessageFlags }
 begin
   Flags := '';
   Flags := Flags + aonoff(mbrealname in Area.MStatus, 'R', '-');
@@ -73,6 +75,7 @@ begin
   MessageFlags := Flags;
 end;
 
+{ Evaluate MessageAreaType using Number and Area. }
 function MessageAreaType(Number: Integer; Area: MAreaRec): astr;
 begin
   if Number = 0 then
@@ -91,6 +94,7 @@ begin
     end;
 end;
 
+{ Evaluate msgformat using Format. }
 function msgformat(Format: Byte): String;
 begin
   case Format of
@@ -99,6 +103,7 @@ begin
   end;
 end;
 
+{ Scan type. }
 function scantype(Scan: Byte): String;
 begin
   case Scan of
@@ -108,6 +113,7 @@ begin
   end;
 end;
 
+{ Evaluate PostingType using Area and MBPost. }
 function PostingType(Area: MAreaRec): String;
 begin
   case Area.MBPost of
@@ -117,6 +123,7 @@ begin
   end;
 end;
 
+{ Insert message areas and update CurrentMsgArea.Name. }
 procedure InsertMessageAreas(Index, Count: Integer);
 var
   I: Integer;
@@ -170,6 +177,7 @@ begin
   end;
 end;
 
+{ Copy message area and update CurrentMsgArea.FileName. }
 procedure CopyMessageArea(Source, Destination: Integer);
 var
   I: Integer;
@@ -198,10 +206,11 @@ begin
   MessageAreasChanged := True;
 end;
 
+{ Delete message area and update MessageAreasChanged. }
 procedure DeleteMessageArea(Index: Integer);
 var
   I: Integer;
-  Area: MAreaRec;
+  Area: MAreaRec;  { Data read from MsgAreaFile }
 begin
   OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
   Seek(MsgAreaFile, Index);
@@ -233,10 +242,11 @@ begin
   end;
 end;
 
+{ Move message area and update Step. }
 procedure MoveMessageArea(Source, Destination: Integer);
 var
-  I, Step, Count: Integer;
-  SavedArea: MAreaRec;
+  I, Step, Count: Integer;  { I, step and count for MoveMessageArea }
+  SavedArea: MAreaRec;  { Data read from MsgAreaFile }
 begin
   OpenFile(MsgAreaFile, 18, SizeOf(MAreaRec));
   Seek(MsgAreaFile, Source);
@@ -264,11 +274,13 @@ begin
   MessageAreasChanged := True;
 end;
 
+{ Call pausemsg from FixedOptionNotice. }
 procedure FixedOptionNotice;
 begin
   pausemsg('Sorry, this option cannot be changed for this area.');
 end;
 
+{ Evaluate AreaNetworkAddress using CurrentMsgArea and Addr. }
 function AreaNetworkAddress: String;
 begin
   if (CurrentMsgArea.Addr = 0) and (CurrentMsgArea.MBType = 2) then
@@ -278,15 +290,16 @@ begin
       AreaNetworkAddress := addrstr(Zone, Net, Node, Point);
 end;
 
+{ Edit message area using OpenFile. }
 procedure EditMessageArea(Index: Word);
 var
   ReservedBeforeText: array[1..128] of Byte; { Original frame space. }
-  Text: String;
+  Text: String;  { Text for EditMessageArea }
   ReservedBeforePath: array[1..768] of Byte; { Original frame space. }
-  DefaultPath: String;
+  DefaultPath: String;  { Default path for EditMessageArea }
   ReservedBeforeKeys: array[1..4] of Byte; { Original frame space. }
-  ReservedKey: Byte;
-  Key, Choice: Char;
+  ReservedKey: Byte;  { Reserved storage }
+  Key, Choice: Char;  { Key and choice for EditMessageArea }
 begin
   Key := ' ';
   OpenFile(MsgAreaFile, 64, SizeOf(MAreaRec));
@@ -645,14 +658,15 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Access TGMAREA.NOW. }
 procedure boardedit;
 var
-  DisplayMode: Byte;
-  Key: Char;
-  SavedPause, Reserved: Byte;
-  First, Found: Integer;
-  Other, Index: Word;
-  Text: String;
+  DisplayMode: Byte;  { Display mode for boardedit }
+  Key: Char;  { Key for boardedit }
+  SavedPause, Reserved: Byte;  { Saved pause and reserved for boardedit }
+  First, Found: Integer;  { First and found for boardedit }
+  Other, Index: Word;  { Other and index for boardedit }
+  Text: String;  { Text from qstr }
 begin
   DisplayMode := 1;
   MessageAreasChanged := False;

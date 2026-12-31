@@ -44,17 +44,19 @@ implementation
 uses SCRIPT;
 
 var
-  savcy, savcx: Byte;
-  lastprompt: String;
+  savcy, savcx: Byte;  { Savcy and savcx }
+  lastprompt: String;  { Lastprompt in STRUTIL }
 
 
+{ Compute j + 1 for the caller. }
 function ParseAnsi(i: Integer; s: String): Integer;
 var
-  n, y, x, maxy, maxx, j: Integer;
+  n, y, x, maxy, maxx, j: Integer;  { N through j for ParseAnsi }
   c: Char;
-  seq: String;
-  attr: Byte;
+  seq: String;  { Seq for ParseAnsi }
+  attr: Byte;  { Attribute for ParseAnsi }
 
+  { Retrieve number. }
   procedure getnum(var n: Integer);
   begin
     if s[i] in ['0'..'9'] then n := 0 else n := 1;
@@ -146,17 +148,20 @@ begin
   ParseAnsi := j + 1;
 end;
 
+{ Call pr1 from avtcolor. }
 procedure avtcolor(b: Byte);
 begin
   pr1(#22#1 + chr(b and $7F));
   if (b and $80) <> 0 then pr1(#22#2);
 end;
 
+{ Update changed and curco during ansiattr. }
 procedure ansiattr(attr: Byte);
 var
   s: String;
-  changed: Boolean;
+  changed: Boolean;  { Tracks pending edits }
 
+  { Update changed for ansiattr. }
   procedure add(c: String);
   begin
     if (s[length(s)] <> ';') and (s[length(s)] <> '[') then s := s + ';';
@@ -182,9 +187,10 @@ begin
   pr1(s);
 end;
 
+{ Update lil and savattr during outkey. }
 procedure outkey(c: Char);
 var
-  old: Byte;
+  old: Byte;  { Old for outkey }
 begin
   case c of
     #7:
@@ -246,6 +252,7 @@ begin
   if wantout then write(c);
 end;
 
+{ Print acr using wkey. }
 procedure printacr(s: String);
 begin
   if not abort then
@@ -256,6 +263,7 @@ begin
   end;
 end;
 
+{ Center the supplied text within the available width. }
 procedure center(s: String);
 var
   j, i: Integer;
@@ -267,10 +275,11 @@ begin
   printacr(s);
 end;
 
+{ Print box and update sattr. }
 procedure printbox(s: String);
 var
-  junk, len, ind: Integer;
-  sattr: Byte;
+  junk, len, ind: Integer;  { Junk, length and ind for printbox }
+  sattr: Byte;  { Sattr for printbox }
 begin
   sattr := TextAttr;
   s := Copy(s, 4, 255);
@@ -292,24 +301,28 @@ begin
   setc(sattr);
 end;
 
+{ Evaluate okansi using ThisUser and ugraphics. }
 function okansi: Boolean;
 begin
   okansi := (ThisUser.ugraphics = 1) or (ThisUser.fallback = 1);
 end;
 
+{ Test the caller's AVATAR graphics setting. }
 function okavatar: Boolean;
 begin
   okavatar := (ThisUser.ugraphics = 2) or (ThisUser.fallback = 2);
 end;
 
+{ Start a new output line. }
 procedure nl;
 begin
   sprompt(#13#10);
 end;
 
+{ Write a caller prompt. }
 procedure sprompt(s: String);
 var
-  i, junk, len: Integer;
+  i, junk, len: Integer;  { I, junk and length for sprompt }
   c: Char;
   b: Byte;
   cs: String;
@@ -389,11 +402,13 @@ begin
   if trapping then write(trapfile, s);
 end;
 
+{ Send formatted text to the caller. }
 procedure sprint(s: String);
 begin
   sprompt(s + #13#10);
 end;
 
+{ Call printacr from print. }
 procedure print(s: String);
 begin
   if not abort then
@@ -402,6 +417,7 @@ begin
     else printacr(s);
 end;
 
+{ Pause output at the line boundary. }
 procedure nlpause;
 begin
   if not abort then
@@ -411,6 +427,7 @@ begin
   end;
 end;
 
+{ Update lastprompt during statline. }
 procedure statline(s: String);
 begin
   if s <> '' then
@@ -424,9 +441,10 @@ begin
     lastprompt := '';
 end;
 
+{ Evaluate keystr using colorcode and Copy. }
 function keystr(w, a: Byte; s: String): String;
 var
-  r: String;
+  r: String;  { Result of colorcode }
 begin
   case s[1] of
     #13: r := colorcode(a) + '<ENTER>`07:';
@@ -441,6 +459,7 @@ begin
   keystr := r;
 end;
 
+{ Show the prompt and wait for a key. }
 procedure keyprompt(w, a: Byte; s1, s2: String);
 begin
   sprompt(keystr(w, a, s1));
@@ -448,6 +467,7 @@ begin
   nl;
 end;
 
+{ Clear the display. }
 procedure cls;
 begin
   setc(7);
@@ -458,6 +478,7 @@ begin
   lil := 0;
 end;
 
+{ Display a prompt on the local console. }
 procedure lprompt(s: String);
 begin
   if s <> '' then
@@ -467,17 +488,19 @@ begin
     else sprompt(mci(s));
 end;
 
+{ Write a line to the local display. }
 procedure lprint(s: String);
 var
-  junk: Integer;
+  junk: Integer;  { Junk for lprint }
 begin
   if s = '' then Exit;
   if (s[1] = '$') or (s[1] = '@') then lprompt(s) else lprompt(s + #13#10);
 end;
 
+{ Write a line to the local display. }
 procedure lprintacr(s: String);
 var
-  junk: Integer;
+  junk: Integer;  { Junk for lprintacr }
 begin
   if s = '' then Exit;
   if (s[1] = '$') or (s[1] = '@') then lprompt(s)
@@ -489,11 +512,13 @@ begin
   end;
 end;
 
+{ Display a prompt on the local console. }
 procedure lpromptn(n: Word);
 begin
   lprompt(LangStr(n));
 end;
 
+{ Write a line to the local display. }
 procedure lprintn(n: Word);
 begin
   lprint(LangStr(n));

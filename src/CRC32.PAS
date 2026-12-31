@@ -1,3 +1,4 @@
+{ Incremental CRC-32 calculation. }
 unit CRC32;
 
 {$F+,O+}

@@ -24,16 +24,18 @@ implementation
 uses CUSER;
 
 
+{ Update today during withinday. }
 function withinday(t: LongInt): Boolean;
-var today: LongInt;
+var today: LongInt;  { Today for withinday }
 begin
   today := rtime;
   withinday := (t >= today) and (today + 86400 >= t);
 end;
 
+{ Check eventtime and update dt.dow. }
 function checkeventtime(i: Integer): Boolean;
-var ok: Boolean;
-    dt: datetimerec;
+var ok: Boolean;  { Result of intime }
+    dt: datetimerec;  { Working datetimerec record }
 begin
   ok := False;
   with Common.EventList^[i] do
@@ -56,9 +58,10 @@ begin
   checkeventtime := ok;
 end;
 
+{ Find the next scheduled event. }
 function nextevent(chat: Boolean): Integer;
 var i: Integer;
-    t, best: LongInt;
+    t, best: LongInt;  { T and best for nextevent }
     ok: Boolean;
 begin
   best := $7FFFFFFF;
@@ -80,6 +83,7 @@ begin
           end;
 end;
 
+{ Check the schedule for events due to run. }
 function checkevents(c: Char): Integer;
 var i: Integer;
 begin
@@ -93,9 +97,10 @@ begin
         end;
 end;
 
+{ Calculate the event time. }
 function eventtime(i: Integer): LongInt;
-var dt: datetimerec;
-    hh, mm: Word;
+var dt: datetimerec;  { Working datetimerec record }
+    hh, mm: Word;  { Hh and mm for eventtime }
     b: Boolean;
 begin
   with Common.EventList^[i] do begin
@@ -142,6 +147,7 @@ begin
   eventtime := dt2unix(dt);
 end;
 
+{ Evaluate eventwhen using Common and EventList. }
 function eventwhen(i: Integer): String;
 var t, d: LongInt;
 begin
@@ -155,15 +161,17 @@ begin
   end;
 end;
 
+{ Determine the scheduled start of the event. }
 function eventstart(i: Integer): String;
 begin
   with Common.EventList^[i] do
     eventstart := cstrl(exectime div 60) + ':' + zeropad(exectime mod 60, 2);
 end;
 
+{ Update now during eventleft. }
 function eventleft(i: Integer): String;
-var dt: datetimerec;
-    r, now: LongInt;
+var dt: datetimerec;  { Working datetimerec record }
+    r, now: LongInt;  { R and now for eventleft }
 begin
   getdatetime(dt);
   now := 60 * dt.hour + dt.min;

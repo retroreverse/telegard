@@ -39,6 +39,7 @@ uses
 type
   SquishNameBytes = array[0..255] of Char;
 
+{ Locate the directory containing the Squish base. }
 function SquishDirectory: String;
 begin
   if CurrentMsgArea.MsgPath <> '' then
@@ -47,6 +48,7 @@ begin
     SquishDirectory := Config.MsgPath;
 end;
 
+{ Update Path and FileName during SquishRename. }
 procedure SquishRename(Path, FileName: String);
 begin
   Path := SquishDirectory + Path;
@@ -58,9 +60,10 @@ begin
   movefile1(Path + '.MSI', FileName + '.MSI');
 end;
 
+{ Update Path and FileName during SquishMove. }
 procedure SquishMove(Path, FileName: String);
 var
-  Moved, NoSpace: Boolean;
+  Moved, NoSpace: Boolean;  { Moved and no space flag for SquishMove }
 begin
   if Path = '' then Path := Config.MsgPath;
   if FileName = '' then FileName := Config.MsgPath;
@@ -76,6 +79,7 @@ begin
   end;
 end;
 
+{ Remove the files belonging to the Squish base. }
 procedure SquishErase;
 begin
   kill(SquishDirectory + CurrentMsgArea.FileName + '.SQI');
@@ -85,10 +89,11 @@ begin
   kill(SquishDirectory + CurrentMsgArea.FileName + '.MSI');
 end;
 
+{ Update Hash and HighBits during SquishHash. }
 function SquishHash(var Name; Len: Byte): LongInt;
 var
-  Hash, HighBits: LongInt;
-  Index: Integer;
+  Hash, HighBits: LongInt;  { Hash and high bits for SquishHash }
+  Index: Integer;  { Index for SquishHash }
 begin
   Hash := 0;
   Index := 0;
@@ -108,6 +113,7 @@ begin
   SquishHash := Hash and $7FFFFFFF;
 end;
 
+{ Update lomsg and himsg during SquishGetRange. }
 procedure SquishGetRange;
 begin
   OpenFile(SquishDataFile, 64, 1);
@@ -117,10 +123,11 @@ begin
   Close(SquishDataFile);
 end;
 
+{ Update Locked and SquishBase.Len_SqBase during SquishOpen. }
 procedure SquishOpen(FileName: String);
 var
   WorkName: String; { Retained in the retail stack frame. }
-  Locked: Boolean;
+  Locked: Boolean;  { Locked flag for SquishOpen }
 begin
   Locked := False;
   Assign(SquishDataFile, SquishDirectory + FileName + '.SQD');
@@ -168,9 +175,10 @@ begin
   {$I-}
 end;
 
+{ Update Frame.NextMsg and Frame.PrevMsg during LinkSquishFrames. }
 procedure LinkSquishFrames(PrevFrame, NextFrame: LongInt);
 var
-  Frame: SqHdrRec;
+  Frame: SqHdrRec;  { Data read from SquishDataFile }
 begin
   {$I+}
   if PrevFrame <> 0 then
@@ -192,9 +200,10 @@ begin
   {$I-}
 end;
 
+{ Free squish frame and update Previous. }
 procedure FreeSquishFrame(var Offset: LongInt);
 var
-  Previous, Next: LongInt;
+  Previous, Next: LongInt;  { Previous and next for FreeSquishFrame }
 begin
   {$I+}
   Previous := SquishFrame.PrevMsg;
@@ -220,9 +229,10 @@ begin
   {$I-}
 end;
 
+{ Update Cursor and Offset during TakeSquishFrame. }
 procedure TakeSquishFrame(var Offset, Capacity: LongInt; TextLength: LongInt);
 var
-  Cursor: LongInt;
+  Cursor: LongInt;  { Record position for SquishDataFile }
 begin
   {$I+}
   Cursor := SquishBase.FreeFrame;
@@ -251,11 +261,12 @@ begin
   {$I-}
 end;
 
+{ Delete squish message and update Offset. }
 procedure DeleteSquishMessage(Msg: LongInt);
 var
-  Index: LongInt;
+  Index: LongInt;  { Record position for SquishIndexFile }
   Scratch: array[1..4] of Byte; { Retained in the retail stack frame. }
-  Offset: LongInt;
+  Offset: LongInt;  { Record position for SquishDataFile }
   Reserved: LongInt; { Retained in the retail stack frame. }
 begin
   OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
@@ -292,10 +303,11 @@ begin
   {$I-}
 end;
 
+{ Compute Middle + 1 for the caller. }
 function FindSquishUID(UniqueID, NumRecords: LongInt): LongInt;
 var
-  Entry: SqIndexRec;
-  Low, Middle, High: LongInt;
+  Entry: SqIndexRec;  { Data read from SquishIndexFile }
+  Low, Middle, High: LongInt;  { Low, middle and high for FindSquishUID }
 begin
   {$I+}
   Low := 0;
@@ -314,9 +326,10 @@ begin
   {$I-}
 end;
 
+{ Update LastRead and UserIndex during SquishFindLastRead. }
 procedure SquishFindLastRead;
 var
-  UserIndex, LastRead: LongInt;
+  UserIndex, LastRead: LongInt;  { User index and last read for SquishFindLastRead }
 begin
   OpenFile(SquishLastReadFile, 66, SizeOf(LongInt));
   {$I+}
@@ -345,9 +358,10 @@ begin
   {$I-}
 end;
 
+{ Update LastRead and SquishIndex.MsgID during SquishUpdateLastRead. }
 procedure SquishUpdateLastRead;
 var
-  LastRead: LongInt;
+  LastRead: LongInt;  { Data written to SquishLastReadFile }
 begin
   OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   {$I+}
@@ -380,10 +394,11 @@ begin
   {$I-}
 end;
 
+{ Update curmsg and ControlOffset during SquishReadHeader. }
 procedure SquishReadHeader(Msg: LongInt);
 var
-  Index, ControlOffset: LongInt;
-  ControlLine: String;
+  Index, ControlOffset: LongInt;  { Index and control offset for SquishReadHeader }
+  ControlLine: String;  { Control line for SquishReadHeader }
   Ch: Char;
 begin
   curmsg := -1;
@@ -467,6 +482,7 @@ begin
   {$I+} Close(SquishIndexFile); {$I-}
 end;
 
+{ Update msglen and curmsg during SquishReadMessage. }
 procedure SquishReadMessage(Msg: LongInt);
 begin
   SquishReadHeader(Msg);
@@ -491,11 +507,12 @@ begin
   end;
 end;
 
+{ Build squish header and update ControlLength. }
 procedure MakeSquishHeader(Header: PJamBuffer; var ControlLength: LongInt);
 var
   S: String;
-  Index: Word;
-  Field: PJamSubfield;
+  Index: Word;  { Index into Subfields }
+  Field: PJamSubfield;  { Field for MakeSquishHeader }
 begin
   Index := 1;
   ControlLength := 0;
@@ -549,12 +566,14 @@ begin
   Inc(ControlLength);
 end;
 
+{ Write squish control and update Written. }
 procedure WriteSquishControl(Header: PJamBuffer);
 var
-  Written, Index: LongInt;
-  Field: PJamSubfield;
+  Written, Index: LongInt;  { Written and index for WriteSquishControl }
+  Field: PJamSubfield;  { Field for WriteSquishControl }
   S: String;
 
+  { Write line using BlockWrite. }
   procedure WriteLine(Line: String);
   begin
     {$I+}
@@ -590,6 +609,7 @@ begin
   {$I-}
 end;
 
+{ Update Offset and SquishMessage.MsgID during SquishUpdateMessage. }
 procedure SquishUpdateMessage(Msg: LongInt);
 var
   Reserved, Offset, ControlLength: LongInt; { Reserved preserves the retail stack frame. }
@@ -633,10 +653,11 @@ begin
   end;
 end;
 
+{ Update Locked and Remaining during SquishMaxMsgs. }
 procedure SquishMaxMsgs(var First, Last: LongInt);
 var
-  Remaining, Limit: LongInt;
-  Locked: Boolean;
+  Remaining, Limit: LongInt;  { Remaining and limit for SquishMaxMsgs }
+  Locked: Boolean;  { Locked from flock }
 begin
   OpenFile(SquishDataFile, 66, 1);
   {$I+}
@@ -659,9 +680,10 @@ begin
   {$I-}
 end;
 
+{ Update PrevFrame and SquishIndex.MsgPtr during SquishAddMessage. }
 procedure SquishAddMessage(var ResultNum: LongInt);
 var
-  Offset, PrevFrame, Capacity, ControlLength, Index: LongInt;
+  Offset, PrevFrame, Capacity, ControlLength, Index: LongInt;  { Offset, previous frame, capacity, control length and index for SquishAddMessage }
 begin
   if msgbuf^[msglen] <> #0 then
   begin
@@ -736,11 +758,12 @@ begin
   ResultNum := Index + 1;
 end;
 
+{ Update MsgOffset and ParentOffset during SquishLinkReply. }
 procedure SquishLinkReply(Msg, Parent: LongInt);
 var
-  UniqueID: LongInt;
-  Reply: Integer;
-  MsgOffset, ParentOffset: LongInt;
+  UniqueID: LongInt;  { Unique ID for SquishLinkReply }
+  Reply: Integer;  { Index into Replies }
+  MsgOffset, ParentOffset: LongInt;  { Message offset and parent offset for SquishLinkReply }
 begin
   OpenFile(SquishDataFile, 66, 1);
   {$I+}
@@ -794,10 +817,11 @@ begin
   {$I-}
 end;
 
+{ Return Matches after calling OpenFile. }
 function SquishCountMessages(Low, High, Msg: LongInt; B: Boolean): LongInt;
 var
-  Index, Count: Integer;
-  Matches: LongInt;
+  Index, Count: Integer;  { Index and count for SquishCountMessages }
+  Matches: LongInt;  { Matches for SquishCountMessages }
 begin
   OpenFile(SquishIndexFile, 66, SizeOf(SquishIndex));
   {$I+}

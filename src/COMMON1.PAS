@@ -1,3 +1,4 @@
+{ Password checks, access tables and session utilities. }
 unit COMMON1;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -31,9 +32,10 @@ implementation
 uses
   COMMON2, Common3, Crt, Fossil, Dos, Doors;
 
+{ Check the supplied password. }
 function checkpw: Boolean;
 var
-  Password: String[20];
+  Password: String[20];  { Password for checkpw }
   SavedSL, SavedDSL: Integer; { retained from the 2.5 password check }
 begin
   checkpw := True;
@@ -48,11 +50,12 @@ begin
 end;
 
 { Successor to Telegard 2.5 NewCompTables, using on-disk area maps. }
+{ Access MAREAS.CMP and FAREAS.CMP. }
 procedure newcomptables;
 var
-  SavedMsgArea, SavedFileArea: Integer;
-  Entry: AreaMapEntry;
-  Area, Compact: Integer;
+  SavedMsgArea, SavedFileArea: Integer;  { Saved message area and saved file area for newcomptables }
+  Entry: AreaMapEntry;  { Data written to MessageAreaMap }
+  Area, Compact: Integer;  { Area and compact for newcomptables }
 begin
   Assign(MessageAreaMap, ConfigDir + '\MAREAS.CMP');
   {$I+}
@@ -121,9 +124,10 @@ begin
   {$I-}
 end;
 
+{ Access MAREAS.CMP. }
 function cmbase(ToCompact: Byte; Area: Integer): Integer;
 var
-  Entry: AreaMapEntry;
+  Entry: AreaMapEntry;  { Data read from MessageAreaMap }
 begin
   if not Config.CompressBases then cmbase := Area
   else
@@ -148,9 +152,10 @@ begin
   end;
 end;
 
+{ Access FAREAS.CMP. }
 function cfbase(ToCompact: Byte; Area: Integer): Integer;
 var
-  Entry: AreaMapEntry;
+  Entry: AreaMapEntry;  { Data read from FileAreaMap }
 begin
   if not Config.CompressBases then cfbase := Area
   else
@@ -175,11 +180,12 @@ begin
   end;
 end;
 
+{ Read prompt key and update Color. }
 procedure ReadPromptKey(Prompt: String; var Key: Char);
 var
-  Index, Width: Integer;
-  CursorCount: String[3];
-  Color: Byte;
+  Index, Width: Integer;  { Index and width for ReadPromptKey }
+  CursorCount: String[3];  { Cursor count from cstrl }
+  Color: Byte;  { Color for ReadPromptKey }
 begin
   NoSound;
   Color := curco;
@@ -225,17 +231,19 @@ begin
   if not HangUp then setc(Color);
 end;
 
+{ Wait for keyboard input. }
 procedure waitkey;
 var
-  Key: Char;
+  Key: Char;  { Key for waitkey }
 begin
   ReadPromptKey(LangStr($140), Key);
 end;
 
+{ Update Key and abort during moreprompt. }
 procedure moreprompt;
 var
-  Done: Boolean;
-  Key: Char;
+  Done: Boolean;  { Signals completion of the loop }
+  Key: Char;  { Key for moreprompt }
 begin
   repeat
     Done := True;
@@ -250,9 +258,10 @@ begin
   until Done or HangUp;
 end;
 
+{ Update WaitColor and Width during wait. }
 procedure wait(Show: Boolean);
 var
-  Index, Width: Integer;
+  Index, Width: Integer;  { Index and width for wait }
 begin
   if Show then
   begin
@@ -269,6 +278,7 @@ begin
   end;
 end;
 
+{ Initialize trapfile using TRAP.MSG. }
 procedure inittrapfile;
 begin
   if Config.GlobalTrap or (trapactivity in ThisUser.Status) then trapping := True
@@ -290,9 +300,10 @@ begin
   end;
 end;
 
+{ Update FileName and CapturingChat during ChatFile. }
 procedure ChatFile(Enable: Boolean);
 var
-  FileName: String[91];
+  FileName: String[91];  { File name for ChatFile }
   CR: Boolean;
 begin
   FileName := 'chat';
@@ -333,10 +344,11 @@ begin
   {$I-}
 end;
 
+{ Update Position and Key during local_input. }
 procedure local_input(var S: String; MaxLen: Integer);
 var
-  Position: Integer;
-  Key: Char;
+  Position: Integer;  { Index into S }
+  Key: Char;  { Key for local_input }
 begin
   Position := 1;
   {$I+}
@@ -373,9 +385,10 @@ begin
   {$I-}
 end;
 
+{ Update Key and buf during localinkey. }
 function localinkey: Char;
 var
-  Key: Char;
+  Key: Char;  { Key for localinkey }
 begin
   Key := #0;
   localinkey := #0;
@@ -406,10 +419,11 @@ begin
   else GiveTimeSlice;
 end;
 
+{ Read chat line and update Position. }
 procedure ReadChatLine(var S: String);
 var
-  Width, Index, Position, G, I, J: Integer;
-  Key: Char;
+  Width, Index, Position, G, I, J: Integer;  { Width through j for ReadChatLine }
+  Key: Char;  { Data written to trapfile }
 begin
   Position := 1;
   S := '';
@@ -500,12 +514,13 @@ begin
   nl;
 end;
 
+{ Update Started and ThisUser.Status during Chat. }
 procedure Chat;
 var
-  SavedTime, Started, Duration: LongInt;
-  LogText, Line: String;
-  DoorResult, Tone, SavedColumn: Integer;
-  SavedPrinting, SavedInput, SavedEcho: Boolean;
+  SavedTime, Started, Duration: LongInt;  { Saved time, started and duration for Chat }
+  LogText, Line: String;  { Log text and line for Chat }
+  DoorResult, Tone, SavedColumn: Integer;  { Door result, tone and saved column for Chat }
+  SavedPrinting, SavedInput, SavedEcho: Boolean;  { Saved printing, saved input and saved echo flag for Chat }
 begin
   NoSound;
   Started := ltime;
@@ -614,14 +629,15 @@ begin
   if CapturingChat then ChatFile(False);
 end;
 
+{ Update SavedColor and Started during sysopshell. }
 procedure sysopshell(AllowRemote: Boolean);
 var
-  Screen: array[0..8000] of Byte;
-  SavedX, SavedY: Integer;
-  Command, Directory: String;
-  Started: LongInt;
-  SavedMode, SavedPort, ErrorLevel: Integer;
-  SavedColor: Byte;
+  Screen: array[0..8000] of Byte;  { Screen table for sysopshell }
+  SavedX, SavedY: Integer;  { Saved x and saved y for sysopshell }
+  Command, Directory: String;  { Command and directory for sysopshell }
+  Started: LongInt;  { Started for sysopshell }
+  SavedMode, SavedPort, ErrorLevel: Integer;  { Saved mode, saved port and error level for sysopshell }
+  SavedColor: Byte;  { Saved color for sysopshell }
 begin
   SavedColor := curco;
   GetDir(0, Directory);
@@ -649,15 +665,16 @@ begin
   setc(SavedColor);
 end;
 
+{ Update Key and Code during exiterrorlevel. }
 procedure exiterrorlevel;
 var
-  Screen: array[0..8000] of Byte;
-  SavedX, SavedY: Integer;
-  Answer: String;
-  UsedTime: LongInt;
-  SavedCode, Code: Integer;
-  Key: Char;
-  RaiseError: Boolean;
+  Screen: array[0..8000] of Byte;  { Screen table for exiterrorlevel }
+  SavedX, SavedY: Integer;  { Saved x and saved y for exiterrorlevel }
+  Answer: String;  { Answer for exiterrorlevel }
+  UsedTime: LongInt;  { Used time for exiterrorlevel }
+  SavedCode, Code: Integer;  { Saved code and code for exiterrorlevel }
+  Key: Char;  { Key for exiterrorlevel }
+  RaiseError: Boolean;  { Raise error flag for exiterrorlevel }
 begin
   commandline(' Exit at Errorlevel ' + cstrl(exiterrors) + '? (A)bort, (O)ther or (Y)es : ');
   repeat Key := UpCase(GetKey) until Key in [#13, 'A', 'O', 'Y'];

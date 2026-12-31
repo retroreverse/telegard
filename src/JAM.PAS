@@ -1,3 +1,4 @@
+{ JAM message base file management. }
 unit JAM;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -7,12 +8,12 @@ interface
 uses Common;
 
 var
-  JamHeaderFile, JamTextFile, JamIndexFile: File;
-  JamLastReadFile: file of JamReadRec;
-  JamIndex: JamIndexRec;
-  JamLastRead: JamReadRec;
-  JamInfo: JamInfoRec;
-  JamReserve: array[1..8] of Byte;
+  JamHeaderFile, JamTextFile, JamIndexFile: File;  { Binary file handle }
+  JamLastReadFile: file of JamReadRec;  { File of JamReadRec records }
+  JamIndex: JamIndexRec;  { Working JamIndexRec record }
+  JamLastRead: JamReadRec;  { Working JamReadRec record }
+  JamInfo: JamInfoRec;  { Working JamInfoRec record }
+  JamReserve: array[1..8] of Byte;  { JAM reserve table }
 
 function JamDirectory: String;
 procedure JamGetRange;
@@ -36,6 +37,7 @@ implementation
 uses
   FILECOPY, MsgCtrl;
 
+{ Locate the directory containing the JAM base. }
 function JamDirectory: String;
 begin
   if CurrentMsgArea.MsgPath <> '' then
@@ -44,6 +46,7 @@ begin
     JamDirectory := Config.MsgPath;
 end;
 
+{ Update Path and FileName during JamRename. }
 procedure JamRename(Path, FileName: String);
 begin
   Path := JamDirectory + Path;
@@ -55,9 +58,10 @@ begin
   movefile1(Path + '.JHR', FileName + '.JHR');
 end;
 
+{ Update Path and FileName during JamMove. }
 procedure JamMove(Path, FileName: String);
 var
-  Moved, NoSpace: Boolean;
+  Moved, NoSpace: Boolean;  { Moved and no space flag for JamMove }
 begin
   if Path = '' then Path := Config.MsgPath;
   if FileName = '' then FileName := Config.MsgPath;
@@ -73,6 +77,7 @@ begin
   end;
 end;
 
+{ Remove the files belonging to the JAM base. }
 procedure JamErase;
 begin
   kill(JamDirectory + CurrentMsgArea.FileName + '.JDT');
@@ -82,6 +87,7 @@ begin
   kill(JamDirectory + CurrentMsgArea.FileName + '.MSI');
 end;
 
+{ Update lomsg and himsg during JamGetRange. }
 procedure JamGetRange;
 begin
   OpenFile(JamHeaderFile, 64, 1);
@@ -93,6 +99,7 @@ begin
   Close(JamHeaderFile);
 end;
 
+{ Update JamInfo.DateCreated and JamInfo.PasswordCRC during JamOpen. }
 procedure JamOpen(FileName: String);
 begin
   Assign(JamHeaderFile, JamDirectory + FileName + '.JHR');
@@ -142,10 +149,11 @@ begin
   {$I+} Close(MsgScanFile); {$I-}
 end;
 
+{ Update JamLastRead.UserID and JamLastRead.UserCRC during JamFindLastRead. }
 procedure JamFindLastRead;
 var
-  UserName: String[50];
-  Index, NameCRC: LongInt;
+  UserName: String[50];  { User name from lowcase }
+  Index, NameCRC: LongInt;  { Index and name CRC for JamFindLastRead }
 begin
   OpenFile(JamLastReadFile, 66, SizeOf(JamReadRec));
   {$I+}
@@ -178,9 +186,10 @@ begin
   {$I-}
 end;
 
+{ Update JamLastRead.UserID and JamLastRead.LastRead during JamUpdateLastRead. }
 procedure JamUpdateLastRead;
 var
-  SearchName: String[50];
+  SearchName: String[50];  { Search name for JamUpdateLastRead }
 begin
   OpenFile(JamLastReadFile, 66, SizeOf(JamReadRec));
   {$I+}
@@ -200,9 +209,10 @@ begin
   {$I-}
 end;
 
+{ Update curmsg during JamReadHeader. }
 procedure JamReadHeader(Msg: LongInt);
 var
-  FileName: String[105];
+  FileName: String[105];  { File name for JamReadHeader }
 begin
   OpenFile(JamIndexFile, 64, 1);
   {$I+} Seek(JamIndexFile, (Msg - JamInfo.BaseMsgNum) * SizeOf(JamIndexRec)); {$I-}
@@ -228,10 +238,11 @@ begin
   {$I+} Close(JamIndexFile); {$I-}
 end;
 
+{ Update msglen and curmsg during JamReadMessage. }
 procedure JamReadMessage(Msg: LongInt);
 var
-  FileName: String[105];
-  ReadCount: Word;
+  FileName: String[105];  { File name for JamReadMessage }
+  ReadCount: Word;  { Read count for JamReadMessage }
 begin
   JamReadHeader(Msg);
   if curmsg > -1 then
@@ -245,10 +256,11 @@ begin
   end;
 end;
 
+{ Update OldHeader and JamIndex.HdrOffset during RewriteJamMessage. }
 procedure RewriteJamMessage(Msg: LongInt; ActiveDelta: ShortInt);
 var
-  Recipient: String[100];
-  OldHeader: LongInt;
+  Recipient: String[100];  { Recipient for RewriteJamMessage }
+  OldHeader: LongInt;  { Record position for JamHeaderFile }
 begin
   OpenFile(JamHeaderFile, 66, 1);
   {$I+}
@@ -285,20 +297,23 @@ begin
   {$I-}
 end;
 
+{ Call RewriteJamMessage from JamRewriteHeader. }
 procedure JamRewriteHeader(Msg: LongInt);
 begin
   RewriteJamMessage(Msg, 0);
 end;
 
+{ Call RewriteJamMessage from JamUpdateMessage. }
 procedure JamUpdateMessage(Msg: LongInt);
 begin
   if 31 in mheader^.attr then RewriteJamMessage(Msg, -1)
   else RewriteJamMessage(Msg, 1);
 end;
 
+{ Access ECHOMAIL.JAM and NETMAIL.JAM. }
 procedure JamAddMessage(Msg: LongInt; var ResultNum: LongInt);
 var
-  Recipient: String[100];
+  Recipient: String[100];  { Recipient from lowcase }
 begin
   OpenFile(JamHeaderFile, 66, 1);
   {$I+}
@@ -339,6 +354,7 @@ begin
   {$I-}
 end;
 
+{ Call OpenFile and BlockRead from JamLinkReply. }
 procedure JamLinkReply(Msg, Parent: LongInt);
 var
   ReplyIndex: LongInt; { retained local in the retail stack frame }
@@ -415,11 +431,12 @@ begin
   {$I-}
 end;
 
+{ Count messages in the JAM base. }
 function JamCountMessages(Low, High, Msg: LongInt; B: Boolean): LongInt;
 var
   Index: Integer;
-  ReadCount: Integer;
-  Found: LongInt;
+  ReadCount: Integer;  { Read count for JamCountMessages }
+  Found: LongInt;  { Indicates a matching entry }
 begin
   OpenFile(JamIndexFile, 66, 1);
   {$I+}

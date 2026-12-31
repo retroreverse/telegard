@@ -21,6 +21,7 @@ implementation
 uses
   GROUPED, Common3, Sysop21;
 
+{ Evaluate dactiv using IsMonthly and cstrl. }
 function dactiv(LongForm: Boolean; Days: Byte; IsMonthly: Boolean): String;
 var
   S: String;
@@ -43,6 +44,7 @@ begin
   dactiv := S;
 end;
 
+{ Evaluate schedt using EventType and LongForm. }
 function schedt(LongForm: Boolean; EventType: Char): String;
 begin
   case EventType of
@@ -53,17 +55,19 @@ begin
   end;
 end;
 
+{ Evaluate availstr using Available. }
 function availstr(Available: Boolean; S: String): String;
 begin
   if Available then availstr := S
   else availstr := '`0EN/A';
 end;
 
+{ Update Key and Flags during eem. }
 procedure eem(Index: Integer);
 var
-  Key: Char;
+  Key: Char;  { Key for eem }
   S: String;
-  ErrorLevel: Byte;
+  ErrorLevel: Byte;  { Error level from value }
   I: Integer;
 begin
   Key := ' ';
@@ -189,11 +193,12 @@ begin
     end;
 end;
 
+{ Update Key and Desc during eventedit. }
 procedure eventedit;
 var
   I: Integer;
-  Destination, Index, Reserved: Byte;
-  Key: Char;
+  Destination, Index, Reserved: Byte;  { Destination, index and reserved for eventedit }
+  Key: Char;  { Key for eventedit }
   ReservedAfterKey: Byte; { Original frame slot. }
 begin
   Key := ' ';

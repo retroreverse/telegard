@@ -17,6 +17,7 @@ implementation
 uses BASECODE;
 
 
+{ Load protocol using OpenFile. }
 procedure LoadProtocol(c: Char);
 var
   i: Byte;
@@ -29,6 +30,7 @@ begin
   Close(ProtFile);
 end;
 
+{ Save protocol using OpenFile. }
 procedure SaveProtocol(c: Char);
 var
   i: Byte;
@@ -41,11 +43,12 @@ begin
   Close(ProtFile);
 end;
 
+{ Show protocols and update PrintfOk. }
 procedure ShowProtocols(ul, sel: Boolean; var keys: String);
 var
   c: Char;
   n: Byte;
-  anybatch, shown: Boolean;
+  anybatch, shown: Boolean;  { Anybatch and shown flag for ShowProtocols }
 begin
   nl;
   PrintfOk := True;

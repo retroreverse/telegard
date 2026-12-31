@@ -28,11 +28,12 @@ implementation
 uses GROUPS, MSGBASE;
 
 
+{ Show kludges and update Field. }
 procedure showkludges;
 var
   S: String;
-  Field: PJamSubfield;
-  Index: Word;
+  Field: PJamSubfield;  { Field for showkludges }
+  Index: Word;  { Index into Subfields }
 begin
   SetC(CurrentMsgArea.Kludge_Color);
   S := '';
@@ -57,15 +58,17 @@ begin
   end;
 end;
 
+{ Extract the message date. }
 function msgdate(P: Pointer): String;
 begin
   msgdate := etime(PMsgHdrRec(P)^.Date);
 end;
 
+{ Read the sender address. }
 function fromaddr(P: PJamBuffer): String;
 var
   S: String;
-  Zone, Net, Node, Point: Word;
+  Zone, Net, Node, Point: Word;  { Zone, net, node and point for fromaddr }
 begin
   S := getsubfield(0, P);
   if S = '' then
@@ -78,10 +81,11 @@ begin
   fromaddr := S;
 end;
 
+{ Read the destination address. }
 function toaddr(P: PJamBuffer): String;
 var
   S: String;
-  Zone, Net, Node, Point: Word;
+  Zone, Net, Node, Point: Word;  { Zone, net, node and point for toaddr }
 begin
   S := getsubfield(1, P);
   if S = '' then
@@ -94,6 +98,7 @@ begin
   toaddr := S;
 end;
 
+{ Extract the sender from the message. }
 function msgfrom(P: Pointer; B: Boolean): String;
 var
   S: String;
@@ -103,6 +108,7 @@ begin
   msgfrom := S;
 end;
 
+{ Extract the recipient from the message. }
 function msgto(P: Pointer; B: Boolean): String;
 var
   S: String;
@@ -116,16 +122,18 @@ begin
   msgto := S;
 end;
 
+{ Extract the message subject. }
 function msgsubj(P: Pointer): String;
 begin
   msgsubj := getsubfield(6, P);
 end;
 
+{ Show attach and update Line. }
 procedure showattach(P: PJamBuffer; List: Boolean; Width: Integer);
 var
-  S, Line: String;
-  Field: PJamSubfield;
-  ID, Count, Index: Word;
+  S, Line: String;  { S and line for showattach }
+  Field: PJamSubfield;  { Field for showattach }
+  ID, Count, Index: Word;  { ID, count and index for showattach }
 begin
   if jfileattach in P^.Header.Attribute then
   begin
@@ -157,14 +165,16 @@ begin
   end;
 end;
 
+{ Identify the subject prefix. }
 function subjprefix(S: String; B: Boolean): String;
 begin
   subjprefix := aonoff(B, LangStr(1027), LangStr(1028)) + S;
 end;
 
+{ Update Attr and Value during msgattrs. }
 function msgattrs(P: PJamBuffer): String;
 var
-  S, Value: String;
+  S, Value: String;  { S and value for msgattrs }
   Attr: JamMsgAttr;
 begin
   S := '';
@@ -177,14 +187,16 @@ begin
   msgattrs := S;
 end;
 
+{ Update abort and IsSender during outmessagetext. }
 function outmessagetext(P: PJamBuffer; Reserved, Exporting, Clear, KeepCount: Boolean): Boolean;
 var
   S: String;
-  IsSender, Deleted: Boolean;
+  IsSender, Deleted: Boolean;  { Is sender and deleted flag for outmessagetext }
 
+  { Export line using clearparams. }
   procedure ExportLine(Line: String);
   var
-    Error: Integer;
+    Error: Integer;  { Error status }
   begin
     if not Exporting then Exit;
     if stripcols then Line := StripColor(Line);
@@ -200,18 +212,20 @@ var
     end;
   end;
 
+  { Print body and update abort. }
   procedure PrintBody;
   var
     Index: LongInt;
-    Carry: String;
-    SavedPause: Byte;
-    HasEsc, ReservedFlag, EndedWithCR, LastWasBlank, Done: Boolean;
+    Carry: String;  { Carry for PrintBody }
+    SavedPause: Byte;  { Saved pause for PrintBody }
+    HasEsc, ReservedFlag, EndedWithCR, LastWasBlank, Done: Boolean;  { Has esc, reserved flag, ended with carriage-return, last was blank and done flag for PrintBody }
 
+    { Display line and update Color. }
     procedure DisplayLine(Line: String);
     var
-      Color: Integer;
+      Color: Integer;  { Color for DisplayLine }
       Unused: Byte;
-      Quoted: Boolean;
+      Quoted: Boolean;  { Quoted from isquote }
     begin
       Color := -1;
       if Copy(Line, 1, 3) = '`#(' then Quoted := False
@@ -244,12 +258,13 @@ var
       end;
     end;
 
+    { Read a line of text. }
     function ReadLine(var Posn: LongInt): String;
     var
-      TabColumn, SplitAt: Integer;
+      TabColumn, SplitAt: Integer;  { Tab column and split at for ReadLine }
       Ch: Char;
-      Line: String;
-      DoneLine: Boolean;
+      Line: String;  { Line from rtrim }
+      DoneLine: Boolean;  { Done line flag for ReadLine }
     begin
       Ch := #0;
       Line := Carry;

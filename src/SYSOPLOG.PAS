@@ -25,8 +25,9 @@ const
 
 implementation
 
+{ Print line. }
 procedure PrintLine(s: String);
-var f: Text;
+var f: Text;  { Text stream for PrintLine }
 begin
   case Config.printerport of
     1: Assign(f, 'LPT1');
@@ -39,8 +40,9 @@ begin
   InOutRes := 0;
 end;
 
+{ Write sys op log using SYSOP.LOG. }
 procedure WriteSysOpLog(s: String);
-var f: Text;
+var f: Text;  { File opened using ConfigDir }
 begin
   if (slogging) then begin
     Assign(f, ConfigDir + '\SYSOP.LOG');
@@ -55,8 +57,9 @@ end;
 
 {$I+}
 
+{ Write log header. }
 procedure WriteLogHeader(var f: Text; s: String);
-var l: Byte;
+var l: Byte;  { Size of s }
 begin
   l := Length(s);
   Writeln(f, '  _' + replicate('_', l) + '__');
@@ -66,9 +69,10 @@ begin
   Writeln(f, '');
 end;
 
+{ Open sys op log using SYSOP.LOG. }
 procedure OpenSysOpLog;
-var sysopf, sysopf1, f: Text;
-    sep: Boolean;
+var sysopf, sysopf1, f: Text;  { Text stream for OpenSysOpLog }
+    sep: Boolean;  { Sep flag for OpenSysOpLog }
     s: String;
 begin
   Assign(sysopf, Config.logspath + 'SYSOP.LOG');

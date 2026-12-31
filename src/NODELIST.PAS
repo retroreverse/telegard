@@ -24,12 +24,13 @@ uses
   Dos, Common, Common3, MsgCtrl, BBSUTIL;
 
 var
-  NodelistIndex: File;
-  NodelistData: File;
+  NodelistIndex: File;  { Binary file handle }
+  NodelistData: File;  { Binary file handle }
 
+{ Return Present. }
 function nlexists: Boolean;
 var
-  Present: Boolean;
+  Present: Boolean;  { Present flag for nlexists }
 begin
   Present := False;
   if NetworkSettings.nodepath <> '' then
@@ -38,9 +39,10 @@ begin
   nlexists := Present;
 end;
 
+{ Return Opened after calling OpenFile. }
 function nlopen: Boolean;
 var
-  Opened: Boolean;
+  Opened: Boolean;  { Opened flag for nlopen }
 begin
   Opened := nlexists;
   if Opened then
@@ -59,16 +61,18 @@ begin
   nlopen := Opened;
 end;
 
+{ Handle nlclose using FileRec and NodelistIndex. }
 procedure nlclose;
 begin
   if FileRec(NodelistIndex).Mode <> fmClosed then Close(NodelistIndex);
   if FileRec(NodelistData).Mode <> fmClosed then Close(NodelistData);
 end;
 
+{ Update NodelistZone and CurNet during nlfind. }
 function nlfind(Zone, Net, Node: Word): Boolean;
 var
-  FoundAt, I, NumRead, CurNet, CurNode: Integer;
-  Index: array[1..512] of NodeIndexRec;
+  FoundAt, I, NumRead, CurNet, CurNode: Integer;  { Found at, i, number read, current net and current node for nlfind }
+  Index: array[1..512] of NodeIndexRec;  { Data read from NodelistIndex }
 begin
   NodelistZone := 0;
   CurNet := 0;
@@ -125,6 +129,7 @@ begin
   nlfind := FoundAt <> -1;
 end;
 
+{ Update Part during nlpart. }
 procedure nlpart(var S: String; var Part: LongInt; Delimiter: Char);
 begin
   if Delimiter = '@' then S := S + '@';
@@ -136,6 +141,7 @@ begin
   end;
 end;
 
+{ Call nlpart from parsenode. }
 procedure parsenode(S: String; var Zone, Net, Node: LongInt);
 begin
   if Pos('.', S) > 0 then Delete(S, Pos('.', S), Length(S));
@@ -144,15 +150,17 @@ begin
   nlpart(S, Node, '@');
 end;
 
+{ Update Again and SavedPause during nlsearch. }
 procedure nlsearch(Query: TNodeQuery);
 var
-  Again, ProgressShown, NameSearch, Finished: Boolean;
-  NumRead, Percentage, Matches: Integer;
-  Index: array[1..512] of NodeIndexRec;
-  Records: array[1..16] of TGNodeDataRec;
-  J, I, Scanned, Total, Zone, Net, Node: LongInt;
-  SavedPause: Byte;
+  Again, ProgressShown, NameSearch, Finished: Boolean;  { Again, progress shown, name search and finished flag for nlsearch }
+  NumRead, Percentage, Matches: Integer;  { Number read, percentage and matches for nlsearch }
+  Index: array[1..512] of NodeIndexRec;  { Data read from NodelistIndex }
+  Records: array[1..16] of TGNodeDataRec;  { Data read from NodelistData }
+  J, I, Scanned, Total, Zone, Net, Node: LongInt;  { J through node for nlsearch }
+  SavedPause: Byte;  { Saved pause for nlsearch }
 
+  { Show record and update ProgressShown. }
   procedure ShowRecord;
   begin
     if ProgressShown then sprompt(^M);
@@ -167,6 +175,7 @@ var
     Inc(Matches);
   end;
 
+  { Show progress and update Percentage. }
   procedure ShowProgress;
   begin
     Percentage := Round(Scanned / Total * 100.0);
@@ -294,6 +303,7 @@ begin
   pausemode := SavedPause;
 end;
 
+{ Return the result of nlfind. }
 function nodeexists(Zone, Net, Node: Word): Boolean;
 begin
   nodeexists := nlfind(Zone, Net, Node);

@@ -1,3 +1,4 @@
+{ File descriptions and transfer tagging. }
 unit FileTag;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -27,22 +28,22 @@ function searchb(Name: String): Boolean;
 type
   TFileEditAction = procedure(var Entry: FBRec; var First, Changed: Boolean);
   FileListEntry = record
-    Name: String[12];
-    Area: Word;
+    Name: String[12];  { +0x00 Name in FileListEntry }
+    Area: Word;  { Area in FileListEntry }
   end;
 
 var
-  FileEditAction: TFileEditAction;
-  SortKey: Char;
-  ReverseSort: Boolean;
-  TargetArchive: Byte;
-  TargetExtension: String[3];
-  ArchiveOption: Boolean;
-  ArchiveOptionPad: Byte;
-  FileListOrdinal: Byte;
-  FileListCount: LongInt;
-  FileListEntries: array[1..99] of FileListEntry;
-  LeaveTagPrompt: Boolean;
+  FileEditAction: TFileEditAction;  { File edit action in FILETAG }
+  SortKey: Char;  { Sort key in FILETAG }
+  ReverseSort: Boolean;  { Reverse sort flag }
+  TargetArchive: Byte;  { Target archive in FILETAG }
+  TargetExtension: String[3];  { Target extension in FILETAG }
+  ArchiveOption: Boolean;  { Archive option flag }
+  ArchiveOptionPad: Byte;  { Archive option pad in FILETAG }
+  FileListOrdinal: Byte;  { File list ordinal in FILETAG }
+  FileListCount: LongInt;  { File list count in FILETAG }
+  FileListEntries: array[1..99] of FileListEntry;  { File list entries table }
+  LeaveTagPrompt: Boolean;  { Leave tag prompt flag }
 
 implementation
 
@@ -50,9 +51,10 @@ uses
   FILEEDIT, BBSUtil, FileUtil, FileQue, StrUtil, DosFile, Logon2, Common3,
   Crt, File1;
 
+{ Report the file status. }
 function fstatus(var Entry: FBRec): String;
 var
-  Status: String[50];
+  Status: String[50];  { Status from LangStr }
 begin
   if not (Validated in Entry.FileStatus) then
     Status := LangStr(573) + ' '
@@ -71,12 +73,13 @@ begin
   fstatus := Status;
 end;
 
+{ Print description and update SavedColor. }
 procedure printdesc(Prefix: Integer; var Entry: FBRec; var Description: FileDescription;
   Search: String);
 var
-  Index: Integer;
-  Line: String;
-  SavedColor: Byte;
+  Index: Integer;  { Index for printdesc }
+  Line: String;  { Line from mci }
+  SavedColor: Byte;  { Saved color for printdesc }
 begin
   SavedColor := CurCo;
   Index := 1;
@@ -98,12 +101,13 @@ begin
 end;
 
 {$I+}
+{ Check trash using ULTRASH.TXT. }
 procedure checktrash(Name: astr; var Allowed: Boolean);
 var
-  TrashFile: Text;
-  Mask: String[15];
-  Matches: Boolean;
-  Index: Integer;
+  TrashFile: Text;  { File opened using Config.DataPath }
+  Mask: String[15];  { Mask from align }
+  Matches: Boolean;  { Matches flag for checktrash }
+  Index: Integer;  { Index into Mask }
 begin
   Assign(TrashFile, Config.DataPath + 'ULTRASH.TXT');
   OpenFile(TrashFile, -1, 0);
@@ -136,9 +140,10 @@ end;
 
 {$I-}
 
+{ Return Allowed after calling lprintn. }
 function canupload(Name: astr): Boolean;
 var
-  Allowed: Boolean;
+  Allowed: Boolean;  { Allowed from searchb }
 begin
   Allowed := True;
   lprintn(671);
@@ -163,12 +168,14 @@ begin
   canupload := Allowed;
 end;
 
+{ Check the download size and points against caller limits. }
 function candownload(Entry: FBRec; Verbose: Boolean): Boolean;
 var
-  Rate, Seconds: LongInt;
-  Password: String;
-  Allowed, OverLimit: Boolean;
+  Rate, Seconds: LongInt;  { Rate and seconds for candownload }
+  Password: String;  { Password for candownload }
+  Allowed, OverLimit: Boolean;  { Allowed and over limit flag for candownload }
 
+  { Update Allowed for candownload. }
   procedure Reject(MessageID: Word);
   begin
     if Allowed then
@@ -272,10 +279,11 @@ begin
   candownload := Allowed;
 end;
 
+{ Add the selected file to the batch transfer queue. }
 procedure addtoqueue(var Entry: FBRec; var Description: FileDescription; Name: String;
   FreeRatio, ReadOnly: Boolean; Area: Integer);
 var
-  QueueEntry: QueueRec;
+  QueueEntry: QueueRec;  { Working QueueRec record }
 begin
   FillChar(QueueEntry, SizeOf(QueueEntry), 0);
   QueueEntry.FileName := Entry.FileName;
@@ -291,16 +299,18 @@ begin
   batchinsert(False, QueueEntry);
 end;
 
+{ Update SavedArea and Lil during fbaselist. }
 procedure fbaselist(Flag: Boolean);
 var
   ReservedLine1, ReservedLine2: String; { preserve the original frame }
-  SavedArea, Area, Displayed: Integer;
-  SavedMode: Byte;
-  HasAccess, HeaderPrinted: Boolean;
+  SavedArea, Area, Displayed: Integer;  { Saved area, area and displayed for fbaselist }
+  SavedMode: Byte;  { Saved mode for fbaselist }
+  HasAccess, HeaderPrinted: Boolean;  { Has access and header printed flag for fbaselist }
 
+  { Print headings and update Left. }
   procedure PrintHeadings(Wide, Scan: Boolean);
   var
-    Left, Right: String[50];
+    Left, Right: String[50];  { Left and right for PrintHeadings }
   begin
     Left := aonoff(Scan, LangStr(540), LangStr(543));
     Right := aonoff(Scan, LangStr(541), LangStr(544));
@@ -379,10 +389,11 @@ begin
   pausemode := SavedMode;
 end;
 
+{ Update PrintfOk and Title during fbaseheader. }
 procedure fbaseheader(Flag: Boolean);
 var
   ReservedWidth, TextWidth, Indent: Integer; { original local layout }
-  Title, Border: String;
+  Title, Border: String;  { Title and border for fbaseheader }
 begin
   if Flag then nlpause;
   if CurrentFileArea.InfoFile <> '' then
@@ -422,16 +433,17 @@ begin
 end;
 
 {$I+}
+{ Update Lil and SavedMode during fileprompt. }
 procedure fileprompt;
 var
-  Index, PromptWidth, SavedColor: Byte;
-  Key: Char;
-  SavedMode: Byte;
-  Answer: String[75];
-  Token: String[15];
-  Number, ErrorCode, Separator, Comma: Integer;
-  SavedArea: LongInt;
-  Action: Byte;
+  Index, PromptWidth, SavedColor: Byte;  { Index, prompt width and saved color for fileprompt }
+  Key: Char;  { Key for fileprompt }
+  SavedMode: Byte;  { Saved mode for fileprompt }
+  Answer: String[75];  { Answer from cstrl }
+  Token: String[15];  { Token for fileprompt }
+  Number, ErrorCode, Separator, Comma: Integer;  { Number, error code, separator and comma for fileprompt }
+  SavedArea: LongInt;  { Saved area for fileprompt }
+  Action: Byte;  { Action for fileprompt }
 begin
   Lil := 0;
   SavedMode := pausemode;
@@ -567,13 +579,14 @@ end;
 {$I-}
 
 {$I+}
+{ Return Allowed after calling clearparams. }
 function searchb(Name: String): Boolean;
 var
-  FirstDataRecord, Position, SavedArea: LongInt;
-  SameName, Allowed: Boolean;
-  FullName: String[12];
-  IndexFile: file of FileIdxRec;
-  Rec: FileIdxRec;
+  FirstDataRecord, Position, SavedArea: LongInt;  { First data record, position and saved area for searchb }
+  SameName, Allowed: Boolean;  { Same name and allowed flag for searchb }
+  FullName: String[12];  { Full name }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Rec: FileIdxRec;  { Data read from IndexFile }
 begin
   Position := 0;
   FullName := Name;
@@ -648,11 +661,12 @@ begin
 end;
 {$I-}
 
+{ Search the description for a match. }
 function descmatch(var Description: FileDescription; Filter: String): Boolean;
 var
-  Found: Boolean;
-  Line: String;
-  Index: Integer;
+  Found: Boolean;  { Indicates a matching entry }
+  Line: String;  { Line from allcaps }
+  Index: Integer;  { Index for descmatch }
 begin
   Found := False;
   Index := 1;
@@ -665,10 +679,11 @@ begin
   descmatch := Found;
 end;
 
+{ Return Matches. }
 function filematch(var Entry: FBRec; var Description: FileDescription; Filter, Extra: String;
   Mode: Byte): Boolean;
 var
-  Matches: Boolean;
+  Matches: Boolean;  { Matches from aacs }
 begin
   Matches := aacs(Config.SeeUnval) or (Validated in Entry.FileStatus);
   if Matches then
@@ -686,9 +701,10 @@ begin
   filematch := Matches;
 end;
 
+{ Print fline and update Listing. }
 procedure printfline(var Entry: FBRec; var Description: FileDescription; Name: String);
 var
-  Listing: String[125];
+  Listing: String[125];  { Listing from LangStr }
 begin
   clearparams;
   setparam(1, zeropad(FileListOrdinal, 2));
@@ -741,9 +757,10 @@ begin
     lprintacr(LangStr(529));
 end;
 
+{ Show file and update abort. }
 procedure showfile(var Entry: FBRec; var Description: FileDescription; Flag: Boolean);
 var
-  Indent: Integer;
+  Indent: Integer;  { Indent from lennmci }
 begin
   abort := False;
   sprint(aonoff(Flag, '`071. ', '') + LangStr(560) + Entry.FileName);

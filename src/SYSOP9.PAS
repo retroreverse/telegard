@@ -1,3 +1,4 @@
+{ Download board settings and file maintenance. }
 unit SYSOP9;
 
 {$A+,B+,F+,G-,I+,O+,R-,S-,V-}
@@ -11,7 +12,7 @@ const
     ('Invalid Drive', 'Floppy', 'Harddisk', 'CD-ROM', 'Network', 'Audio CD');
 
 var
-  FileAreasChanged: Boolean;
+  FileAreasChanged: Boolean;  { File areas changed flag }
 
 function flagstate(Area: FAreaRec): String;
 procedure killfbfiles;
@@ -27,9 +28,10 @@ implementation
 uses
   SYSOP6, FileUtil, Logon2, Common3, Sysop21, DosFile, FileCopy, ArcView;
 
+{ Return Flags. }
 function flagstate(Area: FAreaRec): String;
 var
-  Flags: String[4];
+  Flags: String[4];  { Flags for flagstate }
 begin
   Flags := '';
   if fbusegifspecs in Area.FStatus then Flags := Flags + 'G'
@@ -43,6 +45,7 @@ begin
   flagstate := Flags;
 end;
 
+{ Call kill from killfbfiles. }
 procedure killfbfiles;
 begin
   kill(fbpath + CurrentFileArea.FileName + '.FB');
@@ -50,11 +53,12 @@ begin
   kill(fbpath + CurrentFileArea.FileName + '.FSI');
 end;
 
+{ Access FILES.IDX. }
 procedure dlbei(Index, Count: Integer);
 var
   I: Integer;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
   Reserved: array[1..140] of Byte; { Original frame space. }
 begin
   if Count <> 0 then
@@ -110,11 +114,12 @@ begin
     FileAreasChanged := True;
   end;
 end;
+{ Access FILES.IDX. }
 procedure fbase_ins(Source, Destination: Integer);
 var
   I: Integer;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
 begin
   syslog('* Inserted new file area (copied)');
   OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
@@ -155,12 +160,13 @@ begin
   FileAreasChanged := True;
 end;
 
+{ Access FILES.IDX. }
 procedure dlbed(Index: Integer);
 var
   I: Integer;
-  Area: FAreaRec;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  Area: FAreaRec;  { Data read from FileAreaFile }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
 begin
   OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
   Seek(FileAreaFile, Index);
@@ -211,12 +217,13 @@ begin
   end;
 end;
 
+{ Access FILES.IDX. }
 procedure dlbep(Source, Destination: Integer);
 var
-  SavedArea: FAreaRec;
-  I, Step, Count: Integer;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  SavedArea: FAreaRec;  { Data read from FileAreaFile }
+  I, Step, Count: Integer;  { I, step and count for dlbep }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
   Reserved: array[1..140] of Byte; { Original frame space. }
 begin
   OpenFile(FileAreaFile, 18, SizeOf(FAreaRec));
@@ -272,13 +279,14 @@ begin
   FileAreasChanged := True;
 end;
 
+{ Update Key and OldPath during dlbem. }
 procedure dlbem(Index: Integer);
 var
   Reserved: Integer; { Original frame slot. }
-  Key, FlagKey: Char;
-  Name: String[8];
-  OldPath, NewPath: String;
-  OK, NoSpace: Boolean;
+  Key, FlagKey: Char;  { Key and flag key for dlbem }
+  Name: String[8];  { Name for dlbem }
+  OldPath, NewPath: String;  { Old path and new path for dlbem }
+  OK, NoSpace: Boolean;  { Ok and no space flag for dlbem }
 begin
   Key := ' ';
   OpenFile(FileAreaFile, 16, SizeOf(FAreaRec));
@@ -493,13 +501,14 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Access TGFAREA.NOW. }
 procedure dlboardedit;
 var
-  SavedPause, DisplayMode: Byte;
-  Key: Char;
+  SavedPause, DisplayMode: Byte;  { Saved pause and display mode for dlboardedit }
+  Key: Char;  { Key for dlboardedit }
   Reserved: Byte; { Original frame slot. }
-  First, Found, Other, Index: Integer;
-  Name: String[10];
+  First, Found, Other, Index: Integer;  { First, found, other and index for dlboardedit }
+  Name: String[10];  { Name for dlboardedit }
 begin
   DisplayMode := 1;
   FileAreasChanged := False;

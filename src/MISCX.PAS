@@ -1,3 +1,4 @@
+{ Daily maintenance, bulletins and BBS listings. }
 unit MISCX;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -21,15 +22,16 @@ uses
   MENUS2, Common3, FileUtil, Dos, TimeJunk, Misc1, Script;
 
 { The 2.5 logon1st rotation and summary now run separately from logon. }
+{ Access SYSOP.LOG and SYSOP1.LOG. }
 procedure DailyMaintenance;
 var
-  PreviousTime: LongInt;
-  Index, Start: Integer;
-  LogFile: Text;
-  Caller: LCallers;
-  SwapFile: SearchRec;
-  PackedTime: Dos.DateTime;
-  SwapTime: DateTimeRec;
+  PreviousTime: LongInt;  { Previous time for DailyMaintenance }
+  Index, Start: Integer;  { Index and start for DailyMaintenance }
+  LogFile: Text;  { File opened using Config.LogsPath }
+  Caller: LCallers;  { Data read from LastOnFile }
+  SwapFile: SearchRec;  { Working SearchRec record }
+  PackedTime: Dos.DateTime;  { Packed time for DailyMaintenance }
+  SwapTime: DateTimeRec;  { Working DateTimeRec record }
 begin
   OpenFile(HistoryFile, 18, SizeOf(HistoryRec));
   {$I+}
@@ -112,10 +114,11 @@ begin
   {$I-}
 end;
 
+{ Update Spec and MenuName during Bulletins. }
 procedure Bulletins(Spec: String);
 var
-  MenuName, Prefix, Choice: String;
-  MaxLen: Integer;
+  MenuName, Prefix, Choice: String;  { Menu name, prefix and choice for Bulletins }
+  MaxLen: Integer;  { Maximum permitted length }
 begin
   nl;
   if Spec = '' then
@@ -148,6 +151,7 @@ begin
     until (Choice = '') or HangUp;
 end;
 
+{ Show BBS listing using clearparams. }
 procedure ShowBBSListing(Listing: BBSListRec; Edit: Boolean);
 begin
   clearparams;
@@ -164,12 +168,13 @@ begin
   else lprintacr(LangStr(1741));
 end;
 
+{ List BBS and update abort. }
 procedure listbbs(Name: String);
 var
-  Listing: BBSListRec;
-  ListingFile: file of BBSListRec;
-  Edit: Boolean;
-  SavedPause: Byte;
+  Listing: BBSListRec;  { Data read from ListingFile }
+  ListingFile: file of BBSListRec;  { File opened using Config.DataPath }
+  Edit: Boolean;  { Edit from pynq }
+  SavedPause: Byte;  { Saved pause for listbbs }
 begin
   abort := False;
   Name := stripext(Name);
@@ -201,12 +206,14 @@ begin
   end;
 end;
 
+{ Strip tildes using Delete. }
 procedure StripTildes(var S: String);
 begin
   while Pos('~', S) > 0 do
     Delete(S, Pos('~', S), 1);
 end;
 
+{ Call StripTildes from CleanBBSListing. }
 procedure CleanBBSListing(var Listing: BBSListRec);
 begin
   StripTildes(Listing.Name);
@@ -216,12 +223,13 @@ begin
   StripTildes(Listing.Software);
 end;
 
+{ Edit BBS and update Name. }
 procedure editbbs(Name: String);
 var
-  Current, Edited: BBSListRec;
-  ListingFile: file of BBSListRec;
-  Found: Boolean;
-  Index: Integer;
+  Current, Edited: BBSListRec;  { Working BBSListRec record }
+  ListingFile: file of BBSListRec;  { File opened using Config.DataPath }
+  Found: Boolean;  { Indicates a matching entry }
+  Index: Integer;  { Record position for ListingFile }
 begin
   Name := stripext(Name);
   if Name = '' then Name := 'BBSLIST';
@@ -286,12 +294,13 @@ begin
   nl;
 end;
 
+{ Update Name and AddComment during abbs. }
 procedure abbs(Name: String);
 var
-  Current, Added: BBSListRec;
-  ListingFile: file of BBSListRec;
-  AddComment, UseOwnPhone, Duplicate: Boolean;
-  Comment: String;
+  Current, Added: BBSListRec;  { Working BBSListRec record }
+  ListingFile: file of BBSListRec;  { File opened using Config.DataPath }
+  AddComment, UseOwnPhone, Duplicate: Boolean;  { Add comment, use own phone and duplicate flag for abbs }
+  Comment: String;  { Comment for abbs }
 begin
   Name := stripext(Name);
   if Name = '' then Name := 'BBSLIST';

@@ -1,3 +1,4 @@
+{ Message composition and subject entry. }
 unit MAILWRIT;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -38,12 +39,12 @@ procedure killmsgtmp;
 
 type
   CopyRecipient = packed record
-    Name: String[36];
-    Address: String[25];
+    Name: String[36];  { +0x00 Name in CopyRecipient }
+    Address: String[25];  { +0x25 Address in CopyRecipient }
   end;
   CrossPostArea = packed record
-    DisplayNumber, AreaIndex: Integer;
-    Name: String[36];
+    DisplayNumber, AreaIndex: Integer;  { +0x00 Display number and area index in CrossPostArea }
+    Name: String[36];  { +0x04 Name in CrossPostArea }
   end;
 
 procedure EditCopyRecipients;
@@ -52,11 +53,11 @@ procedure AttachMessageFile;
 
 var
   { Public for DGROUP address matching. }
-  PendingEditorInput: String[50];
-  MessageTextLength: LongInt;
-  CrossPostCount, CopyRecipientCount: Byte;
-  CrossPostAreas: array[1..10] of CrossPostArea;
-  CopyRecipients: array[1..20] of CopyRecipient;
+  PendingEditorInput: String[50];  { Pending editor input in MAILWRIT }
+  MessageTextLength: LongInt;  { Message text length in MAILWRIT }
+  CrossPostCount, CopyRecipientCount: Byte;  { Cross post count and copy recipient count }
+  CrossPostAreas: array[1..10] of CrossPostArea;  { Cross post areas table }
+  CopyRecipients: array[1..20] of CopyRecipient;  { Copy recipients table }
 
 implementation
 
@@ -64,9 +65,10 @@ uses
   FILETAG, Common3, DosFile, MsgKludg, Logon2, Misc1, Nodelist, MsgBase,
   File1, FileUtil, FileCopy, ProtList, Crt, Dos, Doors;
 
+{ Compose a new message for the current base. }
 procedure newmsg(B: Boolean; var Ok: Boolean);
 var
-  ReplyID: String[50];
+  ReplyID: String[50];  { Reply ID from getsubfield }
 begin
   Ok := True;
   if Config.MinSpaceForPost > freek(exdrv(CurrentMsgArea.MsgPath)) then
@@ -106,11 +108,13 @@ begin
   end;
 end;
 
+{ Call clearparams and setparam from ptl. }
 procedure ptl(S: String; B: Boolean; var Ok: Boolean);
 
+  { Prompt for subject and update NodelistInputHelp. }
   procedure PromptSubject(Prompt: String);
   var
-    NewSubject: String;
+    NewSubject: String;  { New subject for PromptSubject }
   begin
     Ok := False;
     NodelistInputHelp := LangStr(1096);
@@ -150,9 +154,10 @@ begin
     setsubfield(6, S, msgptr);
 end;
 
+{ Check private and update Recipient. }
 procedure checkprivate(var Ok: Boolean);
 var
-  Recipient: String[120];
+  Recipient: String[120];  { Recipient from msgto }
 begin
   if not Ok then Exit;
   if CurrentMsgArea.MBPost <> 3 then Exit;
@@ -165,11 +170,13 @@ begin
     Exclude(PJamBuffer(msgptr)^.Header.Attribute, jprivate);
 end;
 
+{ Retrieve origin and update PostingAKA. }
 procedure getorigin;
 var
-  Address: String[120];
-  Zone, Net, Ignored: Word;
+  Address: String[120];  { Address from toaddr }
+  Zone, Net, Ignored: Word;  { Zone, net and ignored for getorigin }
 
+  { Update PostingAKA for getorigin. }
   procedure MatchAKA(Zone, Net: Word);
   var
     I: Integer;
@@ -183,6 +190,7 @@ var
         end;
   end;
 
+  { Compare network addresses. }
   procedure MatchAddress(Zone, Net: Word);
   var
     I: Integer;
@@ -221,6 +229,7 @@ begin
   end;
 end;
 
+{ Call setsubfield and getorigin from setfrom. }
 procedure setfrom(S: String);
 begin
   if edstat <> 9 then
@@ -232,16 +241,18 @@ begin
   getorigin;
 end;
 
+{ Update tostat and LookupAvailable during inputto. }
 procedure inputto(S: String; T: String; var Ok: Boolean);
 var
-  Interactive, AddressFound, LookupAvailable: Boolean;
-  Zone, Net, Node, Point: Word;
+  Interactive, AddressFound, LookupAvailable: Boolean;  { Interactive, address found and lookup available flag for inputto }
+  Zone, Net, Node, Point: Word;  { Zone, net, node and point for inputto }
 
+  { Update UserNum and MailRecipient for inputto. }
   procedure FollowMailbox(var Name: String);
   var
-    UserNum: LongInt;
-    Done: Boolean;
-    Hops: Byte;
+    UserNum: LongInt;  { Record position for UserFile }
+    Done: Boolean;  { Signals completion of the loop }
+    Hops: Byte;  { Hops for FollowMailbox }
   begin
     UserNum := searchuser(Name, False);
     if UserNum = CurrentUserNum then MailRecipient := ThisUser
@@ -306,12 +317,13 @@ var
       end;
   end;
 
+  { Prompt for recipient and update NodelistInputHelp. }
   procedure PromptRecipient(Prompt: String);
   var
-    Name: String[36];
-    Flags: Integer;
-    UserNum: LongInt;
-    Done: Boolean;
+    Name: String[36];  { Name from trim }
+    Flags: Integer;  { Flags for PromptRecipient }
+    UserNum: LongInt;  { Record position for UserFile }
+    Done: Boolean;  { Signals completion of the loop }
   begin
     repeat
       NodelistInputHelp := LangStr(1096);
@@ -362,9 +374,10 @@ var
     else if tostat <> 10 then Ok := True;
   end;
 
+  { Prompt for address and update NodelistInputHelp. }
   procedure PromptAddress(Prompt: String);
   var
-    Address: String[36];
+    Address: String[36];  { Address for PromptAddress }
     Reserved: String[53]; { preserves the original editor stack frame }
   begin
     Ok := False;
@@ -507,12 +520,14 @@ begin
     if T <> '' then setsubfield(1, T, msgptr);
 end;
 
+{ Update Rename and Name during doalias. }
 procedure doalias(Header: PJamBuffer; Action: Byte; Automatic: Boolean);
 var
-  Rename: Boolean;
-  Choice: Char;
-  Name: String[100];
+  Rename: Boolean;  { Rename from pynq }
+  Choice: Char;  { Selected option }
+  Name: String[100];  { Name from getkludge }
 
+  { Set name using addsubfield. }
   procedure SetName(NewName: String);
   begin
     addsubfield(2000, 'REALNAME: ' + getsubfield(2, Header), Header);
@@ -565,10 +580,11 @@ begin
   end;
 end;
 
+{ Update Anonymity and PrivatePost during doanon. }
 procedure doanon;
 var
-  Anonymity: Integer;
-  PrivatePost: Boolean;
+  Anonymity: Integer;  { Anonymity for doanon }
+  PrivatePost: Boolean;  { Private post flag for doanon }
 begin
   Anonymity := CurrentMsgArea.Anonymous;
   PrivatePost := jprivate in PJamBuffer(msgptr)^.Header.Attribute;
@@ -580,6 +596,7 @@ begin
   doalias(msgptr, Anonymity, False);
 end;
 
+{ Count lines. }
 procedure countlines(var Lines: Word);
 var
   I: Word;
@@ -590,6 +607,7 @@ begin
   if (msgbuf^[msglen] <> #13) and (msgbuf^[msglen] <> #141) then Inc(Lines);
 end;
 
+{ Retrieve linelen and update LineLength. }
 procedure getlinelen(StartAt: LongInt; var LineLength: LongInt);
 var
   I: Word;
@@ -603,9 +621,10 @@ begin
   end;
 end;
 
+{ Find line and update CurrentLine. }
 procedure findline(LineNumber: Integer; var StartAt, LineLength: LongInt);
 var
-  I, CurrentLine: Word;
+  I, CurrentLine: Word;  { I and current line for findline }
 begin
   I := 1;
   CurrentLine := 1;
@@ -622,9 +641,10 @@ begin
   getlinelen(StartAt, LineLength);
 end;
 
+{ Retrieve the text of the selected line. }
 function linetext(StartAt, LineLength: LongInt): String;
 var
-  Text: String;
+  Text: String;  { Text for linetext }
 begin
   Text := '';
   if StartAt > 0 then
@@ -635,14 +655,15 @@ begin
   linetext := Text;
 end;
 
+{ Update ReadAt and WriteAt during saveit. }
 procedure saveit(A, B: Boolean);
 var
-  BoxWidth, Indent, ReadAt, WriteAt, Last: Integer;
-  Stamp: LongInt;
-  Command: String[5];
-  Line: String;
+  BoxWidth, Indent, ReadAt, WriteAt, Last: Integer;  { Box width, indent, read at, write at and last for saveit }
+  Stamp: LongInt;  { Stamp for saveit }
+  Command: String[5];  { Command being processed }
+  Line: String;  { Line for saveit }
   Ch: Char;
-  Footer: String[120];
+  Footer: String[120];  { Footer from substitute }
 begin
   if (mbstrip in CurrentMsgArea.MStatus) or (mbstripcolour in CurrentMsgArea.MStatus) then
   begin
@@ -766,19 +787,21 @@ begin
   PJamBuffer(msgptr)^.Header.TextLen := msglen;
 end;
 
+{ Update Width and Position during doquote. }
 procedure doquote;
 var
-  F: Text;
+  F: Text;  { File opened using ConfigDir }
   UnusedCounter: LongInt; { original local slot }
-  Position, Width: LongInt;
+  Position, Width: LongInt;  { Position and width for doquote }
   UnusedFlag: Integer; { original local slot }
-  Sender, Carry: String;
-  Prefix: String[10];
-  Done, ParagraphEnd: Boolean;
+  Sender, Carry: String;  { Sender and carry for doquote }
+  Prefix: String[10];  { Prefix for doquote }
+  Done, ParagraphEnd: Boolean;  { Done and paragraph end flag for doquote }
 
+  { Build prefix and update Sender. }
   procedure MakePrefix;
   var
-    SpaceAt: Integer;
+    SpaceAt: Integer;  { Index into Sender }
   begin
     Sender := trim(msgfrom(mheader, False));
     if Sender = LangStr(1141) then Prefix := '"A"> '
@@ -802,6 +825,7 @@ var
     end;
   end;
 
+  { Update Line for doquote. }
   procedure FilterQuote(var Line: String);
   var
     I: Integer;
@@ -815,6 +839,7 @@ var
       end;
   end;
 
+  { Write quote and update Line. }
   procedure WriteQuote(Line: String);
   begin
     if iskludge(Line) then Exit;
@@ -823,12 +848,13 @@ var
     WriteLn(F, Line);
   end;
 
+  { Read quoted message text. }
   function ReadQuote(var Index: LongInt): String;
   var
-    ScanAt, WrapAt: Integer;
+    ScanAt, WrapAt: Integer;  { Scan at and wrap at for ReadQuote }
     Ch: Char;
-    Line: String;
-    Complete: Boolean;
+    Line: String;  { Line for ReadQuote }
+    Complete: Boolean;  { Complete flag for ReadQuote }
   begin
     Ch := #0;
     Line := Carry;
@@ -902,9 +928,10 @@ begin
   Close(F);
 end;
 
+{ Write msginf. }
 procedure writemsginf;
 var
-  F: Text;
+  F: Text;  { File opened using ConfigDir }
 begin
   Assign(F, ConfigDir + '\MSGINF');
   Rewrite(F);
@@ -917,18 +944,21 @@ begin
   Close(F);
 end;
 
+{ Call kill from killmsgtmp. }
 procedure killmsgtmp;
 begin
   kill(ConfigDir + '\MSGTMP');
   kill(ConfigDir + '\MSGINF');
 end;
 
+{ Edit orheader using lprint. }
 procedure editorheader(Width: Integer);
 begin
   lprint(mln(LangStr(1224), Width - 1 - lenn(LangStr(1225))) +
                  LangStr(1225));
 end;
 
+{ Check whether the message has any text. }
 function msgempty: Boolean;
 var
   I: LongInt;
@@ -946,11 +976,12 @@ begin
   end;
 end;
 
+{ Update WriteAt and ReadAt during stripkludges. }
 procedure stripkludges(KeepKludges: Boolean; ExtractSeenBy: Byte; Header: PJamBuffer);
 var
-  ReadAt, WriteAt, LineStart: LongInt;
+  ReadAt, WriteAt, LineStart: LongInt;  { Read at, write at and line start for stripkludges }
   Ch: Char;
-  Line: String;
+  Line: String;  { Line for stripkludges }
 begin
   WriteAt := 0;
   ReadAt := 1;
@@ -985,10 +1016,11 @@ begin
   msglen := WriteAt;
 end;
 
+{ Update OldLength during trimmsg. }
 procedure trimmsg;
 var
   C: Char;
-  OldLength: LongInt;
+  OldLength: LongInt;  { Old length for trimmsg }
 begin
   OldLength := msglen;
   while msglen > 0 do
@@ -1006,12 +1038,13 @@ begin
   end;
 end;
 
+{ Read msgfile and update SavedPauseMode. }
 procedure readmsgfile(FileName: String; A, B: Boolean; var Ok: Boolean; var FirstLine: Integer);
 var
-  F: Text;
-  Ch: Char;
-  Line: String;
-  SavedPauseMode: Byte;
+  F: Text;  { File opened using FileName }
+  Ch: Char;  { Data read from F }
+  Line: String;  { Line from mci }
+  SavedPauseMode: Byte;  { Saved pause mode for readmsgfile }
 begin
   SavedPauseMode := pausemode;
   pausemode := 0;
@@ -1037,13 +1070,14 @@ begin
   Ok := not msgempty;
 end;
 
+{ Edit copy recipients and update SavedName. }
 procedure EditCopyRecipients;
 var
-  SavedName, SavedAddress: String;
-  SavedField: Byte;
-  Done, RecipientOK: Boolean;
-  Index, ShiftIndex: Byte;
-  Key: Char;
+  SavedName, SavedAddress: String;  { Saved name and saved address for EditCopyRecipients }
+  SavedField: Byte;  { Saved field for EditCopyRecipients }
+  Done, RecipientOK: Boolean;  { Done and recipient ok flag for EditCopyRecipients }
+  Index, ShiftIndex: Byte;  { Index and shift index for EditCopyRecipients }
+  Key: Char;  { Key for EditCopyRecipients }
 begin
   SavedName := getsubfield(3, msgptr);
   SavedAddress := getsubfield(1, msgptr);
@@ -1091,11 +1125,12 @@ begin
   if SavedAddress <> '' then setsubfield(1, SavedAddress, msgptr);
 end;
 
+{ Edit cross post areas and update SavedArea. }
 procedure EditCrossPostAreas;
 var
-  Input: String[5];
-  Found, Done: Boolean;
-  SavedArea, Area, Index, ShiftIndex: Integer;
+  Input: String[5];  { Input for EditCrossPostAreas }
+  Found, Done: Boolean;  { Found and done flag for EditCrossPostAreas }
+  SavedArea, Area, Index, ShiftIndex: Integer;  { Saved area, area, index and shift index for EditCrossPostAreas }
 begin
   SavedArea := board;
   Done := False;
@@ -1148,16 +1183,17 @@ begin
   loadboard(SavedArea);
 end;
 
+{ Update Area and LocalFile during AttachMessageFile. }
 procedure AttachMessageFile;
 var
-  LocalFile, Attached, NoSpace: Boolean;
-  UploadPath: String[80];
-  Reserved1: Byte;
-  LogName: String[80];
-  Reserved2: Byte;
-  FileName: String[80];
-  ProtocolKey: Char;
-  Area: LongInt;
+  LocalFile, Attached, NoSpace: Boolean;  { Local file, attached and no space flag for AttachMessageFile }
+  UploadPath: String[80];  { Upload path for AttachMessageFile }
+  Reserved1: Byte;  { Reserved storage }
+  LogName: String[80];  { Log name from substitute }
+  Reserved2: Byte;  { Reserved storage }
+  FileName: String[80];  { File name from bslash }
+  ProtocolKey: Char;  { Protocol key for AttachMessageFile }
+  Area: LongInt;  { Index into CrossPostAreas }
 begin
   for Area := 1 to 10 do
     if CrossPostAreas[Area].AreaIndex <> -1 then
@@ -1250,23 +1286,25 @@ begin
   end;
 end;
 
+{ Update EditorDone and SaveRequested during inmsg. }
 procedure inmsg(Anon, B2, B3: Boolean; L: LongInt; var UserNum: LongInt; var Ok: Boolean); { $679D }
 var
-  SavedArea, I, J, LineCount, Column, ExitCode: Integer;
-  PostedMessage: LongInt;
-  Key: Char;
-  SoftBreak: String[2];
-  Line, OtherLine: String;
-  LineStart, LineSize: LongInt;
-  AllowCopies: Boolean;
-  EditorDone, SaveRequested, LineEditor, QuoteHeaderWritten: Boolean;
+  SavedArea, I, J, LineCount, Column, ExitCode: Integer;  { Saved area through exit code for inmsg }
+  PostedMessage: LongInt;  { Posted message for inmsg }
+  Key: Char;  { Key for inmsg }
+  SoftBreak: String[2];  { Soft break for inmsg }
+  Line, OtherLine: String;  { Line and other line for inmsg }
+  LineStart, LineSize: LongInt;  { Line start and line size for inmsg }
+  AllowCopies: Boolean;  { Allow copies flag for inmsg }
+  EditorDone, SaveRequested, LineEditor, QuoteHeaderWritten: Boolean;  { Editor done, save requested, line editor and quote header written flag for inmsg }
   Reserved: array[1..5] of Byte; { original local slots }
 
+  { Collect a replacement line from keyboard input. }
   procedure ReadReplacementLine(var Line: String);
   var
-    I, SpaceAt, Column: Integer;
-    Key: Char;
-    Done: Boolean;
+    I, SpaceAt, Column: Integer;  { I, space at and column for ReadReplacementLine }
+    Key: Char;  { Key for ReadReplacementLine }
+    Done: Boolean;  { Signals completion of the loop }
   begin
     Line := '';
     Column := 0;
@@ -1356,9 +1394,10 @@ var
     nl;
   end;
 
+  { Return Accepted after calling lpromptn. }
   function ConfirmAbort: Boolean;
   var
-    Accepted: Boolean;
+    Accepted: Boolean;  { Accepted from pynq }
   begin
     if Anon then
     begin
@@ -1373,11 +1412,12 @@ var
     end;
   end;
 
+  { Delete lines using findline. }
   procedure DeleteLines;
   var
-    Reserved: Word;
-    FirstLine, LastLine: Integer;
-    EndAt: LongInt;
+    Reserved: Word;  { Reserved storage }
+    FirstLine, LastLine: Integer;  { First line and last line for DeleteLines }
+    EndAt: LongInt;  { End at for DeleteLines }
   begin
     if LineCount = 1 then lprintn(1152)
     else if inuq(LangStr(1153), FirstLine, 1, LineCount - 1) then
@@ -1392,11 +1432,12 @@ var
     nl;
   end;
 
+  { Replace line text and update FindText. }
   procedure ReplaceLineText;
   var
-    Position, LineNumber: Integer;
-    Reserved: Word;
-    FindText, Replacement: String[61];
+    Position, LineNumber: Integer;  { Position and line number for ReplaceLineText }
+    Reserved: Word;  { Reserved storage }
+    FindText, Replacement: String[61];  { Find text and replacement for ReplaceLineText }
   begin
     FindText := '';
     Replacement := '';
@@ -1429,11 +1470,12 @@ var
     nl;
   end;
 
+  { Insert line using findline. }
   procedure InsertLine;
   var
-    Reserved1: Word;
-    LineNumber: Integer;
-    Reserved2: Word;
+    Reserved1: Word;  { Reserved storage }
+    LineNumber: Integer;  { Line number for InsertLine }
+    Reserved2: Word;  { Reserved storage }
   begin
     if LineCount = 1 then lprintn(1152)
     else if msglen >= 65535 then lprintn(1161)
@@ -1450,11 +1492,12 @@ var
     nl;
   end;
 
+  { List lines and update LineNumber. }
   procedure ListLines(TailCount: Integer; TailOnly: Boolean);
   var
-    LineNumber, StartAt, Count: LongInt;
-    Numbered: Boolean;
-    Color: Byte;
+    LineNumber, StartAt, Count: LongInt;  { Line number, start at and count for ListLines }
+    Numbered: Boolean;  { Numbered from pynq }
+    Color: Byte;  { Color for ListLines }
   begin
     LineNumber := 1;
     if TailOnly then
@@ -1489,17 +1532,19 @@ var
       end;
   end;
 
+  { Insert quote and update PageSize. }
   procedure InsertQuote;
   var
-    QuoteFile: Text;
+    QuoteFile: Text;  { File opened using ConfigDir }
     ReservedLine: String[118]; { original local slot }
-    Lines: array[1..9] of String[120];
-    Header, Footer: String[120];
-    I, First, Last, PageSize, LinesRead: Integer;
-    Choice: Char;
-    ReservedFlag: Boolean;
-    Done, ReadPage, EndOfQuote: Boolean;
+    Lines: array[1..9] of String[120];  { Lines table for InsertQuote }
+    Header, Footer: String[120];  { Header and footer for InsertQuote }
+    I, First, Last, PageSize, LinesRead: Integer;  { I, first, last, page size and lines read for InsertQuote }
+    Choice: Char;  { Selected option }
+    ReservedFlag: Boolean;  { Reserved storage }
+    Done, ReadPage, EndOfQuote: Boolean;  { Done, read page and end of quote flag for InsertQuote }
 
+    { Append quote line using addtext. }
     procedure AppendQuoteLine(S: String);
     begin
       if msglen <= 65535 then
@@ -1509,6 +1554,7 @@ var
       end;
     end;
 
+    { Append quote header and update QuoteHeaderWritten. }
     procedure AppendQuoteHeader;
     begin
       if not QuoteHeaderWritten then
@@ -1520,6 +1566,7 @@ var
       end;
     end;
 
+    { Read quote line number and update Answer. }
     procedure ReadQuoteLineNumber(Prompt: Word; var Answer: Integer; Default: Integer);
     begin
       lpromptn(Prompt);
@@ -1528,9 +1575,10 @@ var
       else Answer := Ord(Choice) - Ord('0');
     end;
 
+    { Return Expanded. }
     function ExpandQuoteLine(S: String): String;
     var
-      Expanded: String[120];
+      Expanded: String[120];  { Expanded from substitute }
     begin
       Expanded := S;
       Expanded := substitute(Expanded, '~QA', fromaddr(PJamBuffer(mheader)));
@@ -1674,10 +1722,11 @@ var
     end;
   end;
 
+  { Edit line using findline. }
   procedure EditLine;
   var
-    LineNumber: Integer;
-    LineBreak: Char;
+    LineNumber: Integer;  { Line number for EditLine }
+    LineBreak: Char;  { Line break for EditLine }
   begin
     if LineCount = 1 then lprintn(1152)
     else if inuq(LangStr(1173), LineNumber, 1, LineCount - 1) then
@@ -1695,6 +1744,7 @@ var
     nl;
   end;
 
+  { Return SaveRequested. }
   function ConfirmSave: Boolean;
   begin
     if msgempty then lprintn(1174)
@@ -1706,9 +1756,10 @@ var
     ConfirmSave := SaveRequested;
   end;
 
+  { Change recipient and update RecipientOK. }
   procedure ChangeRecipient;
   var
-    RecipientOK: Boolean;
+    RecipientOK: Boolean;  { Recipient ok flag for ChangeRecipient }
   begin
     if Anon then lpromptn(1148)
     else
@@ -1721,11 +1772,12 @@ var
     lprintn(1090);
   end;
 
+  { Import local file and update Line. }
   procedure ImportLocalFile;
   var
-    Reserved: Word;
-    Loaded: Boolean;
-    ReservedText: String;
+    Reserved: Word;  { Reserved storage }
+    Loaded: Boolean;  { Loaded flag for ImportLocalFile }
+    ReservedText: String;  { Reserved storage }
   begin
     Line := OtherLine;
     inputset(LangStr(1176), Line, 40,
@@ -1739,13 +1791,15 @@ var
     end;
   end;
 
+  { Edit netmail flags and update Prompt. }
   procedure EditNetmailFlags;
   var
-    Choice: Char;
-    Reserved: Byte;
+    Choice: Char;  { Selected option }
+    Reserved: Byte;  { Reserved storage }
     Prompt: Word;
-    Done: Boolean;
+    Done: Boolean;  { Signals completion of the loop }
 
+    { Call Exclude and Include for EditNetmailFlags. }
     procedure Toggle(Flag: JamMsgAttr);
     begin
       if Flag in PJamBuffer(msgptr)^.Header.Attribute then
@@ -1792,11 +1846,12 @@ var
     nl;
   end;
 
+  { Edit menu and update ReturnedToEntry. }
   procedure EditMenu;
   var
-    Reserved: Boolean;
-    Done, ReturnedToEntry: Boolean;
-    Choice: Char;
+    Reserved: Boolean;  { Reserved storage }
+    Done, ReturnedToEntry: Boolean;  { Done and returned to entry flag for EditMenu }
+    Choice: Char;  { Selected option }
     Prompt: Word;
   begin
     Done := False;
@@ -1859,14 +1914,15 @@ var
     end;
   end;
 
+  { Access MSG_UL.TXT in inmsg. }
   procedure SlashMenu;
   var
     Prompt: Integer;
-    ProtocolKey, Choice: Char;
-    Done, Uploaded: Boolean;
-    Search: SearchRec;
-    LogName, UploadName: String;
-    TransferTime: LongInt;
+    ProtocolKey, Choice: Char;  { Protocol key and choice for SlashMenu }
+    Done, Uploaded: Boolean;  { Done and uploaded flag for SlashMenu }
+    Search: SearchRec;  { Working SearchRec record }
+    LogName, UploadName: String;  { Log name and upload name for SlashMenu }
+    TransferTime: LongInt;  { Transfer time for SlashMenu }
   begin
     repeat
       Done := True;

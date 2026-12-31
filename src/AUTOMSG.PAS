@@ -18,9 +18,10 @@ uses EMAIL, MSGBASE, MAIL3, MAILWRIT, MSGCTRL, LOGON2;
 
 
 { readamsg }
+{ Read amsg using AUTOMSG.DAT. }
 procedure readamsg;
 var
-  filv: Text;
+  filv: Text;  { File opened using Config.datapath }
   s: astr;
   j: Integer;
 begin
@@ -59,12 +60,13 @@ begin
 end;
 
 { wamsg }
+{ Access AUTOMSG.DAT. }
 procedure wamsg(S: astr);
 var
-  filvar: Text;
-  maxlines, i, j: Integer;
-  am: array[1..30] of astr;
-  n: astr;
+  filvar: Text;  { File opened using Config.datapath }
+  maxlines, i, j: Integer;  { Maxlines, i and j for wamsg }
+  am: array[1..30] of astr;  { Am table for wamsg }
+  n: astr;  { N for wamsg }
   c: Char;
 begin
   for i := 1 to 30 do am[i] := '';
@@ -124,14 +126,15 @@ begin
 end;
 
 { Reply to the author of the auto-message by private mail. }
+{ Access AUTOMSG.DAT. }
 procedure replyamsg;
 var
-  f: Text;
+  f: Text;  { File opened using Config.datapath }
   s: String;
-  u: UserRec;
+  u: UserRec;  { Working UserRec record }
   s2: String;
-  usernum: LongInt;
-  saved: Integer;
+  usernum: LongInt;  { Usernum from searchuser }
+  saved: Integer;  { Saved for replyamsg }
   ok: Boolean;
 begin
   saved := board;

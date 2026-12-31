@@ -78,12 +78,13 @@ uses
 
 type
   THexWord = packed record
-    LowByte, HighByte: Byte;
+    LowByte, HighByte: Byte;  { +0x00 Low byte and high byte in THexWord }
   end;
   THexLong = packed record
-    LowWord, HighWord: Integer;
+    LowWord, HighWord: Integer;  { +0x00 Low word and high word in THexLong }
   end;
 
+{ Clear params. }
 procedure clearparams;
 var
   I: Integer;
@@ -91,20 +92,23 @@ begin
   for I := 1 to 12 do TextParameters[I] := '';
 end;
 
+{ Set param. }
 procedure setparam(Index: Integer; Value: String);
 begin
   TextParameters[Index] := Value;
 end;
 
+{ Translate the color selection to a display code. }
 function colorcode(Color: Byte): String;
 begin
   colorcode := '`' + HexByte(Color);
 end;
 
+{ Select a word from the input string. }
 function extractword(S: String; Index: Byte): String;
 var
-  WordText: String;
-  WordIndex, I: Integer;
+  WordText: String;  { Word text for extractword }
+  WordIndex, I: Integer;  { Word index and i for extractword }
 begin
   while Pos('  ', S) > 0 do Delete(S, Pos('  ', S), 1);
   S := ltrim(S);
@@ -117,19 +121,21 @@ begin
   extractword := WordText;
 end;
 
+{ Compute the CRC-32 of the supplied text. }
 function crc32str(S: String): LongInt;
 var
-  CRC: LongInt;
+  CRC: LongInt;  { CRC from UpdateCRC32 }
 begin
   CRC := -1;
   CRC := UpdateCRC32(CRC, S[1], Length(S));
   crc32str := CRC;
 end;
 
+{ Format a number for display. }
 function FormatNumber(Value: LongInt; Width: Byte): String;
 var
-  Digits, Formatted: String;
-  Index: Integer;
+  Digits, Formatted: String;  { Digits and formatted for FormatNumber }
+  Index: Integer;  { Index into Digits }
 begin
   Digits := cstrl(Value);
   Formatted := '';
@@ -144,40 +150,47 @@ begin
   FormatNumber := Formatted;
 end;
 
+{ Format one byte as hexadecimal. }
 function HexByte(Value: Byte): String;
 begin
   HexByte := HexDigits[Value shr 4] + HexDigits[Value and $0F];
 end;
 
+{ Format the integer as hexadecimal. }
 function hexint(Value: Integer): String;
 begin
   hexint := HexByte(THexWord(Value).HighByte) + HexByte(THexWord(Value).LowByte);
 end;
 
+{ Format a long integer as hexadecimal. }
 function hexlong(Value: LongInt): String;
 begin
   hexlong := hexint(THexLong(Value).HighWord) + hexint(THexLong(Value).LowWord);
 end;
 
+{ Test for an uppercase letter. }
 function isupper(C: Char): Boolean;
 begin
   isupper := C in ['A'..'Z'];
 end;
 
+{ Test for a decimal digit. }
 function isdigit(C: Char): Boolean;
 begin
   isdigit := C in ['0'..'9'];
 end;
 
+{ Test for an alphabetic character. }
 function isalpha(C: Char): Boolean;
 begin
   isalpha := C in ['A'..'Z', 'a'..'z', #128..#144, #147..#154, #160..#165];
 end;
 
+{ Update Blink and Color during colorname. }
 function colorname(Color: Byte): String;
 var
-  Blink: String;
-  Foreground, Background: Byte;
+  Blink: String;  { Blink from LangStr }
+  Foreground, Background: Byte;  { Foreground and background for colorname }
 begin
   if Color > 128 then
   begin
@@ -190,20 +203,22 @@ begin
   colorname := LangStr(Foreground + 20) + LangStr(36) + LangStr(Background + 20) + Blink;
 end;
 
+{ Update Digits during idstr. }
 function idstr(Value: LongInt): String;
 var
-  Digits: String;
+  Digits: String;  { Digits from RadixStr }
 begin
   Digits := RadixStr(Value, 36, 6);
   idstr := Copy(Digits, 1, 2) + '-' + Copy(Digits, 3, 4);
 end;
 
+{ Substitute the value associated with a single token. }
 function ExpandToken(Prefix, Code: Char): String;
 var
-  Text: String;
-  Stamp: LongInt;
+  Text: String;  { Text from cstrl }
+  Stamp: LongInt;  { Stamp from eventtime }
   I: Integer;
-  ReservedFlag, Unknown: Boolean;
+  ReservedFlag, Unknown: Boolean;  { Reserved storage }
 begin
   Text := '';
   Unknown := False;
@@ -517,13 +532,15 @@ begin
   ExpandToken := Text;
 end;
 
+{ Update Pass during mci. }
 function mci(S: String): String;
 var
   Pass: Integer;
-  ReplaceWith, ReplaceChar: Char;
-  LeftWidth, RightWidth, CenterWidth: Byte;
-  DateOnly, NoSpaces, Lower, Upper, Mixed, StripColors: Boolean;
+  ReplaceWith, ReplaceChar: Char;  { Replace with and replace character for mci }
+  LeftWidth, RightWidth, CenterWidth: Byte;  { Left width, right width and center width for mci }
+  DateOnly, NoSpaces, Lower, Upper, Mixed, StripColors: Boolean;  { Date only through strip colors flag for mci }
 
+  { Reset token options and update ReplaceWith. }
   procedure ResetTokenOptions;
   begin
     ReplaceWith := #0;
@@ -539,12 +556,13 @@ var
     NoSpaces := False;
   end;
 
+  { Expand pass and update TextLength. }
   procedure ExpandPass;
   var
-    I, TextLength: Integer;
-    Fill, Code: Char;
-    Digits: String[15];
-    Token, ResultText: String;
+    I, TextLength: Integer;  { I and text length for ExpandPass }
+    Fill, Code: Char;  { Fill and code for ExpandPass }
+    Digits: String[15];  { Digits for ExpandPass }
+    Token, ResultText: String;  { Token and result text for ExpandPass }
   begin
     ResultText := '';
     ResetTokenOptions;
@@ -624,9 +642,10 @@ begin
   mci := S;
 end;
 
+{ Return DisplayLength. }
 function lennmci(S: String): Integer;
 var
-  I, TextLength, DisplayLength: Integer;
+  I, TextLength, DisplayLength: Integer;  { I, text length and display length for lennmci }
 begin
   if (Pos('|', S) = 0) and (Pos('`', S) = 0) then
     DisplayLength := Length(S)
@@ -664,10 +683,11 @@ begin
   lennmci := DisplayLength;
 end;
 
+{ Parse the supplied text as a number. }
 function value(S: String): LongInt;
 var
-  ErrorAt: Integer;
-  Number: LongInt;
+  ErrorAt: Integer;  { Error at for value }
+  Number: LongInt;  { Number for value }
 begin
   Number := 0;
   if S <> '' then
@@ -678,17 +698,19 @@ begin
   value := Number;
 end;
 
+{ Format a long integer for display. }
 function cstrl(Value: LongInt): String;
 var
-  Text: String[16];
+  Text: String[16];  { Text for cstrl }
 begin
   Str(Value, Text);
   cstrl := Text;
 end;
 
+{ Pad the field on the left with zeroes. }
 function zeropad(Value, Width: LongInt): String;
 var
-  Text: String[16];
+  Text: String[16];  { Text for zeropad }
 begin
   Str(Value, Text);
   while Length(Text) < Width do Text := '0' + Text;
@@ -696,20 +718,23 @@ begin
   zeropad := Text;
 end;
 
+{ Left-align a decimal number in the requested width. }
 function mn(L, Width: LongInt): String;
 begin
   mn := mln(cstrl(L), Width);
 end;
 
+{ Right-align a decimal number in the requested width. }
 function mnr(L, Width: LongInt): String;
 begin
   mnr := mrn(cstrl(L), Width);
 end;
 
+{ Return ResultText. }
 function stripmci(S: String): String;
 var
-  ResultText: String;
-  I, UnusedIndex: Integer;
+  ResultText: String;  { Result text for stripmci }
+  I, UnusedIndex: Integer;  { I and unused index for stripmci }
 begin
   ResultText := '';
   I := 1;
@@ -757,6 +782,7 @@ begin
   stripmci := ResultText;
 end;
 
+{ Convert the string to uppercase. }
 function allcaps(S: String): String;
 var
   I: Integer;
@@ -765,12 +791,14 @@ begin
   allcaps := S;
 end;
 
+{ Convert one character to lowercase. }
 function tolower(C: Char): Char;
 begin
   if isupper(C) then tolower := Chr(Ord(C) + 32)
   else tolower := C;
 end;
 
+{ Convert the string to lowercase. }
 function lowcase(S: String): String;
 var
   I: Integer;
@@ -779,6 +807,7 @@ begin
   lowcase := S;
 end;
 
+{ Capitalize the supplied text. }
 function caps(S: String): String;
 var
   I: Integer;
@@ -792,9 +821,10 @@ begin
   caps := S;
 end;
 
+{ Remove embedded spaces. }
 function sqoutsp(S: String): String;
 var
-  ResultText: String;
+  ResultText: String;  { Result text for sqoutsp }
   I: Integer;
 begin
   ResultText := '';
@@ -804,15 +834,17 @@ begin
   sqoutsp := ResultText;
 end;
 
+{ Remove leading spaces. }
 function ltrim(S: String): String;
 var
-  Index: Integer;
+  Index: Integer;  { Index into S }
 begin
   Index := 1;
   while (Index <= Length(S)) and (S[Index] = ' ') do Inc(Index);
   ltrim := Copy(S, Index, 255);
 end;
 
+{ Pad or trim the right edge to fit the visible width. }
 function mln(S: String; Width: Integer): String;
 begin
   while lennmci(S) < Width do S := S + ' ';
@@ -820,6 +852,7 @@ begin
   mln := S;
 end;
 
+{ Remove trailing spaces. }
 function rtrim(S: String): String;
 var
   I: Integer;
@@ -833,6 +866,7 @@ begin
   rtrim := S;
 end;
 
+{ Pad or trim the left edge to fit the visible width. }
 function mrn(S: String; Width: Integer): String;
 begin
   while lennmci(S) < Width do S := ' ' + S;
@@ -840,6 +874,7 @@ begin
   mrn := S;
 end;
 
+{ Center the supplied text within the available width. }
 function centre(S: String; Width: Integer): String;
 var
   I: Integer;
@@ -849,16 +884,19 @@ begin
   centre := S;
 end;
 
+{ Remove surrounding spaces. }
 function trim(S: String): String;
 begin
   S := ltrim(S);
   trim := rtrim(S);
 end;
 
+{ Strip drive and directory prefixes to leave the file name. }
 function stripname(S: String): String;
 var
-  Delimiter: Integer;
+  Delimiter: Integer;  { Delimiter for stripname }
 
+  { Locate the drive separator or a slash in the remaining path. }
   function FindDelimiter: Integer;
   begin
     Delimiter := Pos(':', S);
@@ -872,10 +910,11 @@ begin
   stripname := S;
 end;
 
+{ Replace matching text in the supplied string. }
 function substitute(S, Find, Repl: String): String;
 var
-  Position: Integer;
-  ResultText: String;
+  Position: Integer;  { Position for substitute }
+  ResultText: String;  { Result text for substitute }
 begin
   ResultText := '';
   Position := Pos(Find, S);
@@ -888,6 +927,7 @@ begin
   substitute := ResultText + S;
 end;
 
+{ Choose between the two labels according to the switch. }
 function aonoff(Condition: Boolean; YesText, NoText: String): String;
 begin
   if Condition then
@@ -896,24 +936,28 @@ begin
     aonoff := NoText;
 end;
 
+{ Render a Boolean setting as an on or off label. }
 function onoff(Value: Boolean): String;
 begin
   if Value then onoff := LangStr(4)
   else onoff := LangStr(5);
 end;
 
+{ Format a yes or no response. }
 function syn(Value: Boolean): String;
 begin
   if Value then syn := LangStr(1)
   else syn := LangStr(2);
 end;
 
+{ Format a yes or no response. }
 function yesno(Value: Boolean): String;
 begin
   if Value then yesno := LangStr(13)
   else yesno := LangStr(14);
 end;
 
+{ Evaluate verline using Mode and DecodeName. }
 function verline(Mode: Word): String;
 begin
   if Mode = 1 then
@@ -925,6 +969,7 @@ begin
   else verline := '';
 end;
 
+{ Return the result of LangStr. }
 function timerange(StartTime, EndTime: Word): String;
 begin
   if StartTime <> EndTime then
@@ -933,10 +978,11 @@ begin
   else timerange := LangStr(6);
 end;
 
+{ Format the access requirements as flags. }
 function arflags(var Flags: ACRqs): String;
 var
   C: Char;
-  Display: String[26];
+  Display: String[26];  { Display for arflags }
 begin
   Display := '';
   for C := 'A' to 'Z' do
@@ -945,10 +991,11 @@ begin
   arflags := Display;
 end;
 
+{ Format the account flags for display. }
 function acflags(var Flags: UFlags): String;
 var
   Flag: UFlag;
-  Display: String[20];
+  Display: String[20];  { Display for acflags }
 begin
   Display := '';
   for Flag := rlogon to rpostecho do
@@ -961,9 +1008,10 @@ begin
   acflags := Display;
 end;
 
+{ Repeat the supplied text the requested number of times. }
 function replicate(S: String; Count: Integer): String;
 var
-  ResultText: String;
+  ResultText: String;  { Result text for replicate }
 begin
   ResultText := '';
   while Count > 0 do
@@ -974,10 +1022,11 @@ begin
   replicate := ResultText;
 end;
 
+{ Apply the selection highlight. }
 function highlight(S, Search: String): String;
 var
-  SearchLength, Position: Integer;
-  ResultText: String;
+  SearchLength, Position: Integer;  { Search length and position for highlight }
+  ResultText: String;  { Result text for highlight }
 begin
   SearchLength := Length(Search);
   if SearchLength = 0 then highlight := S

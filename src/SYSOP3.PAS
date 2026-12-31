@@ -17,40 +17,40 @@ procedure autoval(var User: UserRec; UserNum: Integer; NewUser: Boolean; Validat
 { Public declarations expose the search state addresses in the linker map. }
 var
   UserSearch: record
-    SearchActive: Boolean;
-  SearchKeyword: String[36];
-  SearchSkip: array[Char] of Byte;
-  SearchACS: String[40];
-  LastOnLow: Word;
-  LastOnHigh: Word;
-  ExpiryLow: Integer;
-  ExpiryHigh: Integer;
-  SearchExpiryLevel: Char;
-  SearchLanguage: String[8];
-  SearchFlags: UserFlags;
-  SearchStatus: UserStatus;
-  SearchLevel: Char;
-  PublicPostsLow: Word;
-  PublicPostsHigh: Word;
-  PrivatePostsLow: Word;
-  PrivatePostsHigh: Word;
-  NetPostsLow: Word;
-  NetPostsHigh: Word;
-  SearchProtocol: Char;
-  UploadsLow: Word;
-  UploadsHigh: Word;
-  DownloadsLow: Word;
-  DownloadsHigh: Word;
-  UploadKBLow: LongInt;
-  UploadKBHigh: LongInt;
-  DownloadKBLow: LongInt;
-  DownloadKBHigh: LongInt;
-  FilePointsLow: LongInt;
-  FilePointsHigh: LongInt;
-  TotalTimeLow: LongInt;
-  TotalTimeHigh: LongInt;
-  CallsLow: Word;
-  CallsHigh: Word;
+    SearchActive: Boolean;  { +0x00 Search active flag in SYSOP3 }
+  SearchKeyword: String[36];  { Search keyword in SYSOP3 }
+  SearchSkip: array[Char] of Byte;  { Search skip entries in SYSOP3 }
+  SearchACS: String[40];  { Search access in SYSOP3 }
+  LastOnLow: Word;  { Last on low in SYSOP3 }
+  LastOnHigh: Word;  { Last on high in SYSOP3 }
+  ExpiryLow: Integer;  { Expiry low in SYSOP3 }
+  ExpiryHigh: Integer;  { Expiry high in SYSOP3 }
+  SearchExpiryLevel: Char;  { Search expiry level in SYSOP3 }
+  SearchLanguage: String[8];  { Search language in SYSOP3 }
+  SearchFlags: UserFlags;  { Search flags in SYSOP3 }
+  SearchStatus: UserStatus;  { Search status in SYSOP3 }
+  SearchLevel: Char;  { Search level in SYSOP3 }
+  PublicPostsLow: Word;  { Public posts low in SYSOP3 }
+  PublicPostsHigh: Word;  { Public posts high in SYSOP3 }
+  PrivatePostsLow: Word;  { Private posts low in SYSOP3 }
+  PrivatePostsHigh: Word;  { Private posts high in SYSOP3 }
+  NetPostsLow: Word;  { Net posts low in SYSOP3 }
+  NetPostsHigh: Word;  { Net posts high in SYSOP3 }
+  SearchProtocol: Char;  { Search protocol in SYSOP3 }
+  UploadsLow: Word;  { Uploads low in SYSOP3 }
+  UploadsHigh: Word;  { Uploads high in SYSOP3 }
+  DownloadsLow: Word;  { Downloads low in SYSOP3 }
+  DownloadsHigh: Word;  { Downloads high in SYSOP3 }
+  UploadKBLow: LongInt;  { Upload KB low in SYSOP3 }
+  UploadKBHigh: LongInt;  { Upload KB high in SYSOP3 }
+  DownloadKBLow: LongInt;  { Download KB low in SYSOP3 }
+  DownloadKBHigh: LongInt;  { Download KB high in SYSOP3 }
+  FilePointsLow: LongInt;  { File points low in SYSOP3 }
+  FilePointsHigh: LongInt;  { File points high in SYSOP3 }
+  TotalTimeLow: LongInt;  { Total time low in SYSOP3 }
+  TotalTimeHigh: LongInt;  { Total time high in SYSOP3 }
+  CallsLow: Word;  { Calls low in SYSOP3 }
+  CallsHigh: Word;  { Calls high in SYSOP3 }
   end;
 
 implementation
@@ -61,11 +61,13 @@ uses
 const
   DosNameChars = ['!', '#'..'&', '('..')', '-', '0'..'9', '@'..'Z', '^'..'_', '{', '}'..'~'];
 
+{ Call uedit from uedit1. }
 procedure uedit1;
 begin
   uedit(Integer(CurrentUserNum), True);
 end;
 
+{ List levels and update abort. }
 procedure listlevels;
 var
   Level: Char;
@@ -89,10 +91,11 @@ begin
   end;
 end;
 
+{ Call lprompt and onek from UpgradeUserLevel. }
 procedure UpgradeUserLevel(var User: UserRec; UserNum: Integer);
 var
-  Done: Boolean;
-  Level: Char;
+  Done: Boolean;  { Signals completion of the loop }
+  Level: Char;  { Level for UpgradeUserLevel }
 begin
   Done := False;
   repeat
@@ -130,6 +133,7 @@ begin
   until Done;
 end;
 
+{ Update User.sl and User.ac during autoval. }
 procedure autoval(var User: UserRec; UserNum: Integer; NewUser: Boolean; ValidationLevel: Char);
 begin
   ReadValidationLevel(ValidationLevel);
@@ -154,21 +158,23 @@ begin
   if UserNum = CurrentUserNum then newcomptables;
 end;
 
+{ Update User and UserCount during uedit. }
 procedure uedit(UserNum: Integer; Flag: Boolean);
 var
-  User, SavedUser: UserRec;
+  User, SavedUser: UserRec;  { Working UserRec record }
   { Preserve the original editor stack offsets for the variables below. }
-  Reserved: array[1..449] of Byte;
-  Text: astr;
-  UserCount, Matches, Reserved1, Reserved2, RecordNum: Integer;
-  Changed: Boolean;
-  Reserved3, Reserved4: Byte;
-  SavedPause: Byte;
-  Key, Choice: Char;
+  Reserved: array[1..449] of Byte;  { Reserved storage }
+  Text: astr;  { Text for uedit }
+  UserCount, Matches, Reserved1, Reserved2, RecordNum: Integer;  { User count, matches, reserved1, reserved2 and record number for uedit }
+  Changed: Boolean;  { Tracks pending edits }
+  Reserved3, Reserved4: Byte;  { Reserved storage }
+  SavedPause: Byte;  { Saved pause for uedit }
+  Key, Choice: Char;  { Key and choice for uedit }
 
+  { Edit user status and update Flags. }
   procedure EditUserStatus(var Flags: UserStatus);
   var
-    Key: Char;
+    Key: Char;  { Key for EditUserStatus }
   begin
     repeat
       nl;
@@ -209,9 +215,10 @@ var
     until (Key = 'Q') or HangUp;
   end;
 
+  { Edit user flags using printopt2. }
   procedure EditUserFlags(var Flags: UserFlags);
   var
-    Key: Char;
+    Key: Char;  { Key for EditUserFlags }
   begin
     repeat
       nl;
@@ -255,16 +262,18 @@ var
     until (Key = 'Q') or HangUp;
   end;
 
+  { Evaluate RangeMatches using Value and High. }
   function RangeMatches(Low, High, Value: LongInt): Boolean;
   begin
     RangeMatches := (Low <= Value) and (High >= Value);
   end;
 
+  { Update Start for uedit. }
   function MatchesCriterion(Criterion: Byte): Boolean;
   type
     UserBytes = array[1..SizeOf(UserRec)] of Char;
   var
-    Start, Count, Index, Reserved: Word;
+    Start, Count, Index, Reserved: Word;  { Start, count, index and reserved for MatchesCriterion }
   begin
     case Criterion of
       1:
@@ -308,6 +317,7 @@ var
     end;
   end;
 
+  { Clear criterion and update UserSearch.SearchActive. }
   procedure ClearCriterion(Criterion: Byte);
   begin
     case Criterion of
@@ -335,6 +345,7 @@ var
     end;
   end;
 
+  { Clear search and update Criterion. }
   procedure ClearSearch;
   var
     Criterion: Byte;
@@ -343,10 +354,11 @@ var
       ClearCriterion(Criterion);
   end;
 
+  { Return Match. }
   function MatchesSearch: Boolean;
   var
     Criterion: Byte;
-    Match: Boolean;
+    Match: Boolean;  { Match from MatchesCriterion }
   begin
     Match := False;
     if UserSearch.SearchActive then
@@ -358,12 +370,13 @@ var
     MatchesSearch := Match;
   end;
 
+  { Delete user mail and update SavedArea. }
   procedure DeleteUserMail;
   var
-    MessageNo, I, SavedArea: Integer;
-    Sender, Recipient: String;
-    Name, RealName: String[36];
-    Counter: String[20];
+    MessageNo, I, SavedArea: Integer;  { Message no, i and saved area for DeleteUserMail }
+    Sender, Recipient: String;  { Sender and recipient for DeleteUserMail }
+    Name, RealName: String[36];  { Name and real name for DeleteUserMail }
+    Counter: String[20];  { Counter from cstrl }
   begin
     SavedArea := Integer(board);
     board := -1;
@@ -396,9 +409,10 @@ var
     loadboard(SavedArea);
   end;
 
+  { Delete user votes using OpenFile. }
   procedure DeleteUserVotes;
   var
-    Vote: VoteRec;
+    Vote: VoteRec;  { Data read from VoteFile }
     I: Integer;
   begin
     OpenFile(VoteFile, 18, SizeOf(VoteRec));
@@ -418,12 +432,13 @@ var
     {$I-}
   end;
 
+  { Toggle deleted and update User.status. }
   procedure ToggleDeleted;
   var
-    Reserved: Word;
-    SavedUser: UserRec;
-    SavedArea: LongInt;
-    SavedFlags: MsgScanRec;
+    Reserved: Word;  { Reserved storage }
+    SavedUser: UserRec;  { Working UserRec record }
+    SavedArea: LongInt;  { Saved area for ToggleDeleted }
+    SavedFlags: MsgScanRec;  { Working MsgScanRec record }
   begin
     nl;
     if not (udeleted in User.status) then
@@ -475,8 +490,10 @@ var
     end;
   end;
 
+  { Display options. }
   procedure DisplayOptions(Width, Color: Byte; Item1, Item2, Item3, Item4: astr);
 
+    { Format option using mln. }
     function FormatOption(Item: String): String;
     begin
       if Item <> '' then
@@ -494,6 +511,7 @@ var
     nl;
   end;
 
+  { Check CanEditSecurity for the caller using pausemsg. }
   function CanEditSecurity: Boolean;
   begin
     if (ThisUser.sl < User.sl) and (not inwfcmenu) then
@@ -506,12 +524,13 @@ var
   end;
 
 
+  { Edit user counters and update Changed. }
   procedure EditUserCounters;
   var
-    Key: Char;
+    Key: Char;  { Key for EditUserCounters }
     { Original counter editor stack slots. }
-    ReservedText: String;
-    Reserved: Integer;
+    ReservedText: String;  { Reserved storage }
+    Reserved: Integer;  { Reserved storage }
   begin
     with User do
       repeat
@@ -575,9 +594,10 @@ var
       until (Key = 'Q') or HangUp;
   end;
 
+  { Format the status for display. }
   function StatusText(Flags: UserStatus): String;
   var
-    Text: String;
+    Text: String;  { Text for StatusText }
   begin
     Text := '';
     if udeleted in Flags then Text := Text + 'Deleted ';
@@ -592,9 +612,10 @@ var
     StatusText := Text;
   end;
 
+  { Format the flags for display. }
   function FlagsText(Flags: UserFlags): String;
   var
-    Text: String;
+    Text: String;  { Text for FlagsText }
   begin
     Text := '';
     if not (newusermsg in Flags) then Text := Text + 'NewUser ';
@@ -609,6 +630,7 @@ var
     FlagsText := Text;
   end;
 
+  { Evaluate GraphicsText using Mode. }
   function GraphicsText(Mode: Byte): String;
   begin
     case Mode of
@@ -619,11 +641,12 @@ var
     end;
   end;
 
+  { Edit user settings and update Graphics. }
   procedure EditUserSettings;
   var
-    Key: Char;
-    Graphics: String;
-    Reserved: Integer;
+    Key: Char;  { Key for EditUserSettings }
+    Graphics: String;  { Graphics from GraphicsText }
+    Reserved: Integer;  { Reserved storage }
   begin
     with User do
       repeat
@@ -672,6 +695,7 @@ var
       until (Key = 'Q') or HangUp;
   end;
 
+  { Check CanEditLocalOption for the caller using pausemsg. }
   function CanEditLocalOption: Boolean;
   begin
     if (spd <> 'KB') and (UserNum = 0) and Flag then
@@ -683,6 +707,7 @@ var
       CanEditLocalOption := True;
   end;
 
+  { Evaluate RangeText using DefaultLow and High. }
   function RangeText(Low, High, DefaultLow, DefaultHigh: LongInt): String;
   begin
     if (Low = DefaultLow) and (High = DefaultHigh) then
@@ -691,6 +716,7 @@ var
       RangeText := cstrl(Low) + '..' + cstrl(High);
   end;
 
+  { Read word range. }
   procedure ReadWordRange(var Low, High: Word; Min, Max: Word);
   begin
     if inwq('`09Enter lower matching bound (~&1-~&2): `0B', Low, Min, Max) then
@@ -699,6 +725,7 @@ var
       end;
   end;
 
+  { Read integer range. }
   procedure ReadIntegerRange(var Low, High: Integer; Min, Max: Integer);
   begin
     if inuq('`09Enter lower matching bound (~&1-~&2): `0B', Low, Min, Max) then
@@ -707,6 +734,7 @@ var
       end;
   end;
 
+  { Read long int range. }
   procedure ReadLongIntRange(var Low, High: LongInt; Min, Max: LongInt);
   begin
     if inlq('`09Enter lower matching bound (~&1-~&2): `0B', Low, Min, Max) then
@@ -715,6 +743,7 @@ var
       end;
   end;
 
+  { Read search letter using lprompt. }
   procedure ReadSearchLetter(Prompt: astr; var Letter: Char);
   begin
     lprompt(Prompt);
@@ -722,10 +751,11 @@ var
   end;
 
 
+  { Edit search and update UserSearch.SearchActive. }
   procedure EditSearch;
   var
-    Key: Char;
-    Index, Count: Byte;
+    Key: Char;  { Key for EditSearch }
+    Index, Count: Byte;  { Index and count for EditSearch }
   begin
     repeat
       nl;

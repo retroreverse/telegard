@@ -14,16 +14,16 @@ uses Dos, Crt;
 
 type
   FossilInfoRec = record             { INT 14h AH=1Bh driver information }
-    Size: Word;
-    MajVer, MinVer: Byte;
-    IdPtr: PChar;
-    InBufSize, InFree, OutBufSize, OutFree: Word;
-    ScrWidth, ScrHeight, BaudMask: Byte;
+    Size: Word;  { +0x00 Size in FossilInfoRec }
+    MajVer, MinVer: Byte;  { Maj ver and minimum ver in FossilInfoRec }
+    IdPtr: PChar;  { ID pointer in FossilInfoRec }
+    InBufSize, InFree, OutBufSize, OutFree: Word;  { In buffer size, in free, out buffer size and out free in FossilInfoRec }
+    ScrWidth, ScrHeight, BaudMask: Byte;  { Scr width, scr height and baud mask in FossilInfoRec }
   end;
 
   ScreenRec = record                 { saved text screen and window }
-    Data: array[0..7999] of Byte;
-    X1, Y1, X2, Y2, CurX, CurY: Byte;
+    Data: array[0..7999] of Byte;  { +0x00 Data entries in ScreenRec }
+    X1, Y1, X2, Y2, CurX, CurY: Byte;  { X1 through current y in ScreenRec }
   end;
 
 const
@@ -33,14 +33,14 @@ const
   ScreenRows: Byte = 25;
 
 var
-  FossilExitSave: Pointer;
-  FossilPort: Byte;
-  FossilInfo: FossilInfoRec;
-  ShareInstalled: Boolean;
-  NetInstalled: Boolean;
-  StatusLineIndex: Integer;
+  FossilExitSave: Pointer;  { Pointer to fossil exit save storage }
+  FossilPort: Byte;  { Fossil port in FOSSIL }
+  FossilInfo: FossilInfoRec;  { Working FossilInfoRec record }
+  ShareInstalled: Boolean;  { Share installed flag }
+  NetInstalled: Boolean;  { Net installed flag }
+  StatusLineIndex: Integer;  { Status line index in FOSSIL }
   Multitasker: Word;                 { 0 DOS, 1 DESQview, 2 OS/2, 3 Windows }
-  DosMajor, DosMinor: Byte;
+  DosMajor, DosMinor: Byte;  { DOS major and DOS minor }
 
 procedure GiveTimeSlice;
 procedure CheckNetwork;
@@ -81,6 +81,7 @@ function FreeDosMemK: Word;
 
 implementation
 
+{ Invoke interrupt 28h. }
 procedure GiveTimeSlice; assembler;
 asm
         cmp     Multitasker,0
@@ -99,6 +100,7 @@ asm
 @9:
 end;
 
+{ Check network via interrupt 2Fh. }
 procedure CheckNetwork; assembler;
 asm
         mov     ax,1100h
@@ -111,6 +113,7 @@ asm
 @1:
 end;
 
+{ Check share via interrupt 2Fh. }
 procedure CheckShare; assembler;
 asm
         mov     ax,1000h
@@ -122,10 +125,11 @@ asm
 @1:
 end;
 
+{ Update DosMajor and DosMinor during DetectMultitasker. }
 procedure DetectMultitasker;
 var
   Unused: Integer;
-  Regs: Registers;
+  Regs: Registers;  { Regs for DetectMultitasker }
 begin
   DosMajor := Lo(DosVersion);
   DosMinor := Hi(DosVersion);
@@ -165,9 +169,10 @@ begin
   end;
 end;
 
+{ Initialize fossil and update FossilPort. }
 function InitFossil(Port: Byte): Byte;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for InitFossil }
 begin
   if FossilActive then
     InitFossil := 3
@@ -195,9 +200,10 @@ begin
   end;
 end;
 
+{ Update FossilActive during DeInitFossil. }
 procedure DeInitFossil;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for DeInitFossil }
 begin
   if FossilActive then
   begin
@@ -208,15 +214,17 @@ begin
   end;
 end;
 
+{ Update ExitProc during FossilExitProc. }
 procedure FossilExitProc;
 begin
   DeInitFossil;
   ExitProc := FossilExitSave;
 end;
 
+{ Discard pending serial input. }
 procedure Com_Flush_Rx;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Flush_Rx }
 begin
   if FossilActive then
   begin
@@ -226,9 +234,10 @@ begin
   end;
 end;
 
+{ Check transmitter status before flushing pending output. }
 procedure Com_Flush_Tx;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Flush_Tx }
 begin
   if FossilActive then
   begin
@@ -243,9 +252,10 @@ begin
   end;
 end;
 
+{ Clear the transmit buffer. }
 procedure Com_Purge_Tx;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Purge_Tx }
 begin
   if FossilActive then
   begin
@@ -255,9 +265,10 @@ begin
   end;
 end;
 
+{ Test the modem carrier signal. }
 function Com_Carrier: Boolean;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Carrier }
 begin
   if FossilActive then
   begin
@@ -270,9 +281,10 @@ begin
     Com_Carrier := False;
 end;
 
+{ Receive a character through the serial driver. }
 function Com_Rx: Char;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Rx }
 begin
   if FossilActive then
   begin
@@ -290,9 +302,10 @@ begin
     Com_Rx := #0;
 end;
 
+{ Test whether the receive queue is empty. }
 function Com_Rx_Empty: Boolean;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Rx_Empty }
 begin
   if FossilActive then
   begin
@@ -305,9 +318,10 @@ begin
     Com_Rx_Empty := True;
 end;
 
+{ Transmit one character through the serial driver. }
 procedure Com_Tx(C: Char);
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Tx }
 begin
   if FossilActive then
   begin
@@ -318,6 +332,7 @@ begin
   end;
 end;
 
+{ Transmit the supplied string over the serial port. }
 procedure Com_Tx_String(S: String);
 var
   I: Integer;
@@ -327,9 +342,10 @@ begin
       Com_Tx(S[I]);
 end;
 
+{ Lower the serial port DTR signal. }
 procedure Com_Lower_DTR;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Lower_DTR }
 begin
   if FossilActive then
   begin
@@ -339,9 +355,10 @@ begin
   end;
 end;
 
+{ Raise the serial port DTR signal. }
 procedure Com_Raise_DTR;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Raise_DTR }
 begin
   if FossilActive then
   begin
@@ -351,9 +368,10 @@ begin
   end;
 end;
 
+{ Set the serial port speed. }
 procedure Com_Set_Speed(Speed: Word);
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Set_Speed }
 begin
   if FossilActive then
   begin
@@ -373,9 +391,10 @@ begin
   end;
 end;
 
+{ Configure serial flow control. }
 procedure Com_Set_Flow(SoftFlow, HardFlow: Boolean);
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for Com_Set_Flow }
 begin
   if FossilActive then
   begin
@@ -388,10 +407,11 @@ begin
   end;
 end;
 
+{ Check the installed FOSSIL driver. }
 function FossilIdent: String;
 var
-  Regs: Registers;
-  P: PChar;
+  Regs: Registers;  { Regs for FossilIdent }
+  P: PChar;  { P for FossilIdent }
   S: String[75];
   I: Integer;
 begin
@@ -418,6 +438,7 @@ begin
   FossilIdent := S;
 end;
 
+{ Set cursor via interrupt 10h. }
 procedure SetCursor(On: Boolean); assembler;
 asm
         mov     cx,0708h
@@ -428,6 +449,7 @@ asm
         int     10h
 end;
 
+{ Read the next input key. }
 function GetKey: Char;
 begin
   while not KeyPressed do
@@ -435,6 +457,7 @@ begin
   GetKey := ReadKey;
 end;
 
+{ Retrieve video seg. }
 procedure GetVideoSeg;
 begin
   if Mem[0:$449] = 7 then
@@ -444,6 +467,7 @@ begin
   IsMono := VideoSeg = $B000;
 end;
 
+{ Save screen and update Buf.X1. }
 procedure SaveScreen(var Buf: ScreenRec);
 var
   X, Y, I: Integer;
@@ -472,6 +496,7 @@ begin
     end;
 end;
 
+{ Save clear screen using SaveScreen. }
 procedure SaveClearScreen(var Buf: ScreenRec);
 begin
   SaveScreen(Buf);
@@ -480,9 +505,10 @@ begin
   ClrScr;
 end;
 
+{ Restore screen using GetVideoSeg. }
 procedure RestoreScreen(var Buf: ScreenRec);
 var
-  X1, Y1, X2, Y2, X, Y, I: Integer;
+  X1, Y1, X2, Y2, X, Y, I: Integer;  { X1 through i for RestoreScreen }
 begin
   GetVideoSeg;
   SetWindow(1, 1, 80, ScreenRows);
@@ -509,6 +535,7 @@ begin
     end;
 end;
 
+{ Set screen lines via interrupt 10h. }
 procedure SetScreenLines(Lines: Byte); assembler;
 asm
         cmp     Lines,0
@@ -540,6 +567,7 @@ asm
         mov     ScreenRows,dl
 end;
 
+{ Set window and update WindMin. }
 procedure SetWindow(X1, Y1, X2, Y2: Byte);
 begin
   if (X1 >= 1) and (X2 <= 80) and (Y1 >= 1) and (Y2 <= ScreenRows) then
@@ -550,10 +578,11 @@ begin
   end;
 end;
 
+{ Update OldX and OldY during BiosReadChar. }
 procedure BiosReadChar(X, Y: Integer; var Ch, Attr: Byte);
 var
-  OldX, OldY: Integer;
-  Regs: Registers;
+  OldX, OldY: Integer;  { Old x and old y for BiosReadChar }
+  Regs: Registers;  { Regs for BiosReadChar }
 begin
   Regs.bh := 0;
   Regs.ah := 3;
@@ -577,10 +606,11 @@ begin
   Intr($10, Regs);
 end;
 
+{ Update OldX and OldY during BiosWriteChar. }
 procedure BiosWriteChar(X, Y: Integer; Ch, Attr: Byte);
 var
-  OldX, OldY: Integer;
-  Regs: Registers;
+  OldX, OldY: Integer;  { Old x and old y for BiosWriteChar }
+  Regs: Registers;  { Regs for BiosWriteChar }
 begin
   Regs.bh := 0;
   Regs.ah := 3;
@@ -605,9 +635,10 @@ begin
   Intr($10, Regs);
 end;
 
+{ Call Intr from DriveType. }
 function DriveType(Drive: Byte): Byte;
 var
-  Regs: Registers;
+  Regs: Registers;  { Regs for DriveType }
   T: Byte;
 begin
   T := 0;
@@ -644,16 +675,19 @@ begin
   DriveType := T;
 end;
 
+{ Compute MemAvail div 1024 for the caller. }
 function MemAvailK: Word;
 begin
   MemAvailK := MemAvail div 1024;
 end;
 
+{ Compute MaxAvail div 1024 for the caller. }
 function MaxAvailK: Word;
 begin
   MaxAvailK := MaxAvail div 1024;
 end;
 
+{ Implement StackK in assembly using ax, dx and bx. }
 function StackK: Word; assembler;
 asm
         mov     ax,sp
@@ -666,6 +700,7 @@ asm
 @1:
 end;
 
+{ Invoke interrupt 21h. }
 function DosMemK: Word; assembler;
 asm
         mov     ah,62h
@@ -682,6 +717,7 @@ asm
 @1:
 end;
 
+{ Free DOS mem k via interrupt 21h. }
 function FreeDosMemK: Word; assembler;
 asm
         mov     ah,48h

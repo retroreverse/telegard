@@ -1,3 +1,4 @@
+{ Startup checks and session initialization. }
 unit INIT;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -17,9 +18,10 @@ implementation
 
 uses Crt, Dos, Common, Unpack, InitP, DosFile;
 
+{ Check files using TELEGARD.OVR and DEFAULTS.TWS. }
 procedure checkfiles;
 var
-  Complete: Boolean;
+  Complete: Boolean;  { Complete flag for checkfiles }
 begin
   Complete := True;
   if not exist('TELEGARD.OVR') then Complete := False;
@@ -44,9 +46,10 @@ begin
   end;
 end;
 
+{ Update Key during ConfirmInstall. }
 procedure ConfirmInstall;
 var
-  Key: Char;
+  Key: Char;  { Key for ConfirmInstall }
 begin
   {$I+}
   WriteLn('A pre-configured version of Telegard 3.0 has not been found on your system (the');
@@ -64,6 +67,7 @@ begin
   {$I-}
 end;
 
+{ Show install instructions. }
 procedure ShowInstallInstructions;
 begin
   {$I+}
@@ -81,9 +85,10 @@ begin
   {$I-}
 end;
 
+{ Initialize paths and update Config.DataPath. }
 procedure InitPaths;
 var
-  Key: Char;
+  Key: Char;  { Key for InitPaths }
   I: Byte;
 begin
   Config.DataPath := StartDir + '\DATA\';
@@ -163,14 +168,16 @@ begin
   Config.QWKLocalULPath := Config.MsgPath + 'QWKLOCAL\';
 end;
 
+{ Extract distribution and update ErrorCode. }
 procedure ExtractDistribution(ArchiveName, SourceDir, TargetDir: String; ShowProgress: Boolean);
 var
-  ErrorCode: Byte;
+  ErrorCode: Byte;  { Error code from unpackarc }
 begin
   ErrorCode := unpackarc(ArchiveName, SourceDir, TargetDir, ShowProgress, True);
   if (ErrorCode <> 0) and (ErrorCode <> 4) then Halt(5);
 end;
 
+{ Extract defaults using ClrEol. }
 procedure ExtractDefaults;
 begin
   ClrScr;
@@ -193,9 +200,10 @@ begin
   ExtractDistribution('LANGUAGE', '', Config.LangPath, False);
 end;
 
+{ Set default config and update Config.versionid. }
 procedure SetDefaultConfig;
 var
-  Level: Integer;
+  Level: Integer;  { Index into timeallow }
 begin
   InitPaths;
   Config.versionid := 769;
@@ -326,6 +334,7 @@ begin
   Config.filepwacs := 's250';
 end;
 
+{ Update HangUp and next during install. }
 procedure install;
 begin
   HangUp := False;

@@ -25,19 +25,19 @@ function ExpandArchiveCommand(Command: String; FileName, InputPath, OutputPath: 
 
 type
   ArchiveTimestampRec = record
-    Year, Month, Day, Hour, Minute, Second, Hundredth: Integer;
+    Year, Month, Day, Hour, Minute, Second, Hundredth: Integer;  { +0x00 Year through hundredth in ArchiveTimestampRec }
   end;
 
 var
-  PackedTotal, UnpackedTotal: LongInt;
-  ArchiveKind: Integer;
-  ArchiveEntryCount: Integer;
-  ArchiveFlags: Word;
-  ArchiveEntryName, ArchiveEntryMethod: String;
-  PackedSize, UnpackedSize: LongInt;
-  ArchiveReadError, ExternalViewerFound: Boolean;
-  ArchiveInput: File;
-  ArchiveTimestamp: ArchiveTimestampRec;
+  PackedTotal, UnpackedTotal: LongInt;  { Packed total and unpacked total }
+  ArchiveKind: Integer;  { Archive kind in ARCVIEW }
+  ArchiveEntryCount: Integer;  { Archive entry count in ARCVIEW }
+  ArchiveFlags: Word;  { Archive flags in ARCVIEW }
+  ArchiveEntryName, ArchiveEntryMethod: String;  { Archive entry name and archive entry method }
+  PackedSize, UnpackedSize: LongInt;  { Packed size and unpacked size }
+  ArchiveReadError, ExternalViewerFound: Boolean;  { Archive read error and external viewer found flag }
+  ArchiveInput: File;  { Binary file handle }
+  ArchiveTimestamp: ArchiveTimestampRec;  { Working ArchiveTimestampRec record }
 
 implementation
 
@@ -47,6 +47,7 @@ uses
 const
   ArchiveKindNames: array[0..6] of String[3] = ('', 'ARC', 'ARJ', 'LZH', 'RAR', 'ZIP', 'ZOO');
 
+{ Load the selected archive definition. }
 procedure loadarc(Index: Byte);
 begin
   if (Index = 0) or (Index > 10) then Exit;
@@ -56,6 +57,7 @@ begin
   Close(ArchiveFile);
 end;
 
+{ Store the selected archive definition. }
 procedure savearc(Index: Byte);
 begin
   if (Index = 0) or (Index > 10) then Exit;
@@ -65,10 +67,11 @@ begin
   Close(ArchiveFile);
 end;
 
+{ Identify the archive format. }
 function arctype(Extension: astr): Byte;
 var
-  Index: Integer;
-  Found: Byte;
+  Index: Integer;  { Index for arctype }
+  Found: Byte;  { Indicates a matching entry }
 begin
   Found := 0;
   Index := 1;
@@ -82,11 +85,13 @@ begin
   arctype := Found;
 end;
 
+{ Access TGTEMP.CAP and TGTEMP1.CAP. }
 procedure viewarc(FileName: String);
 var
   Index: Integer;
-  ShortName, Command: String;
+  ShortName, Command: String;  { Short name and command for viewarc }
 
+  { Update ArchiveReadError for viewarc. }
   function blkread(var Buffer; Count: LongInt): Boolean;
   begin
     BlockRead(ArchiveInput, Buffer, Count);
@@ -99,13 +104,14 @@ var
     else blkread := False;
   end;
 
+  { Return ArchiveKind after calling lprintn. }
   function DetectArchive: Integer;
   var
-    ArchiveKind: Integer;
-    ArcSignature: Byte;
-    SignatureText: String[10];
-    ArjSignature: Word;
-    ArchiveStart, ZooSignature: LongInt;
+    ArchiveKind: Integer;  { Archive kind for DetectArchive }
+    ArcSignature: Byte;  { Arc signature for DetectArchive }
+    SignatureText: String[10];  { Signature text for DetectArchive }
+    ArjSignature: Word;  { Arj signature for DetectArchive }
+    ArchiveStart, ZooSignature: LongInt;  { Archive start and zoo signature for DetectArchive }
   begin
     ArchiveKind := 0;
     ArchiveStart := 0;
@@ -170,76 +176,78 @@ var
   end;
 
 
+  { List archive and update ArchiveReadError. }
   procedure ListArchive;
   type
     ArcHeaderRec = record
-      Name: array[1..13] of Char;
-      CSize: LongInt;
-      Date, Time, Crc: Word;
-      USize: LongInt;
+      Name: array[1..13] of Char;  { +0x00 Name entries in ArcHeaderRec }
+      CSize: LongInt;  { C size in ArcHeaderRec }
+      Date, Time, Crc: Word;  { Date, time and CRC in ArcHeaderRec }
+      USize: LongInt;  { U size in ArcHeaderRec }
     end;
     ArjHeaderRec = record
-      FirstHdrSize, ArjVersion, ArjRequired, HostOS, Flags, Method, FileType,
-        GarbleMod: Byte;
-      Time, Date: Word;
-      CompSize, OrigSize: LongInt;
-      OrigCrc: array[1..4] of Byte;
-      EntryName, AccessMode, HostData: Word;
+      FirstHdrSize, ArjVersion, ArjRequired, HostOS, Flags, Method, FileType,  { First header size, arj version, arj required, host os, flags, method and file type in ArjHeaderRec }
+        GarbleMod: Byte;  { Garble mod in ArjHeaderRec }
+      Time, Date: Word;  { Time and date in ArjHeaderRec }
+      CompSize, OrigSize: LongInt;  { Comp size and orig size in ArjHeaderRec }
+      OrigCrc: array[1..4] of Byte;  { Orig CRC entries in ArjHeaderRec }
+      EntryName, AccessMode, HostData: Word;  { Entry name, access mode and host data in ArjHeaderRec }
     end;
     LzhHeaderRec = record
-      HeaderLen, Checksum: Byte;
-      Method: array[1..5] of Char;
-      CSize, USize: LongInt;
-      Time, Date, Attr: Word;
-      NameLen: Byte;
+      HeaderLen, Checksum: Byte;  { +0x00 Header length and checksum in LzhHeaderRec }
+      Method: array[1..5] of Char;  { Method entries in LzhHeaderRec }
+      CSize, USize: LongInt;  { C size and u size in LzhHeaderRec }
+      Time, Date, Attr: Word;  { Time, date and attribute in LzhHeaderRec }
+      NameLen: Byte;  { Name length in LzhHeaderRec }
     end;
     ZipCentralRec = record
-      VersionMade, VersionNeeded, Flags, Method, Time, Date: Word;
-      Crc, CSize, USize: LongInt;
-      NameLen, ExtraLen, CommentLen, DiskStart, IntAttr: Word;
-      ExtAttr, HeaderOffset: LongInt;
+      VersionMade, VersionNeeded, Flags, Method, Time, Date: Word;  { +0x00 Version made through date in ZipCentralRec }
+      Crc, CSize, USize: LongInt;  { CRC, c size and u size in ZipCentralRec }
+      NameLen, ExtraLen, CommentLen, DiskStart, IntAttr: Word;  { Name length, extra length, comment length, disk start and int attribute in ZipCentralRec }
+      ExtAttr, HeaderOffset: LongInt;  { Extension attribute and header offset in ZipCentralRec }
     end;
     ZipLocalRec = record
-      Version, Flags, Method, Time, Date: Word;
-      Crc, CSize, USize: LongInt;
-      NameLen, ExtraLen: Word;
+      Version, Flags, Method, Time, Date: Word;  { +0x00 Version, flags, method, time and date in ZipLocalRec }
+      Crc, CSize, USize: LongInt;  { CRC, c size and u size in ZipLocalRec }
+      NameLen, ExtraLen: Word;  { Name length and extra length in ZipLocalRec }
     end;
     ZooHeaderRec = record
-      Tag: LongInt;
-      Typ, Method: Byte;
-      Next, Offset: LongInt;
-      Date, Time, Crc: Word;
-      USize, CSize: LongInt;
-      MajorV, MinorV: Char;
-      Deleted: Byte;
-      Struc: Char;
-      Comment: LongInt;
-      CmtSize: Word;
-      FName: array[1..13] of Char;
-      VarDirLen: Integer;
-      Tz: Char;
-      DirCrc: Word;
+      Tag: LongInt;  { +0x00 Tag in ZooHeaderRec }
+      Typ, Method: Byte;  { Typ and method in ZooHeaderRec }
+      Next, Offset: LongInt;  { Next and offset in ZooHeaderRec }
+      Date, Time, Crc: Word;  { Date, time and CRC in ZooHeaderRec }
+      USize, CSize: LongInt;  { U size and c size in ZooHeaderRec }
+      MajorV, MinorV: Char;  { Major v and minor v in ZooHeaderRec }
+      Deleted: Byte;  { Deleted in ZooHeaderRec }
+      Struc: Char;  { Struc in ZooHeaderRec }
+      Comment: LongInt;  { Comment in ZooHeaderRec }
+      CmtSize: Word;  { Cmt size in ZooHeaderRec }
+      FName: array[1..13] of Char;  { F name entries in ZooHeaderRec }
+      VarDirLen: Integer;  { Var directory length in ZooHeaderRec }
+      Tz: Char;  { Tz in ZooHeaderRec }
+      DirCrc: Word;  { Directory CRC in ZooHeaderRec }
     end;
     RarMainRec = record
-      HeadCrc: Word;
-      HeadType: Byte;
-      HeadFlags, HeadSize: Word;
-      Reserved1: Word;
-      Reserved2: LongInt;
+      HeadCrc: Word;  { +0x00 Head CRC in RarMainRec }
+      HeadType: Byte;  { Head type in RarMainRec }
+      HeadFlags, HeadSize: Word;  { Head flags and head size in RarMainRec }
+      Reserved1: Word;  { Reserved space in RarMainRec }
+      Reserved2: LongInt;  { Reserved space in RarMainRec }
     end;
     RarEntryRec = record
-      HeadCrc: Word;
-      HeadType: Byte;
-      HeadFlags, HeadSize: Word;
-      PackSize, UnpSize: LongInt;
-      HostOS: Byte;
-      FileCrc: LongInt;
-      Time, Date: Word;
-      UnpVer, Method: Byte;
-      NameSize: Word;
-      Attr: LongInt;
+      HeadCrc: Word;  { +0x00 Head CRC in RarEntryRec }
+      HeadType: Byte;  { Head type in RarEntryRec }
+      HeadFlags, HeadSize: Word;  { Head flags and head size in RarEntryRec }
+      PackSize, UnpSize: LongInt;  { Pack size and unp size in RarEntryRec }
+      HostOS: Byte;  { Host os in RarEntryRec }
+      FileCrc: LongInt;  { File CRC in RarEntryRec }
+      Time, Date: Word;  { Time and date in RarEntryRec }
+      UnpVer, Method: Byte;  { Unp ver and method in RarEntryRec }
+      NameSize: Word;  { Name size in RarEntryRec }
+      Attr: LongInt;  { Attribute in RarEntryRec }
     end;
 
+    { Decode archive timestamp and update ArchiveTimestamp.Day. }
     procedure DecodeArchiveTimestamp(DateWord, TimeWord: Word);
     begin
       ArchiveTimestamp.Day := DateWord and $1F;
@@ -254,11 +262,12 @@ var
       while ArchiveTimestamp.Minute > 59 do Dec(ArchiveTimestamp.Minute);
     end;
 
+    { Show archive entry and update Ratio. }
     procedure ShowArchiveEntry;
     var
       ReservedLocals: array[1..6] of Byte; { Preserve the original ratio offset. }
-      Ratio: LongInt;
-      Stamp: DateTimeRec;
+      Ratio: LongInt;  { Ratio for ShowArchiveEntry }
+      Stamp: DateTimeRec;  { Working DateTimeRec record }
     begin
       if UnpackedSize = 0 then Ratio := 0
       else Ratio := PackedSize * 100 div UnpackedSize;
@@ -282,9 +291,10 @@ var
       Inc(ArchiveEntryCount);
     end;
 
+    { Show archive totals and update Ratio. }
     procedure ShowArchiveTotals;
     var
-      Ratio: LongInt;
+      Ratio: LongInt;  { Ratio for ShowArchiveTotals }
     begin
       if UnpackedTotal = 0 then Ratio := 0
       else Ratio := PackedTotal * 100 div UnpackedTotal;
@@ -300,13 +310,14 @@ var
       lprintacr(LangStr(764));
     end;
 
+    { List arc entries and update NewFormat. }
     procedure ListArcEntries;
     var
-      Index: Integer;
-      Marker: Char;
-      Kind: Byte;
-      NewFormat: Boolean;
-      Header: ArcHeaderRec;
+      Index: Integer;  { Index into Name }
+      Marker: Char;  { Marker for ListArcEntries }
+      Kind: Byte;  { Kind for ListArcEntries }
+      NewFormat: Boolean;  { New format flag for ListArcEntries }
+      Header: ArcHeaderRec;  { Working ArcHeaderRec record }
     begin
       NewFormat := False;
       while not HangUp do
@@ -356,14 +367,15 @@ var
       end;
     end;
 
+    { List arj entries and update ArchiveReadError. }
     procedure ListArjEntries;
     var
-      Index: Integer;
+      Index: Integer;  { Index into ArchiveEntryName }
       Ch: Char;
-      Magic, HeaderSize, ExtSize: Word;
-      HeaderCrc: LongInt;
-      Hdr: ArjHeaderRec;
-      Done: Boolean;
+      Magic, HeaderSize, ExtSize: Word;  { Magic, header size and extension size for ListArjEntries }
+      HeaderCrc: LongInt;  { Header CRC for ListArjEntries }
+      Hdr: ArjHeaderRec;  { Working ArjHeaderRec record }
+      Done: Boolean;  { Signals completion of the loop }
     begin
       repeat
         if blkread(Magic, 2) then Exit;
@@ -419,12 +431,13 @@ var
       until False;
     end;
 
+    { List lzh entries and update ArchiveReadError. }
     procedure ListLzhEntries;
     var
       Ch: Char;
       Unused: array[1..253] of Byte; { unused in the original frame }
-      Signature: String[3];
-      Hdr: LzhHeaderRec;
+      Signature: String[3];  { Signature for ListLzhEntries }
+      Hdr: LzhHeaderRec;  { Working LzhHeaderRec record }
     begin
       while not HangUp do
       begin
@@ -461,11 +474,12 @@ var
       end;
     end;
 
+    { List zip entries and update Skip. }
     procedure ListZipEntries;
     var
-      Signature, Skip: LongInt;
-      Central: ZipCentralRec;
-      LocalHdr: ZipLocalRec;
+      Signature, Skip: LongInt;  { Signature and skip for ListZipEntries }
+      Central: ZipCentralRec;  { Working ZipCentralRec record }
+      LocalHdr: ZipLocalRec;  { Working ZipLocalRec record }
     begin
       if blkread(Signature, 4) then Exit;
       if Signature = $06054B50 then Exit;
@@ -508,12 +522,13 @@ var
       end;
     end;
 
+    { List zoo entries and update ArchiveReadError. }
     procedure ListZooEntries;
     var
-      Index: Integer;
-      NameLen, DirLen: Byte;
+      Index: Integer;  { Index into FName }
+      NameLen, DirLen: Byte;  { Name length and directory length for ListZooEntries }
       Unused: ArchiveTimestampRec; { unused in the original frame }
-      Zoo: ZooHeaderRec;
+      Zoo: ZooHeaderRec;  { Record position for ArchiveInput }
     begin
       while not HangUp do
       begin
@@ -563,12 +578,13 @@ var
       end;
     end;
 
+    { List rar entries and update ArchiveEntryName. }
     procedure ListRarEntries;
     var
-      MainHdr: RarMainRec;
-      Entry: RarEntryRec;
-      AddSize: LongInt;
-      Name: String;
+      MainHdr: RarMainRec;  { Working RarMainRec record }
+      Entry: RarEntryRec;  { Working RarEntryRec record }
+      AddSize: LongInt;  { Add size for ListRarEntries }
+      Name: String;  { Name for ListRarEntries }
     begin
       if blkread(MainHdr, 13) then Exit;
       Seek(ArchiveInput, FilePos(ArchiveInput) + MainHdr.HeadSize - 13);
@@ -629,10 +645,11 @@ var
     Close(ArchiveInput);
   end;
 
+  { Show gif details using getgifspecs. }
   procedure ShowGifDetails(Name: astr);
   var
-    Kind: String[7];
-    Width, Height, Colors: Word;
+    Kind: String[7];  { Kind for ShowGifDetails }
+    Width, Height, Colors: Word;  { Width, height and colors for ShowGifDetails }
   begin
     getgifspecs(Name, Width, Height, Colors, Kind);
     setparam(2, Kind);
@@ -723,6 +740,7 @@ begin
   kill(ConfigDir + '\TGTEMP1.CAP');
 end;
 
+{ Return the result of substitute. }
 function ExpandArchiveCommand(Command: String; FileName, InputPath, OutputPath: astr): String;
 begin
   Command := mci(Command);
@@ -731,10 +749,11 @@ begin
   ExpandArchiveCommand := substitute(Command, '~AP', OutputPath);
 end;
 
+{ Update Command and Passed during arcdecomp. }
 procedure arcdecomp(var Passed: Boolean; Index: Integer; FileName, Pattern, Destination: astr; ReportError: Boolean);
 var
-  ErrorLevel: Integer;
-  Command: String;
+  ErrorLevel: Integer;  { Error level for arcdecomp }
+  Command: String;  { Command from ExpandArchiveCommand }
 begin
   loadarc(Index);
   Command := ExpandArchiveCommand(Config.ArcPath + Common.Archive.Decompress, FileName, Destination, Pattern);
@@ -746,10 +765,11 @@ begin
       cstrl(ErrorLevel) + ')!');
 end;
 
+{ Update Command and Passed during arccomp. }
 procedure arccomp(var Passed: Boolean; Index: Integer; FileName, Pattern: astr);
 var
-  Command: String;
-  ErrorLevel: Integer;
+  Command: String;  { Command from ExpandArchiveCommand }
+  ErrorLevel: Integer;  { Error level for arccomp }
 begin
   loadarc(Index);
   Command := ExpandArchiveCommand(Config.ArcPath + Common.Archive.Compress, FileName, Pattern, '');
@@ -761,10 +781,11 @@ begin
       cstrl(ErrorLevel) + ')!');
 end;
 
+{ Update Command and Passed during arccomment. }
 procedure arccomment(var Passed: Boolean; Index: Word; FileName: astr);
 var
-  Command: String;
-  ErrorLevel: Integer;
+  Command: String;  { Command from ExpandArchiveCommand }
+  ErrorLevel: Integer;  { Error level for arccomment }
 begin
   loadarc(Byte(Index));
   Command := ExpandArchiveCommand(Config.ArcPath + Common.Archive.Comment, FileName, '', '');
@@ -776,10 +797,11 @@ begin
       cstrl(ErrorLevel) + ')!');
 end;
 
+{ Update Command and Passed during arcintegritytest. }
 procedure arcintegritytest(var Passed: Boolean; Index: Word; FileName: astr);
 var
-  Command: String;
-  ErrorLevel: Integer;
+  Command: String;  { Command from ExpandArchiveCommand }
+  ErrorLevel: Integer;  { Error level for arcintegritytest }
 begin
   loadarc(Byte(Index));
   Command := ExpandArchiveCommand(Config.ArcPath + Common.Archive.Test, FileName, '', '');
@@ -791,10 +813,11 @@ begin
       cstrl(ErrorLevel) + '!');
 end;
 
+{ Update Command and Passed during virusscan. }
 procedure virusscan(var Passed: Boolean; Path: astr);
 var
-  Command: String;
-  ErrorLevel: Integer;
+  Command: String;  { Command from ExpandArchiveCommand }
+  ErrorLevel: Integer;  { Error level for virusscan }
 begin
   Command := ExpandArchiveCommand(Config.VirusScanner, Path, '', '');
   shelldos(True, Config.SwapOnArchive, Command, '',
@@ -802,11 +825,12 @@ begin
   Passed := Config.PassedErrLvl = ErrorLevel;
 end;
 
+{ Update SameFormat and SavedName during conva. }
 procedure conva(var Passed: Boolean; FromIndex, ToIndex: Integer; Directory, OldName, NewName: astr);
 var
-  InputFile: File;
-  SavedName, DriveDir, BaseName, Extension: astr;
-  SameFormat: Boolean;
+  InputFile: File;  { File opened using Directory }
+  SavedName, DriveDir, BaseName, Extension: astr;  { Saved name, drive directory, base name and extension for conva }
+  SameFormat: Boolean;  { Same format flag for conva }
 begin
   SameFormat := FromIndex = ToIndex;
   if SameFormat then
@@ -843,9 +867,10 @@ begin
   purgedir(ConfigDir + '\ARC\', '*.*');
 end;
 
+{ Return Extensions after calling loadarc. }
 function listarctypes: String;
 var
-  Extensions: String;
+  Extensions: String;  { Extensions for listarctypes }
   Index: Integer;
 begin
   Extensions := '';

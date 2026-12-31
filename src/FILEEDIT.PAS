@@ -1,3 +1,4 @@
+{ File listings, searches and directory edits. }
 unit FileEdit;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -52,9 +53,10 @@ uses
   FILE1, Common3, DosFile, FileUtil, MailRead, ArcView, FileTag, Dos,
   TimeJunk, FileQue, CUser, Logon2;
 
+{ List files using gfn. }
 procedure listfiles;
 var
-  Mask: String[15];
+  Mask: String[15];  { Mask for listfiles }
 begin
   lil := 0;
   abort := False;
@@ -63,10 +65,11 @@ begin
   filescan(7, CurrentFileAreaNum, '', Mask, False, True, True, False, False);
 end;
 
+{ Update lil and abort during nf. }
 procedure nf(S: String);
 var
-  Area, RequestedArea: Integer;
-  GlobalScan: Boolean;
+  Area, RequestedArea: Integer;  { Area and requested area for nf }
+  GlobalScan: Boolean;  { Global scan from pynq }
 begin
   lil := 0;
   abort := False;
@@ -96,9 +99,10 @@ begin
   filescan(0, Area, '', '', True, True, True, GlobalScan, False);
 end;
 
+{ Prompt for a filename mask and search the file listing. }
 procedure search;
 var
-  Mask: String[15];
+  Mask: String[15];  { Mask for search }
 begin
   abort := False;
   lil := 0;
@@ -107,10 +111,11 @@ begin
   filescan(1, CurrentFileAreaNum, '', Mask, True, True, True, True, True);
 end;
 
+{ Update abort and Query during searchd. }
 procedure searchd;
 var
-  Query: String[21];
-  GlobalScan: Boolean;
+  Query: String[21];  { Query for searchd }
+  GlobalScan: Boolean;  { Global scan from pynq }
 begin
   abort := False;
   lprintn(781);
@@ -123,9 +128,10 @@ begin
   end;
 end;
 
+{ Update lil and abort during lfii. }
 procedure lfii(Show: Boolean);
 var
-  Name: String[15];
+  Name: String[15];  { Name from align }
 begin
   lil := 0;
   abort := False;
@@ -138,10 +144,11 @@ begin
   filescan(6, CurrentFileAreaNum, '', Name, Show, False, True, True, True);
 end;
 
+{ Update UseQueue and Name during idl. }
 procedure idl(S: String);
 var
-  Name: String[15];
-  UseQueue: Boolean;
+  Name: String[15];  { Name from allcaps }
+  UseQueue: Boolean;  { Use queue from pynq }
 begin
   if numbatchfiles(False) > 0 then
   begin
@@ -179,9 +186,10 @@ begin
   end;
 end;
 
+{ Compare the supplied file entries. }
 function cmpfiles(A, B: FBRec): Integer;
 var
-  Result: Integer;
+  Result: Integer;  { Result for cmpfiles }
 begin
   Result := 0;
   if LangChar(794, 7) = SortKey then
@@ -215,11 +223,12 @@ begin
   cmpfiles := Result;
 end;
 
+{ Return Unsorted after calling OpenFile. }
 function issorted: Boolean;
 var
-  I, Count: Integer;
-  Unsorted: Boolean;
-  A, B: FBRec;
+  I, Count: Integer;  { I and count for issorted }
+  Unsorted: Boolean;  { Unsorted flag for issorted }
+  A, B: FBRec;  { Working FBRec record }
 begin
   Unsorted := False;
   I := 1;
@@ -237,14 +246,16 @@ begin
   Close(FileBase);
 end;
 
+{ Update SavedArea during sortfiles. }
 procedure sortfiles(Area: Integer);
 var
-  SavedArea, Count: LongInt;
-  A, B: FBRec;
+  SavedArea, Count: LongInt;  { Saved area and count for sortfiles }
+  A, B: FBRec;  { Working FBRec record }
 
+  { Sort records. }
   procedure SortRecords(Count: Integer);
   var
-    Gap, I, Left, Right: Integer;
+    Gap, I, Left, Right: Integer;  { Gap, i, left and right for SortRecords }
   begin
     Gap := Count div 2;
     while Gap > 0 do
@@ -296,12 +307,13 @@ begin
   loadfileboard(SavedArea);
 end;
 
+{ Update abort and Key during sort. }
 procedure sort;
 var
-  Area: Integer;
-  Key: Char;
+  Area: Integer;  { Area for sort }
+  Key: Char;  { Key from LangChar }
   Reserved: Byte; { Original frame slot. }
-  AllAreas: Boolean;
+  AllAreas: Boolean;  { All areas from pynq }
 begin
   abort := False;
   lprintn(788);
@@ -350,29 +362,31 @@ begin
   end;
 end;
 
+{ Update abort and NeedHeading during uploadall. }
 procedure uploadall;
 var
-  Area: Integer;
-  NoChanges, NeedHeading, Automatic, IncludeCD, AllAreas: Boolean;
-  Entry: FBRec;
-  Description: FileDescription;
-  SavedPause: Byte;
+  Area: Integer;  { Area for uploadall }
+  NoChanges, NeedHeading, Automatic, IncludeCD, AllAreas: Boolean;  { No changes, need heading, automatic, include cd and all areas flag for uploadall }
+  Entry: FBRec;  { Working FBRec record }
+  Description: FileDescription;  { Description for uploadall }
+  SavedPause: Byte;  { Saved pause for uploadall }
 
+  { Import area and update SavedArea. }
   procedure ImportArea(Area: Integer);
   var
     ReservedStart: array[1..128] of Byte; { Original frame space. }
-    Width, Height, Colors: Word;
+    Width, Height, Colors: Word;  { Width, height and colors for ImportArea }
     ReservedWord: Word; { Original frame slot. }
-    SavedArea: Integer;
+    SavedArea: Integer;  { Saved area for ImportArea }
     ReservedBeforeKey: array[1..4] of Byte; { Original frame space. }
-    Key: Char;
-    ImageKind: String[6];
-    Line, Name: String;
-    Search: SearchRec;
-    Found, Imported, LeaveArea, Allowed: Boolean;
-    DosStamp: Dos.DateTime;
-    Converted: DateTimeRec;
-    ExistingArea: LongInt;
+    Key: Char;  { Key from LangChar }
+    ImageKind: String[6];  { Image kind for ImportArea }
+    Line, Name: String;  { Line and name for ImportArea }
+    Search: SearchRec;  { Working SearchRec record }
+    Found, Imported, LeaveArea, Allowed: Boolean;  { Found, imported, leave area and allowed flag for ImportArea }
+    DosStamp: Dos.DateTime;  { DOS stamp for ImportArea }
+    Converted: DateTimeRec;  { Working DateTimeRec record }
+    ExistingArea: LongInt;  { Existing area from FindFileIdx }
   begin
     SavedArea := CurrentFileAreaNum;
     NoChanges := True;
@@ -543,9 +557,10 @@ begin
   pausemode := SavedPause;
 end;
 
+{ Update lil and SavedDate during pointdate. }
 procedure pointdate;
 var
-  SavedDate: LongInt;
+  SavedDate: LongInt;  { Saved date for pointdate }
 begin
   lil := 0;
   SavedDate := newdate;
@@ -553,9 +568,10 @@ begin
   if SavedDate <> newdate then lprintn(812);
 end;
 
+{ Update lil during dirf. }
 procedure dirf(Show: Boolean);
 var
-  Mask: String;
+  Mask: String;  { Mask for dirf }
 begin
   lil := 0;
   gfn(Mask, aonoff(Show, LangStr($32D), LangStr($32E)));
@@ -563,11 +579,12 @@ begin
   dosdir(CurrentFileArea.Path, Mask, Show);
 end;
 
+{ Update Area and Reply during fbasechange. }
 procedure fbasechange(S: String);
 var
-  Reply: String[3];
-  Area: Integer;
-  Done: Boolean;
+  Reply: String[3];  { Reply for fbasechange }
+  Area: Integer;  { Area from value }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   if S <> '' then
   begin
@@ -649,13 +666,14 @@ begin
   end;
 end;
 
+{ Set dirs and update SavedArea. }
 procedure setdirs;
 var
-  Reply: String[70];
-  Token: String[11];
-  Mode: Byte;
-  Area, First, Last, Index, SavedArea: Integer;
-  Done: Boolean;
+  Reply: String[70];  { Reply from trim }
+  Token: String[11];  { Token for setdirs }
+  Mode: Byte;  { Mode for setdirs }
+  Area, First, Last, Index, SavedArea: Integer;  { Area, first, last, index and saved area for setdirs }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   SavedArea := CurrentFileAreaNum;
   if novice in ThisUser.Flags then
@@ -743,14 +761,15 @@ begin
   loadfileboard(SavedArea);
 end;
 
+{ Update Path and Name during unlisted_download. }
 procedure unlisted_download(Path: astr);
 var
-  CDROM: Boolean;
-  Name: astr;
-  F: File;
-  Size: LongInt;
-  Finished: Boolean;
-  Key: Char;
+  CDROM: Boolean;  { Cdrom from disktype }
+  Name: astr;  { Name from stripname }
+  F: File;  { File opened using Path }
+  Size: LongInt;  { Size from FileSize }
+  Finished: Boolean;  { Finished flag for unlisted_download }
+  Key: Char;  { Key for unlisted_download }
 begin
   if Path <> '' then
     if not exist(Path) then lprintn($33E)
@@ -788,6 +807,7 @@ begin
     end;
 end;
 
+{ Call inputset and unlisted_download from do_unlisted_download. }
 procedure do_unlisted_download(S: astr);
 begin
   if S = '' then
@@ -796,9 +816,10 @@ begin
   unlisted_download(S);
 end;
 
+{ Update abort and Name during queuefiles. }
 procedure queuefiles(QueueOnly: Boolean);
 var
-  Name: String[15];
+  Name: String[15];  { Name from align }
 begin
   abort := False;
   lprintn(824);
@@ -810,9 +831,10 @@ begin
   filescan(4, CurrentFileAreaNum, '', Name, True, True, True, Config.GlobalDL, True);
 end;
 
+{ Retrieve fileinfo using lprintn. }
 procedure getfileinfo;
 var
-  Name: String[15];
+  Name: String[15];  { Name from align }
 begin
   lil := 0;
   abort := False;
@@ -825,17 +847,19 @@ begin
   filescan(8, CurrentFileAreaNum, '', Name, True, False, True, True, True);
 end;
 
+{ Update abort and Mask during doallfiles. }
 procedure doallfiles(SkipPrompts, AllowCD: Boolean; Mask: astr);
 var
-  Area: Integer;
-  AllAreas, IncludeCD: Boolean;
-  Entry: FBRec;
-  ChangedHere, ChangedTotal: Integer;
+  Area: Integer;  { Area for doallfiles }
+  AllAreas, IncludeCD: Boolean;  { All areas and include cd flag for doallfiles }
+  Entry: FBRec;  { Working FBRec record }
+  ChangedHere, ChangedTotal: Integer;  { Changed here and changed total for doallfiles }
 
+  { Process area and update SavedArea. }
   procedure ProcessArea(Area: Integer);
   var
-    SavedArea, Position: LongInt;
-    Changed, First: Boolean;
+    SavedArea, Position: LongInt;  { Saved area and position for ProcessArea }
+    Changed, First: Boolean;  { Changed and first flag for ProcessArea }
   begin
     SavedArea := CurrentFileAreaNum;
     changefileboard(Area);
@@ -906,12 +930,13 @@ begin
   else nl;
 end;
 
+{ Update lil and Spec during dogifspecs. }
 procedure dogifspecs(var Entry: FBRec; var First, Changed: Boolean);
 var
-  Width, Height, Colors: Word;
-  Kind: String[7];
-  Spec: String;
-  Description: FileDescription;
+  Width, Height, Colors: Word;  { Width, height and colors for dogifspecs }
+  Kind: String[7];  { Kind for dogifspecs }
+  Spec: String;  { Spec from cstrl }
+  Description: FileDescription;  { Description for dogifspecs }
 begin
   lil := 0;
   setparam(1, Entry.FileName);
@@ -937,11 +962,12 @@ begin
   end;
 end;
 
+{ Update lil and Kind during dodiz. }
 procedure dodiz(var Entry: FBRec; var First, Changed: Boolean);
 var
-  Kind: Integer;
-  Imported: Boolean;
-  Description: FileDescription;
+  Kind: Integer;  { Kind from arctype }
+  Imported: Boolean;  { Imported flag for dodiz }
+  Description: FileDescription;  { Description for dodiz }
 begin
   lil := 0;
   setparam(1, Entry.FileName);
@@ -968,9 +994,10 @@ begin
   end;
 end;
 
+{ Update lil and Points during dopoints. }
 procedure dopoints(var Entry: FBRec; var First, Changed: Boolean);
 var
-  Points: Integer;
+  Points: Integer;  { Points from filepoints }
 begin
   lil := 0;
   setparam(1, Entry.FileName);
@@ -990,12 +1017,13 @@ begin
   end;
 end;
 
+{ Update lil and Changed during dovalidate. }
 procedure dovalidate(var Entry: FBRec; var First, Changed: Boolean);
 var
-  Stamp: LongInt;
-  DosStamp: Dos.DateTime;
-  Converted: DateTimeRec;
-  F: File;
+  Stamp: LongInt;  { Stamp from COMMON.dt2unix }
+  DosStamp: Dos.DateTime;  { DOS stamp for dovalidate }
+  Converted: DateTimeRec;  { Working DateTimeRec record }
+  F: File;  { File opened using sqoutsp }
 begin
   lil := 0;
   if exist(CurrentFileArea.Path + sqoutsp(Entry.FileName)) then
@@ -1045,11 +1073,12 @@ begin
   end;
 end;
 
+{ Update lil and Kind during dorezip. }
 procedure dorezip(var Entry: FBRec; var First, Changed: Boolean);
 var
-  Kind: Byte;
+  Kind: Byte;  { Kind from arctype }
   Reserved: Byte; { Original frame slot. }
-  Description: FileDescription;
+  Description: FileDescription;  { Description for dorezip }
 begin
   lil := 0;
   Kind := arctype(Copy(Entry.FileName, 10, 3));
@@ -1069,6 +1098,7 @@ begin
   end;
 end;
 
+{ Add gifspecs and update FileEditAction. }
 procedure addgifspecs;
 begin
   lprintn(817);
@@ -1076,6 +1106,7 @@ begin
   doallfiles(False, True, '');
 end;
 
+{ Add diz and update FileEditAction. }
 procedure adddiz;
 begin
   lprintn(819);
@@ -1083,6 +1114,7 @@ begin
   doallfiles(False, True, '');
 end;
 
+{ Update FileEditAction during recalcpoints. }
 procedure recalcpoints;
 begin
   lprintn(818);
@@ -1090,6 +1122,7 @@ begin
   doallfiles(False, True, '');
 end;
 
+{ Update FileEditAction during validatefiles. }
 procedure validatefiles;
 begin
   lprintn(815);
@@ -1097,9 +1130,10 @@ begin
   doallfiles(False, True, '');
 end;
 
+{ Update FileEditAction and Extensions during rezipstuff. }
 procedure rezipstuff;
 var
-  Mask, Extensions: astr;
+  Mask, Extensions: astr;  { Mask and extensions for rezipstuff }
 begin
   FileEditAction := dorezip;
   gfn(Mask, LangStr($398));
@@ -1123,11 +1157,12 @@ begin
   end;
 end;
 
+{ Update SavedArea and SavedScan during newfbases. }
 procedure newfbases;
 var
-  Area, SavedArea: Integer;
-  SavedScan: Boolean;
-  Count: Integer;
+  Area, SavedArea: Integer;  { Area and saved area for newfbases }
+  SavedScan: Boolean;  { Saved scan flag for newfbases }
+  Count: Integer;  { Count for newfbases }
 begin
   SavedArea := CurrentFileAreaNum;
   SavedScan := ScanAreaLoad;
@@ -1149,12 +1184,13 @@ begin
   loadfileboard(SavedArea);
 end;
 
+{ Convert arc and update OldName. }
 procedure convertarc(var Entry: FBRec; var Description: FileDescription;
   Extension: astr; KeepDate, Force: Boolean; var OK: Boolean);
 var
-  OldName, NewName: astr;
-  FromKind, ToKind: Byte;
-  F: File;
+  OldName, NewName: astr;  { Old name and new name for convertarc }
+  FromKind, ToKind: Byte;  { From kind and to kind for convertarc }
+  F: File;  { File opened using CurrentFileArea.Path }
 begin
   OK := False;
   OldName := sqoutsp(Entry.FileName);

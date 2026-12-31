@@ -54,14 +54,16 @@ implementation
 uses
   FILEUTIL, Crt, BBSUtil, DosFile;
 
+{ Check the value against the supplied bounds. }
 function inrange(Value, Lo, Hi: LongInt): Boolean;
 begin
   inrange := (Value >= Lo) and (Value <= Hi);
 end;
 
+{ Input bar and update Column. }
 procedure inputbar(Count: Byte);
 var
-  I, Column: Integer;
+  I, Column: Integer;  { I and column for inputbar }
 begin
   if not (okansi or okavatar) then Exit;
   if Count <= 0 then Exit;
@@ -80,10 +82,11 @@ begin
   Dec(pap, Count);
 end;
 
+{ Input number and update Allowed. }
 procedure inputnum(Prompt: String; var S: String; Lo, Hi: LongInt);
 var
-  Allowed: CharSet;
-  Count: LongInt;
+  Allowed: CharSet;  { Allowed for inputnum }
+  Count: LongInt;  { Count for inputnum }
 begin
   setparam(1, cstrl(Lo));
   setparam(2, cstrl(Hi));
@@ -97,6 +100,7 @@ begin
   inputwn1(S, '', Count, Allowed, 0, 0, False, True);
 end;
 
+{ Call inputnum from ini. }
 procedure ini(Prompt: String; var N: Byte; Lo, Hi: Byte);
 var
   S: String;
@@ -108,6 +112,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from iniq. }
 function iniq(Prompt: String; var N: Byte; Lo, Hi: Byte): Boolean;
 var
   S: String;
@@ -123,6 +128,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inuq. }
 function inuq(Prompt: String; var N: Integer; Lo, Hi: Integer): Boolean;
 var
   S: String;
@@ -138,6 +144,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inw. }
 procedure inw(Prompt: String; var N: Integer; Lo, Hi: Integer);
 var
   S: String;
@@ -149,6 +156,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inwq. }
 function inwq(Prompt: String; var N: Word; Lo, Hi: Word): Boolean;
 var
   S: String;
@@ -164,6 +172,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inlq. }
 function inlq(Prompt: String; var N: LongInt; Lo, Hi: LongInt): Boolean;
 var
   S: String;
@@ -179,6 +188,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inl. }
 procedure inl(Prompt: String; var N: LongInt; Lo, Hi: LongInt);
 var
   S: String;
@@ -190,6 +200,7 @@ begin
   nl;
 end;
 
+{ Call inputnum from inu. }
 procedure inu(Prompt: String; var N: Integer; Lo, Hi: Integer);
 var
   S: String;
@@ -201,9 +212,10 @@ begin
   nl;
 end;
 
+{ Input timerange and update StartTime. }
 procedure inputtimerange(Prompt: String; var FromTime, ToTime: Word);
 var
-  StartTime, EndTime: Word;
+  StartTime, EndTime: Word;  { Start time and end time for inputtimerange }
 begin
   StartTime := FromTime;
   EndTime := ToTime;
@@ -230,10 +242,11 @@ begin
   end;
 end;
 
+{ Input time and update Hours. }
 procedure inputtime(Prompt: String; var Mins: Word);
 var
   Reserved: Word; { Original stack slot. }
-  Hours, Minutes: Word;
+  Hours, Minutes: Word;  { Hours and minutes for inputtime }
 begin
   Hours := Mins div 60;
   Minutes := Mins mod 60;
@@ -243,6 +256,7 @@ begin
   Mins := Hours * 60 + Minutes;
 end;
 
+{ Input default using lprompt. }
 procedure inputdefault(Prompt: String; var S: String);
 begin
   lprompt(Prompt);
@@ -252,10 +266,11 @@ begin
   nl;
 end;
 
+{ Input date and update Text. }
 procedure inputdate(Prompt: String; var DateText: String);
 var
   Reserved: Byte; { Original stack slot. }
-  Text: String[10];
+  Text: String[10];  { Text from str2ufmt }
 begin
   Text := str2ufmt(DateText);
   lprompt(Prompt);
@@ -271,11 +286,12 @@ begin
   end;
 end;
 
+{ Input datetime and update DateText. }
 procedure inputdatetime(Prompt: String; var Date: LongInt; A, B: Boolean);
 var
-  DateText: String;
-  Minutes: Word;
-  DatePart, TimePart: LongInt;
+  DateText: String;  { Date text from FormatTimeStamp }
+  Minutes: Word;  { Minutes for inputdatetime }
+  DatePart, TimePart: LongInt;  { Date part and time part for inputdatetime }
 begin
   DateText := FormatTimeStamp('%m/%d/%y', Date);
   TimePart := 0;
@@ -295,6 +311,7 @@ begin
   Date := DatePart + TimePart;
 end;
 
+{ Input phone using lprompt. }
 procedure inputphone(Prompt: String; var Phone: String; Mode: Byte);
 var
   S: String;
@@ -314,6 +331,7 @@ begin
   else if Length(S) = 12 then Phone := S;
 end;
 
+{ Input zipcode and update PostalCode. }
 procedure inputzipcode(Prompt: String; var PostalCode: String; Mode: Byte);
 var
   S: String;
@@ -345,6 +363,7 @@ begin
   nl;
 end;
 
+{ Input path using lprompt. }
 procedure inputpath(Prompt: String; var S: String; MaxLen: Byte; WithSlash: Boolean);
 begin
   lprompt(Prompt);
@@ -368,9 +387,10 @@ begin
     end;
 end;
 
+{ Input color using clearparams. }
 procedure inputcolor(Prompt: String; var Color: Byte);
 var
-  Saved, Foreground, Background: Byte;
+  Saved, Foreground, Background: Byte;  { Saved, foreground and background for inputcolor }
 begin
   Saved := Color;
   clearparams;
@@ -391,11 +411,13 @@ begin
   end;
 end;
 
+{ Call inputmain from input. }
 procedure input(Prompt: String; var S: String; MaxLen, Flags, Attr: Byte);
 begin
   inputmain(Prompt, S, [' '..#254], 0, MaxLen, Flags, Attr);
 end;
 
+{ Input main using lprompt. }
 procedure inputmain(Prompt: String; var S: String; Allowed: CharSet; A, B, C, D: Byte);
 begin
   lprompt(Prompt);
@@ -405,6 +427,7 @@ begin
   nl;
 end;
 
+{ Input set using lprompt. }
 procedure inputset(Prompt: String; var S: String; MaxLen: Byte; Allowed: CharSet);
 begin
   lprompt(Prompt);
@@ -414,9 +437,10 @@ begin
   nl;
 end;
 
+{ Call clearparams and setparam from inputar. }
 procedure inputar(var Flags: ACRqs);
 var
-  Key: Char;
+  Key: Char;  { Key for inputar }
 begin
   clearparams;
   repeat
@@ -430,16 +454,18 @@ begin
   nl;
 end;
 
+{ Handle achelp using Index and lprintn. }
 procedure achelp;
 var
-  Index: Integer;
+  Index: Integer;  { Index for achelp }
 begin
   for Index := $1A8 to $1B3 do lprintn(Index);
 end;
 
+{ Call clearparams and setparam from inputac. }
 procedure inputac(var Flags: UFlags);
 var
-  Key: Char;
+  Key: Char;  { Key for inputac }
 begin
   clearparams;
   repeat
@@ -452,21 +478,24 @@ begin
   nl;
 end;
 
+{ Update ReplaceDefault and Initial during inputwn1. }
 procedure inputwn1(var S: String; Initial: String; Count: Integer;
   Allowed: CharSet; A, B: Byte; C, Attr: Boolean);
 type
   ConfigBytes = array[0..SizeOf(ConfigRec)-1] of Byte;
 var
-  ReplaceDefault, Done: Boolean;
-  Text: String;
-  First, Second, Key: Char;
-  N: Byte;
+  ReplaceDefault, Done: Boolean;  { Replace default and done flag for inputwn1 }
+  Text: String;  { Text for inputwn1 }
+  First, Second, Key: Char;  { First, second and key for inputwn1 }
+  N: Byte;  { Result of lennmci }
   I: Integer;
 
+  { Update NextPosition and Text for inputwn1. }
   procedure Append(Key: Char);
   var
-    NextPosition: Integer;
+    NextPosition: Integer;  { Index into Initial }
 
+    { Call outchar for Append. }
     procedure Echo(Ch: Char);
     begin
       if B <> 0 then
@@ -502,6 +531,7 @@ var
     end;
   end;
 
+  { Move back over the preceding character. }
   procedure Backspace;
   begin
     while (Length(Text) > 0) and not (Initial[Length(Text)] in ['#', '?', '@']) do

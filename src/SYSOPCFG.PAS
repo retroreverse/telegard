@@ -73,14 +73,16 @@ const
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 
 var
-  DoorBatchName: String[150] absolute doorbatch;
+  DoorBatchName: String[150] absolute doorbatch;  { Door batch name in SYSOPCFG }
 
+{ Determine the idle limit in minutes. }
 function InactivityMinutes(Value: LongInt): String;
 begin
   InactivityMinutes := aonoff(Value = 0, 'Disabled',
     cstrl(Value) + ' minutes');
 end;
 
+{ Describe the selected door drop file. }
 function DropFileDescription(Format: Byte): String;
 begin
   case Format of
@@ -93,9 +95,10 @@ begin
   end;
 end;
 
+{ Update Config.MultiNode and Config.NodeTask during pogenvar. }
 procedure pogenvar;
 var
-  TimeoutKey, Key: Char;
+  TimeoutKey, Key: Char;  { Timeout key and key for pogenvar }
 begin
   repeat
     sysophead('BBS Site Information');
@@ -200,9 +203,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Config.ChatReason and Config.ChatTime during pochat. }
 procedure pochat;
 var
-  Key: Char;
+  Key: Char;  { Key for pochat }
 begin
   repeat
     sysophead('SysOp Chat/Paging Configuration');
@@ -233,9 +237,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Config.Heartbeat and Config.WFCBlankTime during powfc. }
 procedure powfc;
 var
-  Key, BlankingKey: Char;
+  Key, BlankingKey: Char;  { Key and blanking key for powfc }
 begin
   repeat
     sysophead('Waiting-For-Caller Configuration');
@@ -291,9 +296,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update DoorBatchName and Config.EnvSpace during poutil. }
 procedure poutil;
 var
-  Key, EnvironmentKey: Char;
+  Key, EnvironmentKey: Char;  { Key and environment key for poutil }
 begin
   repeat
     sysophead('External Utility Configuration');
@@ -347,9 +353,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Edit file access using sysophead. }
 procedure EditFileAccess;
 var
-  Key: Char;
+  Key: Char;  { Key for EditFileAccess }
 begin
   repeat
     sysophead('File System Configuration - Access Setup');
@@ -371,11 +378,13 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Config.ULBase and Config.SearchDup during pofilesconfig. }
 procedure pofilesconfig;
 var
-  Key: Char;
+  Key: Char;  { Key for pofilesconfig }
   I: Integer;
 
+  { Evaluate DriveUpdateFrequency using Hours and cstrl. }
   function DriveUpdateFrequency(Hours: Byte): String;
   begin
     case Hours of
@@ -386,10 +395,11 @@ var
     end;
   end;
 
+  { Select upload area and update Name. }
   procedure SelectUploadArea(Caption: AreaEditorText; var Area: AreaEditorText);
   var
-    Name: String[8];
-    Number, PreviousArea: Integer;
+    Name: String[8];  { Name for SelectUploadArea }
+    Number, PreviousArea: Integer;  { Number and previous area for SelectUploadArea }
   begin
     Name := Area;
     inputset('`09Enter ' + Caption + ' area name: `1F', Name, 8, DosNameChars);
@@ -507,10 +517,11 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Config.MonoScreen and Config.ScreenSize during pohardware. }
 procedure pohardware;
 var
-  Reserved: Byte;
-  Key, FailureKey: Char;
+  Reserved: Byte;  { Reserved storage }
+  Key, FailureKey: Char;  { Key and failure key for pohardware }
 begin
   repeat
     sysophead('Hardware Configuration');
@@ -586,11 +597,12 @@ begin
   lockdelay := Config.OpenFileDelay;
 end;
 
+{ Update EditText and Config.ANSIType during pologin. }
 procedure pologin;
 var
-  PasswordKey, Key: Char;
-  AreaNumber, PreviousArea: LongInt;
-  EditText: String[10];
+  PasswordKey, Key: Char;  { Password key and key for pologin }
+  AreaNumber, PreviousArea: LongInt;  { Area number and previous area for pologin }
+  EditText: String[10];  { Edit text for pologin }
 begin
   repeat
     sysophead('Login Procedure Configuration');
@@ -702,9 +714,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Return Description. }
 function ModemFlowDescription: String;
 var
-  Description: String;
+  Description: String;  { Description for ModemFlowDescription }
 begin
   if (xonxoff in Modem.Flags) and (ctsrts in Modem.Flags) then Description := 'Xnn/nTS (h/sw)'
   else if xonxoff in Modem.Flags then Description := 'XON/XOFF (sw)'
@@ -713,9 +726,10 @@ begin
   ModemFlowDescription := Description;
 end;
 
+{ Describe the selected modem command. }
 function ModemCommandDescription(Command: AreaEditorText): AreaEditorText;
 var
-  Display: AreaEditorText;
+  Display: AreaEditorText;  { Display for ModemCommandDescription }
   I: Integer;
 begin
   Display := '';
@@ -729,9 +743,10 @@ begin
   ModemCommandDescription := qstr(Display);
 end;
 
+{ Update Seconds and Fraction during ModemDelayDescription. }
 function ModemDelayDescription(Tenths: Byte): String;
 var
-  Seconds, Fraction: Byte;
+  Seconds, Fraction: Byte;  { Seconds and fraction for ModemDelayDescription }
 begin
   Seconds := Tenths div 10;
   Fraction := Tenths mod 10;
@@ -739,10 +754,11 @@ begin
     cstrl(Fraction) + ' secs';
 end;
 
+{ Edit modem command and update EntryText. }
 procedure EditModemCommand(var Command: String; Caption: String; MaxLength: Integer);
 var
   I: Integer;
-  EntryText: String;
+  EntryText: String;  { Entry text for EditModemCommand }
 begin
   EntryText := Command;
   I := 1;
@@ -774,12 +790,13 @@ begin
   Command := EntryText;
 end;
 
+{ Edit modem result codes and update Reserved. }
 procedure EditModemResultCodes;
 var
-  Code, Row, RowCount, Speed: Integer;
-  Key: Char;
-  Reserved: Boolean;
-  Rows: array[1..13] of AreaEditorText;
+  Code, Row, RowCount, Speed: Integer;  { Code, row, row count and speed for EditModemResultCodes }
+  Key: Char;  { Key for EditModemResultCodes }
+  Reserved: Boolean;  { Reserved storage }
+  Rows: array[1..13] of AreaEditorText;  { Rows table for EditModemResultCodes }
 begin
   Reserved := False;
   repeat
@@ -836,11 +853,12 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Export modem definition and update FileName. }
 procedure ExportModemDefinition;
 var
-  FileName: String[10];
-  Flags: String;
-  F: Text;
+  FileName: String[10];  { File name for ExportModemDefinition }
+  Flags: String;  { Flags for ExportModemDefinition }
+  F: Text;  { File opened using Config.DataPath }
   I: Integer;
 begin
   nl;
@@ -892,11 +910,12 @@ begin
   end;
 end;
 
+{ Import modem definition using *.MDF. }
 procedure ImportModemDefinition;
 var
-  Selection, FileName: String[10];
-  Done: Boolean;
-  Count: Integer;
+  Selection, FileName: String[10];  { Selection and file name for ImportModemDefinition }
+  Done: Boolean;  { Signals completion of the loop }
+  Count: Integer;  { Count for ImportModemDefinition }
 begin
   sysophead('Modem Definition Files (*.MDF) available:');
   dosdir(Config.DataPath, '*.MDF', False);
@@ -920,9 +939,10 @@ begin
     else pausemsg('Definition file does not exist.');
 end;
 
+{ Edit modem definitions using lprompt. }
 procedure EditModemDefinitions;
 var
-  Key: Char;
+  Key: Char;  { Key for EditModemDefinitions }
 begin
   sprint('`07Modem Definition Files (*.MDF) contain information about default modem');
   sprint('setups.  You can use one of these .MDF files to import pre-configured');
@@ -935,13 +955,14 @@ begin
   else if Key = 'I' then ImportModemDefinition;
 end;
 
+{ Access MODEM.DAT. }
 procedure pomodem(FromWFC: Boolean);
 var
-  FlowControl: Integer;
-  Reserved: array[1..3] of Integer;
-  Key, SpeedKey: Char;
-  Port: Byte;
-  F: file of ModemRec;
+  FlowControl: Integer;  { Flow control for pomodem }
+  Reserved: array[1..3] of Integer;  { Reserved storage }
+  Key, SpeedKey: Char;  { Key and speed key for pomodem }
+  Port: Byte;  { Port for pomodem }
+  F: file of ModemRec;  { File opened using Config.DataPath }
 begin
   { The node editor passes its one-based node number in the Boolean slot. }
   if not FromWFC then
@@ -1084,14 +1105,16 @@ begin
   Close(F);
 end;
 
+{ Edit network addresses using sysophead. }
 procedure EditNetworkAddresses;
 var
-  Key: Char;
-  Reserved: Byte;
-  Index: Byte;
-  EntryText: String;
-  OldZone, OldNet, OldNode, OldPoint: Word;
+  Key: Char;  { Key for EditNetworkAddresses }
+  Reserved: Byte;  { Reserved storage }
+  Index: Byte;  { Index into NetAddr }
+  EntryText: String;  { Entry text from addrstr }
+  OldZone, OldNet, OldNode, OldPoint: Word;  { Old zone, old net, old node and old point for EditNetworkAddresses }
 
+  { Compare network addresses. }
   function MatchAddress(Zone, Net: Word): AreaEditorText;
   begin
     if Zone <> 0 then MatchAddress := cstrl(Zone) + ':' + cstrl(Net)
@@ -1226,11 +1249,12 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Edit message defaults and update NetworkSettings.AreaFormat. }
 procedure EditMessageDefaults;
 var
-  Key: Char;
-  Index, PreviousArea: Integer;
-  OldOrigin: String[100];
+  Key: Char;  { Key for EditMessageDefaults }
+  Index, PreviousArea: Integer;  { Index and previous area for EditMessageDefaults }
+  OldOrigin: String[100];  { Old origin for EditMessageDefaults }
 begin
   repeat
     sysophead('Message System Configuration - Default Area Setup');
@@ -1323,9 +1347,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Edit message access using sysophead. }
 procedure EditMessageAccess;
 var
-  Key: Char;
+  Key: Char;  { Key for EditMessageAccess }
 begin
   repeat
     sysophead('Message System Configuration - Access Setup');
@@ -1355,12 +1380,14 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Key and Config.NetConfirm during pofido. }
 procedure pofido;
 var
-  Reserved: NetAddress;
-  Key: Char;
-  EntryText: String[80];
+  Reserved: NetAddress;  { Reserved storage }
+  Key: Char;  { Key for pofido }
+  EntryText: String[80];  { Entry text for pofido }
 
+  { Evaluate GateAddress using NetworkSettings and UUCPGate. }
   function GateAddress: String;
   begin
     if NetworkSettings.UUCPGate.Zone = 0 then GateAddress := LangStr(14)
@@ -1368,9 +1395,10 @@ var
       with NetworkSettings.UUCPGate do GateAddress := addrstr(Zone, Net, Node, Point);
   end;
 
+  { Return Flags. }
   function NetmailStatus: String;
   var
-    Flags: String[25];
+    Flags: String[25];  { Flags for NetmailStatus }
   begin
     Flags := '';
     if nhold in NetworkSettings.Flags then Flags := 'Hold ';
@@ -1379,6 +1407,7 @@ var
     NetmailStatus := Flags;
   end;
 
+  { Toggle network flag using Include. }
   procedure ToggleNetworkFlag(Flag: NetFlags);
   begin
     if Flag in NetworkSettings.Flags then Exclude(NetworkSettings.Flags, Flag)
@@ -1462,9 +1491,10 @@ begin
   Close(NetworkFile);
 end;
 
+{ Update Config.OpenSystem and PreviousLevel during ponewauto. }
 procedure ponewauto;
 var
-  Key, PreviousLevel: Char;
+  Key, PreviousLevel: Char;  { Key and previous level for ponewauto }
 begin
   repeat
     sysophead('New User Applicant Configuration');
@@ -1528,9 +1558,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Call sysophead and printopt from pofile. }
 procedure pofile;
 var
-  Key: Char;
+  Key: Char;  { Key for pofile }
 begin
   repeat
     sysophead('Path Configuration');
@@ -1564,12 +1595,13 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Config.QWKExtCtrl during poqwk. }
 procedure poqwk;
 var
   Unused: Integer;
-  Key: Char;
-  Reserved: array[1..3] of Byte;
-  ReservedByte: Byte;
+  Key: Char;  { Key for poqwk }
+  Reserved: array[1..3] of Byte;  { Reserved storage }
+  ReservedByte: Byte;  { Reserved storage }
 begin
   repeat
     sysophead('QWK Offline Mail Configuration');
@@ -1613,10 +1645,11 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Edit validation level and update NextLevel. }
 procedure EditValidationLevel(Level: Char);
 var
-  NextLevel, Key: Char;
-  Description: String[50];
+  NextLevel, Key: Char;  { Next level and key for EditValidationLevel }
+  Description: String[50];  { Description for EditValidationLevel }
 begin
   ReadValidationLevel(Level);
   repeat
@@ -1681,9 +1714,10 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Key and abort during poslsettings. }
 procedure poslsettings;
 var
-  Key, FromLevel, ToLevel: Char;
+  Key, FromLevel, ToLevel: Char;  { Key, from level and to level for poslsettings }
 begin
   Key := ' ';
   repeat
@@ -1792,11 +1826,12 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Changed during pomacros. }
 procedure pomacros;
 var
   I: Integer;
-  Key: Char;
-  Changed: Boolean;
+  Key: Char;  { Key for pomacros }
+  Changed: Boolean;  { Tracks pending edits }
   Unused: Byte;
 begin
   Changed := False;

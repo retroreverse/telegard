@@ -1,3 +1,4 @@
+{ File status editing and archive tests. }
 unit FILETEST;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -13,23 +14,25 @@ uses
   SYSOP2, Common, Common3, FileUtil, FileTag, ArcView, Logon2, DosFile,
   Dos, File1, TimeJunk;
 
+{ Edit files using gfn. }
 procedure editfiles;
 type
   PInteger = ^Integer;
 var
-  Answer, OriginalName, SavedName, Filter: String[20];
-  OldPath, NewPath: String;
-  DataFile: File;
-  Entry: FBRec;
-  Description: FileDescription;
-  UserNum, Index, Count: Integer;
-  Passed, Deleted, Changed, Done, Stop: Boolean;
-  Key, Choice: Char;
-  Number: LongInt;
-  Stamp: DateTime;
-  DecodedStamp: DateTimeRec;
-  User: UserRec;
+  Answer, OriginalName, SavedName, Filter: String[20];  { Answer, original name, saved name and filter for editfiles }
+  OldPath, NewPath: String;  { Old path and new path for editfiles }
+  DataFile: File;  { File opened using OldPath }
+  Entry: FBRec;  { Data read from FileBase }
+  Description: FileDescription;  { Description for editfiles }
+  UserNum, Index, Count: Integer;  { User number, index and count for editfiles }
+  Passed, Deleted, Changed, Done, Stop: Boolean;  { Passed, deleted, changed, done and stop flag for editfiles }
+  Key, Choice: Char;  { Key and choice for editfiles }
+  Number: LongInt;  { Number from FileSize }
+  Stamp: DateTime;  { Stamp for editfiles }
+  DecodedStamp: DateTimeRec;  { Working DateTimeRec record }
+  User: UserRec;  { Data read from UserFile }
 
+  { Toggle status using Include. }
   procedure ToggleStatus(Flag: FBStat);
   begin
     if Flag in Entry.FileStatus then Exclude(Entry.FileStatus, Flag)
@@ -387,20 +390,22 @@ begin
   countfiles;
 end;
 
+{ Update ReportOnly and FailedOnly during testfiles. }
 procedure testfiles;
 var
-  UserNum, Area: Integer;
-  Key: Char;
-  ShowArea, AbortScan, AllAreas, ReportOnly, FailedOnly: Boolean;
-  Entry: FBRec;
-  Description: FileDescription;
+  UserNum, Area: Integer;  { User number and area for testfiles }
+  Key: Char;  { Key for testfiles }
+  ShowArea, AbortScan, AllAreas, ReportOnly, FailedOnly: Boolean;  { Show area, abort scan, all areas, report only and failed only flag for testfiles }
+  Entry: FBRec;  { Working FBRec record }
+  Description: FileDescription;  { Description for testfiles }
 
+  { Test area and update SavedArea. }
   procedure TestArea(Area: Integer);
   var
-    Index, Count, SavedArea: Integer;
-    Choice: Char;
-    Points: String[5];
-    User: UserRec;
+    Index, Count, SavedArea: Integer;  { Index, count and saved area for TestArea }
+    Choice: Char;  { Selected option }
+    Points: String[5];  { Points for TestArea }
+    User: UserRec;  { Data read from UserFile }
   begin
     SavedArea := CurrentFileAreaNum;
     changefileboard(Area);

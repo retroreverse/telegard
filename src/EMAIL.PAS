@@ -21,9 +21,10 @@ implementation
 uses MsgCtrl, MAIL3, MSGBASE, MAILWRIT, MSGKLUDG, LOGON2, MISC1;
 
 
+{ Test whether n <> 0. }
 function mailwaiting: Boolean;
 var
-  n, saved: Integer;
+  n, saved: Integer;  { N and saved for mailwaiting }
 begin
   clearparams;
   saved := board;
@@ -40,10 +41,11 @@ begin
   mailwaiting := n <> 0;
 end;
 
+{ Read mail using initbrd. }
 procedure readmail;
 var
-  saved: Integer;
-  done: Boolean;
+  saved: Integer;  { Saved for readmail }
+  done: Boolean;  { Signals completion of the loop }
 begin
   saved := board;
   initbrd(0);
@@ -51,10 +53,11 @@ begin
   initbrd(saved);
 end;
 
+{ Update ToName and usernum during email1. }
 function email1(Area: Integer; ToName, Subj: String; Anon: Boolean): Boolean;
 var
-  usernum: LongInt;
-  saved: Integer;
+  usernum: LongInt;  { Usernum from searchuser }
+  saved: Integer;  { Saved for email1 }
   ok: Boolean;
 begin
   ok := False;
@@ -109,11 +112,12 @@ begin
   email1 := ok;
 end;
 
+{ Update subj during ssmail. }
 procedure ssmail(S: String);
 var
   p: Integer;
-  subj: String;
-  ok: Boolean;
+  subj: String;  { Subj for ssmail }
+  ok: Boolean;  { Result of email1 }
 begin
   ok := False;
   subj := '';
@@ -132,6 +136,7 @@ begin
   ok := email1(0, S, subj, ok);
 end;
 
+{ Update abort during nummail. }
 function nummail: Integer;
 var
   i, n: Integer;
@@ -165,11 +170,12 @@ begin
   nummail := n;
 end;
 
+{ Update savepause and pausemode during mbasestats. }
 procedure mbasestats;
 var
-  savepause: Byte;
-  days, i, j, saved: Integer;
-  msgs, flagged, totmsgs, totflagged, oldest: LongInt;
+  savepause: Byte;  { Savepause for mbasestats }
+  days, i, j, saved: Integer;  { Days, i, j and saved for mbasestats }
+  msgs, flagged, totmsgs, totflagged, oldest: LongInt;  { Messages, flagged, totmsgs, totflagged and oldest for mbasestats }
 begin
   saved := board;
   savepause := pausemode;

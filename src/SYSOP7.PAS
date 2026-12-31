@@ -1,3 +1,4 @@
+{ Menu file and command editing. }
 unit SYSOP7;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -6,10 +7,10 @@ interface
 
 type
   CommandHelpEntry = packed record
-    Code: array[1..2] of Char;
-    Offset: Word;
-    Length: Integer;
-    HasOptions: Boolean;
+    Code: array[1..2] of Char;  { +0x00 Code entries in CommandHelpEntry }
+    Offset: Word;  { +0x02 Offset in CommandHelpEntry }
+    Length: Integer;  { +0x04 Length in CommandHelpEntry }
+    HasOptions: Boolean;  { +0x06 Has options flag in CommandHelpEntry }
   end;
 
 const
@@ -21,10 +22,10 @@ const
     ('User Settings', 'Forced Expert Mode', 'Forced Normal', 'Forced Extended');
 
 var
-  MenuFile: File;
-  CommandHelp: String;
-  HelpEntry: CommandHelpEntry;
-  EditingMenuPath: String;
+  MenuFile: File;  { Binary file handle }
+  CommandHelp: String;  { Command help in SYSOP7 }
+  HelpEntry: CommandHelpEntry;  { Help entry in SYSOP7 }
+  EditingMenuPath: String;  { Editing menu path in SYSOP7 }
 
 procedure menu_edit;
 
@@ -34,6 +35,7 @@ uses
   MENUS, Common, Common3, DosFile, FileCopy, MailWrit, Menus2, StrUtil,
   SysOp21;
 
+{ Read menu file using OpenFile. }
 function ReadMenuFile: Boolean;
 begin
   noc := 0;
@@ -59,6 +61,7 @@ begin
   end;
 end;
 
+{ Write menu file using BlockWrite. }
 procedure WriteMenuFile;
 var
   I: Integer;
@@ -72,12 +75,14 @@ begin
   {$I-}
 end;
 
+{ List menu commands and update SavedPause. }
 procedure ListMenuCommands;
 var
-  Row, Column: Integer;
-  Rows, SavedPause: Byte;
-  Line, Rule: astr;
+  Row, Column: Integer;  { Row and column for ListMenuCommands }
+  Rows, SavedPause: Byte;  { Rows and saved pause for ListMenuCommands }
+  Line, Rule: astr;  { Line and rule for ListMenuCommands }
 
+  { Call mln for ListMenuCommands. }
   function CommandColumn(N: Integer): astr;
   begin
     CommandColumn := '`07' + mn(N, 3) +
@@ -120,9 +125,10 @@ begin
 end;
 
 {$I+}
+{ Read help line using BlockRead. }
 procedure ReadHelpLine(var F: File; var Left: Integer; var S: String);
 var
-  C: Char;
+  C: Char;  { Data read from F }
 begin
   S := '';
   while (not Eof(F)) and (Left > 0) and (S[Length(S)] <> #13) do
@@ -134,10 +140,11 @@ begin
   if S[Length(S)] = #13 then Delete(S, Length(S), 1);
 end;
 
+{ Access MENUS.DAT. }
 procedure LookupCommandHelp(Code: String);
 var
-  Lo, Hi, Middle: Integer;
-  F: File;
+  Lo, Hi, Middle: Integer;  { Lo, hi and middle for LookupCommandHelp }
+  F: File;  { File opened using Config.DataPath }
 begin
   Assign(F, Config.DataPath + 'MENUS.DAT');
   OpenFile(F, 64, 1);
@@ -169,11 +176,12 @@ begin
   Close(F);
 end;
 
+{ List command help using MENUS.DAT. }
 procedure ListCommandHelp(Category: String);
 var
-  I, Left, First, Last, Printed: Integer;
-  Description: String;
-  F: File;
+  I, Left, First, Last, Printed: Integer;  { I, left, first, last and printed for ListCommandHelp }
+  Description: String;  { Description for ListCommandHelp }
+  F: File;  { File opened using Config.DataPath }
 begin
   Printed := 0;
   Assign(F, Config.DataPath + 'MENUS.DAT');
@@ -232,11 +240,12 @@ begin
   Close(F);
 end;
 
+{ Show command options using MENUS.DAT. }
 procedure ShowCommandOptions;
 var
-  F: File;
-  Line: String;
-  Lines, Left: Integer;
+  F: File;  { File opened using Config.DataPath }
+  Line: String;  { Line for ShowCommandOptions }
+  Lines, Left: Integer;  { Lines and left for ShowCommandOptions }
 begin
   if not ((not HelpEntry.HasOptions) or (HelpEntry.Offset = 0)) then
   begin
@@ -263,13 +272,14 @@ begin
 end;
 {$I-}
 
+{ Edit menu command using LookupCommandHelp. }
 procedure EditMenuCommand(MenuName: astr);
 var
-  Row, Reserved1, Reserved2, Entry, Reserved3: Integer;
-  DisplayKey, Key: Char;
-  Command, ReservedText: astr;
-  ReservedFlag: Boolean;
-  NoOptions: Boolean;
+  Row, Reserved1, Reserved2, Entry, Reserved3: Integer;  { Row, reserved1, reserved2, entry and reserved3 for EditMenuCommand }
+  DisplayKey, Key: Char;  { Display key and key for EditMenuCommand }
+  Command, ReservedText: astr;  { Command and reserved text for EditMenuCommand }
+  ReservedFlag: Boolean;  { Reserved storage }
+  NoOptions: Boolean;  { No options flag for EditMenuCommand }
 begin
   Key := ' ';
   if inuq('`09Modify which menu entry (~&1-~&2): `0B', Entry, 1, noc) then
@@ -373,12 +383,14 @@ begin
   end;
 end;
 
+{ Update Previous and EditingMenuPath during menu_edit. }
 procedure menu_edit;
 var
-  Reserved: array[1..8] of Byte;
-  Key: Char;
-  Previous, SelectedFile, Destination, MenuName: astr;
+  Reserved: array[1..8] of Byte;  { Reserved storage }
+  Key: Char;  { Key for menu_edit }
+  Previous, SelectedFile, Destination, MenuName: astr;  { Previous, selected file, destination and menu name for menu_edit }
 
+  { Create menu file and update menur.Prompt. }
   procedure CreateMenuFile(FileName: astr);
   begin
     Assign(MenuFile, FileName);
@@ -409,6 +421,7 @@ var
     end;
   end;
 
+  { Update LDesc and SDesc for menu_edit. }
   procedure NewCommand(N: Integer);
   begin
     FillChar(cmdr^[N], SizeOf(CommandRec), 0);
@@ -421,9 +434,10 @@ var
     end;
   end;
 
+  { Copy menu and update SelectedFile. }
   procedure CopyMenu;
   var
-    Copied, NoSpace: Boolean;
+    Copied, NoSpace: Boolean;  { Copied and no space flag for CopyMenu }
   begin
     SelectedFile := '';
     inputset('`09Copy menu: `1F', SelectedFile, 8,
@@ -442,6 +456,7 @@ var
     end;
   end;
 
+  { Delete menu and update SelectedFile. }
   procedure DeleteMenu;
   begin
     SelectedFile := '';
@@ -463,6 +478,7 @@ var
     end;
   end;
 
+  { Insert menu and update SelectedFile. }
   procedure InsertMenu;
   begin
     SelectedFile := '';
@@ -476,12 +492,14 @@ var
     end;
   end;
 
+  { Update SelectedFile and MenuName for menu_edit. }
   procedure ModifyMenu;
   var
-    I, Count, J: Integer;
-    Choice: Char;
-    DeleteIndex, Reserved: Byte;
+    I, Count, J: Integer;  { I, count and j for ModifyMenu }
+    Choice: Char;  { Selected option }
+    DeleteIndex, Reserved: Byte;  { Delete index and reserved for ModifyMenu }
 
+    { Remove command. }
     procedure RemoveCommand(N: Integer);
     var
       I: Integer;
@@ -493,10 +511,11 @@ var
       end;
     end;
 
+    { Insert command using NewCommand. }
     procedure InsertCommand(N: Integer);
     var
       I: Integer;
-      Reserved: astr;
+      Reserved: astr;  { Reserved storage }
     begin
       if (N >= 1) and (N <= noc + 1) and (noc < maxmenucmds) then
       begin
@@ -507,9 +526,10 @@ var
       end;
     end;
 
+    { Move command and update Source. }
     procedure MoveCommand;
     var
-      FromEntry, ToEntry, Source: Integer;
+      FromEntry, ToEntry, Source: Integer;  { From entry, to entry and source for MoveCommand }
     begin
       if inuq('`09Move which menu entry (1-~&2): `0B', FromEntry, 1, noc) then
       begin
@@ -526,23 +546,27 @@ var
       end;
     end;
 
+    { Evaluate FlagChar using Enabled. }
     function FlagChar(Enabled: Boolean; C: Char): Char;
     begin
       if Enabled then FlagChar := C else FlagChar := '-';
     end;
 
+    { Display file name. }
     function DisplayFileName(S: String): String;
     begin
       if S = '' then DisplayFileName := '`0C*Internal*`07'
       else DisplayFileName := qstr(S);
     end;
 
+    { Evaluate OptionalValue using qstr. }
     function OptionalValue(S: String): String;
     begin
       if S = '' then OptionalValue := '`0E*None*`07'
       else OptionalValue := qstr(S);
     end;
 
+    { Input type. }
     function InputType: String;
     begin
       if ForceKey in menur.MenuFlags then InputType := 'Single key'
@@ -550,12 +574,14 @@ var
       else InputType := 'User setting';
     end;
 
+    { Invert the selected flag. }
     procedure ToggleFlag(Flag: MenuFlag);
     begin
       if Flag in menur.MenuFlags then Exclude(menur.MenuFlags, Flag)
       else Include(menur.MenuFlags, Flag);
     end;
 
+    { Call FlagChar for ModifyMenu. }
     function MenuFlagsText: String;
     begin
       MenuFlagsText := FlagChar(ClrScrBefore in menur.MenuFlags, 'C') +

@@ -183,7 +183,7 @@ type
      reserved3    : array[1..100] of byte;    { RESERVED }
 
      audiolowtime,                            { allowed audio hours }
-     audiohitime  : word;
+     audiohitime  : word;  { Audiohitime in TGRECORD }
      monoscreen,                              { Monochrome screen }
      useems,                                  { use EMS for overlay }
      usebios,                                 { Use BIOS for local video output }
@@ -260,7 +260,7 @@ type
      globaltrap,                              { trap ALL USER'S activity? }
      autochatopen,                            { auto open chat capture? }
      languagefirst: boolean;                  { language selection first? }
-     reserved6a   : byte;
+     reserved6a   : byte;  { Reserved space in TGRECORD }
      lcallinlogon : byte;                     { "Last Calls" list in logon? }
      reserved7    : byte;                     { RESERVED }
      offhooklocallogon,                       { phone off-hook for local? }
@@ -985,7 +985,7 @@ type
      birthdate    : unixtime;                 { User's Birthdate }
      linelen,                                 { Screen Width }
      pagelen      : byte;                     { Screen Length }
-     screentype   : byte;
+     screentype   : byte;  { Screentype in TGRECORD }
      protocols    : string[10];               { Protocol to use }
                                               {    DZA* DirectZAP Zmodem
                                                    ZAP* ZedZap Zmodem -> 8K
@@ -1052,9 +1052,9 @@ type
      node       : byte;                       { node }
      logofftime : unixtime;                   { logoff time }
      uploads,                                 { number of ul/dl }
-     downloads  : word;
+     downloads  : word;  { Downloads in TGRECORD }
      uk,                                      { number of ul/dl kB }
-     dk         : longint;
+     dk         : longint;  { Dk in TGRECORD }
      reserved2  : array[1..8] of byte;        { RESERVED }
   end;
 
@@ -1289,7 +1289,7 @@ type
      addacs    : acstring;                    { add answer acs }
      numusers  : word;                        { # user's answering question }
      numans    : byte;                        { # of active answers }
-     answer    : array[0..numvoteas] of
+     answer    : array[0..numvoteas] of  { Answer entries in TGRECORD }
                     record
                        desc   : string[60];   { answer description }
                        numres : word;         { # votes for this answer }
@@ -1605,8 +1605,8 @@ type
     subject     : array[1..72] of char;       { Message subject - NUL terminated }
     origaddr,                                 { Origin/Destination addresses }
     destaddr    : record
-                     zone, net,
-                     node, point : word;
+                     zone, net,  { Zone and net in TGRECORD }
+                     node, point : word;  { Node and point in TGRECORD }
                   end;
     origdate,                                 { Original date (utc) }
     msgdate     : bitmapdate;                 { Arrival (system) date (utc) }

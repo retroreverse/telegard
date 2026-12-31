@@ -1,3 +1,4 @@
+{ Message area selection and date scans. }
 unit MAILREAD;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -21,10 +22,11 @@ implementation
 uses
   CUser, MAILWRIT, Common3, MsgBase, Mail3, Squish, MsgCtrl;
 
+{ Update Since and AllAreas during datescan. }
 procedure datescan;
 var
-  Since: String[8];
-  AllAreas: Boolean;
+  Since: String[8];  { Since for datescan }
+  AllAreas: Boolean;  { All areas from pynq }
 begin
   nl;
   Since := date;
@@ -42,11 +44,12 @@ begin
   end;
 end;
 
+{ Update Area and Choice during mbasechange. }
 procedure mbasechange(Selection: String);
 var
-  Choice: String[3];
-  Area: Integer;
-  Done: Boolean;
+  Choice: String[3];  { Selected option }
+  Area: Integer;  { Area from value }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   if Selection <> '' then
   begin
@@ -128,14 +131,15 @@ begin
   end;
 end;
 
+{ Update SavedArea and SavedLoadFlag during chbds. }
 procedure chbds(ReadAll: Boolean);
 var
-  Selection: String[70];
-  RangeText: String[11];
-  SavedLoadFlag: Boolean;
-  Action: Byte;
-  Area, First, Last, Index, SavedArea: Integer;
-  Done: Boolean;
+  Selection: String[70];  { Selection from trim }
+  RangeText: String[11];  { Range text for chbds }
+  SavedLoadFlag: Boolean;  { Saved load flag flag for chbds }
+  Action: Byte;  { Action for chbds }
+  Area, First, Last, Index, SavedArea: Integer;  { Area, first, last, index and saved area for chbds }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   SavedArea := board;
   SavedLoadFlag := ScanAreaLoad;
@@ -242,13 +246,14 @@ begin
   loadboard(SavedArea);
 end;
 
+{ Scan messages using initbrd. }
 procedure scanmessages(Area: Integer);
 var
-  MsgNum: Integer;
-  Text: String[40];
-  Key: Char;
-  Mode: Byte;
-  ReadMessages, Done: Boolean;
+  MsgNum: Integer;  { Message number from value }
+  Text: String[40];  { Text from LangStr }
+  Key: Char;  { Key from LangChar }
+  Mode: Byte;  { Mode for scanmessages }
+  ReadMessages, Done: Boolean;  { Read messages and done flag for scanmessages }
 begin
   lil := 0;
   Done := False;
@@ -335,11 +340,12 @@ begin
   else lprintn(1412);
 end;
 
+{ Update lil and MsgNum during stitles. }
 procedure stitles(Area: Integer);
 var
-  MsgNum: LongInt;
-  Key: Char;
-  Start: String[5];
+  MsgNum: LongInt;  { Message number from value }
+  Key: Char;  { Key for stitles }
+  Start: String[5];  { Start for stitles }
 begin
   lil := 0;
   initbrd(Area);
@@ -373,14 +379,16 @@ begin
   else lprintn(1412);
 end;
 
+{ Update lil and abort during nscan. }
 procedure nscan(Selection: String; Mode: Byte);
 var
-  Done: Boolean;
-  Area, SavedArea: Integer;
+  Done: Boolean;  { Signals completion of the loop }
+  Area, SavedArea: Integer;  { Area and saved area for nscan }
 
+  { Read area using changeboard. }
   procedure ReadArea(Area: Integer; ShowTitle: Boolean; var Done: Boolean);
   var
-    MsgNum: Integer;
+    MsgNum: Integer;  { Message number for ReadArea }
   begin
     if not Done then
     begin
@@ -404,12 +412,13 @@ var
     end;
   end;
 
+  { Scan all and update JamReal. }
   procedure ScanAll(ListOnly: Boolean);
   var
-    Area: Integer;
-    Found, MsgNum: LongInt;
-    ReadThisArea, Done: Boolean;
-    JamReal, JamAlias, SquishReal, SquishAlias: LongInt;
+    Area: Integer;  { Area for ScanAll }
+    Found, MsgNum: LongInt;  { Found and message number for ScanAll }
+    ReadThisArea, Done: Boolean;  { Read this area and done flag for ScanAll }
+    JamReal, JamAlias, SquishReal, SquishAlias: LongInt;  { JAM real, JAM alias, squish real and squish alias for ScanAll }
   begin
     JamReal := crc32str(lowcase(ThisUser.RealName));
     JamAlias := crc32str(lowcase(ThisUser.Name));
@@ -490,11 +499,12 @@ begin
   loadboard(SavedArea);
 end;
 
+{ Update SavedArea and tostat during post. }
 procedure post(Area: Integer);
 var
-  SavedArea: Integer;
+  SavedArea: Integer;  { Saved area for post }
   Ok: Boolean;
-  UserNum: LongInt;
+  UserNum: LongInt;  { User record number }
 begin
   SavedArea := board;
   initbrd(Area);
@@ -515,12 +525,13 @@ begin
   if board = Area then MsgGetRange;
 end;
 
+{ Update SavedArea and msglen during postfile. }
 procedure postfile(Area: Integer; FileName, Subject, FromName, ToName, Address: astr);
 var
-  SavedArea: Integer;
+  SavedArea: Integer;  { Saved area for postfile }
   Ok: Boolean;
-  MsgNum: LongInt;
-  FirstLine: Integer;
+  MsgNum: LongInt;  { Message number for postfile }
+  FirstLine: Integer;  { First line for postfile }
 begin
   SavedArea := board;
   if exist(Config.TextPath + FileName) then
@@ -560,11 +571,12 @@ begin
   else sl1('Unable to post file ' + Config.TextPath + FileName + '; file missing.');
 end;
 
+{ Update SavedArea and SavedLoadFlag during newmbases. }
 procedure newmbases;
 var
-  Area, SavedArea: Integer;
-  SavedLoadFlag: Boolean;
-  Found: Integer;
+  Area, SavedArea: Integer;  { Area and saved area for newmbases }
+  SavedLoadFlag: Boolean;  { Saved load flag flag for newmbases }
+  Found: Integer;  { Indicates a matching entry }
 begin
   SavedArea := Integer(board);
   SavedLoadFlag := ScanAreaLoad;

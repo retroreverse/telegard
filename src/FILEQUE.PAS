@@ -1,3 +1,4 @@
+{ Batch transfer queue management. }
 unit FILEQUE;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -9,13 +10,13 @@ uses Common;
 
 type
   QueueDescText = packed record
-    Line: String[242];
-    NextOffset: LongInt;
-    Reserved: array[1..10] of Byte;
+    Line: String[242];  { +0x00 Line in QueueDescText }
+    NextOffset: LongInt;  { +0xF3 Next offset in QueueDescText }
+    Reserved: array[1..10] of Byte;  { +0xF7 Reserved space in QueueDescText }
   end;
   QueueDescLine = packed record
-    Offset: LongInt;
-    Data: QueueDescText;
+    Offset: LongInt;  { +0x00 Offset in QueueDescLine }
+    Data: QueueDescText;  { +0x04 Data in QueueDescLine }
   end;
   QueueDescription = array[1..5] of QueueDescLine;
 
@@ -52,6 +53,7 @@ implementation
 uses
   STRUTIL, Common3, FileUtil, ProtList, FileEdit;
 
+{ Count files in the batch transfer queue. }
 function numbatchfiles(Upload: Boolean): Integer;
 begin
   if Upload then
@@ -60,6 +62,7 @@ begin
     numbatchfiles := DownloadCount;
 end;
 
+{ Show queue full. }
 procedure ShowQueueFull(Upload: Boolean);
 begin
   if Upload then
@@ -68,10 +71,11 @@ begin
     Common.lprintn(951);
 end;
 
+{ Locate the entry in the batch queue. }
 function batchindex(Upload: Boolean; FileName: String): Integer;
 var
-  Found, Index: Integer;
-  Count: Byte;
+  Found, Index: Integer;  { Found and index for batchindex }
+  Count: Byte;  { Count from numbatchfiles }
 begin
   Found := -1;
   Count := numbatchfiles(Upload);
@@ -86,11 +90,12 @@ begin
   batchindex := Found;
 end;
 
+{ Check whether the file is already queued. }
 function inbatch(Upload: Boolean; FileName: String): Boolean;
 var
-  Found: Boolean;
+  Found: Boolean;  { Indicates a matching entry }
   Index: Integer;
-  Count: Byte;
+  Count: Byte;  { Count from numbatchfiles }
 begin
   Found := False;
   Count := numbatchfiles(Upload);
@@ -105,11 +110,12 @@ begin
   inbatch := Found;
 end;
 
+{ Compute Total div 1024 for the caller. }
 function batchsize(Upload: Boolean): LongInt;
 var
-  Total: LongInt;
+  Total: LongInt;  { Total for batchsize }
   Index: Integer;
-  Count: Byte;
+  Count: Byte;  { Count from numbatchfiles }
 begin
   Total := 0;
   Count := numbatchfiles(Upload);
@@ -125,11 +131,12 @@ begin
   batchsize := Total div 1024;
 end;
 
+{ Return Total. }
 function batchpoints(Upload: Boolean): LongInt;
 var
-  Total: LongInt;
+  Total: LongInt;  { Total for batchpoints }
   Index: Integer;
-  Count: Byte;
+  Count: Byte;  { Count from numbatchfiles }
 begin
   Total := 0;
   Count := numbatchfiles(Upload);
@@ -145,10 +152,11 @@ begin
   batchpoints := Total;
 end;
 
+{ Return Total. }
 function batchtime(Upload: Boolean): LongInt;
 var
-  Scale, Rate, Total: LongInt;
-  Count: Byte;
+  Scale, Rate, Total: LongInt;  { Scale, rate and total for batchtime }
+  Count: Byte;  { Count from numbatchfiles }
   Index: Integer;
 begin
   Total := 0;
@@ -168,13 +176,14 @@ begin
   batchtime := Total;
 end;
 
+{ Show batch and update abort. }
 procedure showbatch(Upload: Boolean);
 var
-  Entry: QueueRec;
-  Count: Byte;
+  Entry: QueueRec;  { Working QueueRec record }
+  Count: Byte;  { Count from numbatchfiles }
   Index: Integer;
-  Rate, Seconds, TotalSize, TotalPoints, TotalTime: LongInt;
-  ChargedSize, ChargedPoints, ChargedTime: LongInt;
+  Rate, Seconds, TotalSize, TotalPoints, TotalTime: LongInt;  { Rate, seconds, total size, total points and total time for showbatch }
+  ChargedSize, ChargedPoints, ChargedTime: LongInt;  { Charged size, charged points and charged time for showbatch }
 begin
   Common.nl;
   abort := False;
@@ -254,9 +263,10 @@ begin
   end;
 end;
 
+{ Show queue using clearparams. }
 procedure ShowQueue(Upload: Boolean);
 var
-  Count: LongInt;
+  Count: LongInt;  { Count from numbatchfiles }
 begin
   Count := numbatchfiles(Upload);
   clearparams;
@@ -266,6 +276,7 @@ begin
     else Common.lprintn(964);
 end;
 
+{ Call ShowQueue from batchinfo. }
 procedure batchinfo;
 begin
   Common.nl;
@@ -273,13 +284,14 @@ begin
   ShowQueue(True);
 end;
 
+{ List batchfiles and update abort. }
 procedure listbatchfiles(Upload: Boolean);
 var
-  Entry: QueueRec;
-  Count: Byte;
+  Entry: QueueRec;  { Working QueueRec record }
+  Count: Byte;  { Count from numbatchfiles }
   Index: Integer;
-  Rate, Seconds, TotalSize, TotalPoints, TotalTime: LongInt;
-  ChargedSize, ChargedPoints, ChargedTime: LongInt;
+  Rate, Seconds, TotalSize, TotalPoints, TotalTime: LongInt;  { Rate, seconds, total size, total points and total time for listbatchfiles }
+  ChargedSize, ChargedPoints, ChargedTime: LongInt;  { Charged size, charged points and charged time for listbatchfiles }
 begin
   abort := False;
   Common.nl;
@@ -359,9 +371,10 @@ begin
   Common.nl;
 end;
 
+{ Clear batch and update UploadCount. }
 procedure clearbatch(Upload: Boolean);
 var
-  Count: Integer;
+  Count: Integer;  { Count from numbatchfiles }
 begin
   showbatch(Upload);
   Count := numbatchfiles(Upload);
@@ -383,9 +396,10 @@ begin
   end;
 end;
 
+{ Advance the counter for batchinsert. }
 procedure batchinsert(Upload: Boolean; Entry: QueueRec);
 var
-  Index: Integer;
+  Index: Integer;  { Index from numbatchfiles }
 begin
   Index := numbatchfiles(Upload);
   if Index = maxqueue then
@@ -410,12 +424,13 @@ begin
   end;
 end;
 
+{ Load batchdesc using UPLOAD.QQD and DOWNLOAD.QQD. }
 procedure loadbatchdesc(Upload: Boolean; var Entry: QueueRec; var Description: QueueDescription);
 var
-  Line: QueueDescText;
-  DescFile: file of QueueDescText;
-  Index: Integer;
-  Offset: LongInt;
+  Line: QueueDescText;  { Data read from DescFile }
+  DescFile: file of QueueDescText;  { File opened using ConfigDir }
+  Index: Integer;  { Index into Description }
+  Offset: LongInt;  { Record position for DescFile }
 begin
   for Index := 1 to 5 do
   begin
@@ -454,12 +469,13 @@ begin
   end;
 end;
 
+{ Save batchdesc using UPLOAD.QQD and DOWNLOAD.QQD. }
 procedure savebatchdesc(Upload: Boolean; var Entry: QueueRec; var Description: QueueDescription);
 var
-  Blank: QueueDescText;
-  DescFile: file of QueueDescText;
-  Index: Integer;
-  Offset: LongInt;
+  Blank: QueueDescText;  { Data read from DescFile }
+  DescFile: file of QueueDescText;  { File opened using ConfigDir }
+  Index: Integer;  { Index into Description }
+  Offset: LongInt;  { Record position for DescFile }
 begin
   if Upload then Assign(DescFile, ConfigDir + '\UPLOAD.QQD')
   else Assign(DescFile, ConfigDir + '\DOWNLOAD.QQD');
@@ -519,11 +535,12 @@ begin
   {$I-}
 end;
 
+{ Update Entry.Desc and Entry.FileName during ymbadd. }
 procedure ymbadd(Upload: Boolean; Desc, FileName, Path: String; Description: QueueDescription;
   Area: Integer; FileSize, Points, Password: LongInt;
   FreeRatio, FreeTime, ReadOnly: Boolean);
 var
-  Entry: QueueRec;
+  Entry: QueueRec;  { Working QueueRec record }
 begin
   FillChar(Entry, SizeOf(Entry), 0);
   Entry.Desc := Desc;
@@ -540,10 +557,11 @@ begin
   batchinsert(Upload, Entry);
 end;
 
+{ Decrease the counter for batchdelete. }
 procedure batchdelete(Upload: Boolean; EntryIndex: Byte);
 var
   Index: Integer;
-  Count: Byte;
+  Count: Byte;  { Count for batchdelete }
 begin
   if (EntryIndex <= 0) or (EntryIndex > maxqueue) then Exit;
   if Upload then Count := UploadCount
@@ -555,6 +573,7 @@ begin
   else Dec(DownloadCount);
 end;
 
+{ Test whether Index > 0. }
 function RemoveQueueIndex(Upload: Boolean; Index: Integer): Boolean;
 begin
   if Index > 0 then
@@ -568,18 +587,20 @@ begin
   RemoveQueueIndex := Index > 0;
 end;
 
+{ Return the result of RemoveQueueIndex. }
 function RemoveQueueName(Upload: Boolean; FileName: String): Boolean;
 var
-  Index: Integer;
+  Index: Integer;  { Index from batchindex }
 begin
   Index := batchindex(Upload, FileName);
   RemoveQueueName := RemoveQueueIndex(Upload, Index);
 end;
 
+{ Prompt for queue removal and update FileName. }
 procedure PromptQueueRemoval(Upload: Boolean);
 var
-  FileName: String[12];
-  Index, Code: Integer;
+  FileName: String[12];  { File name from align }
+  Index, Code: Integer;  { Index and code for PromptQueueRemoval }
 begin
   FileName := '';
   inputset(LangStr(985), FileName, 12,
@@ -599,10 +620,11 @@ begin
   end;
 end;
 
+{ Remove batchfiles using ShowQueueFull. }
 procedure removebatchfiles(Upload: Boolean);
 var
-  Key: Char;
-  Done: Boolean;
+  Key: Char;  { Key for removebatchfiles }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   if numbatchfiles(Upload) = 0 then
   begin
@@ -645,6 +667,7 @@ begin
   Common.nl;
 end;
 
+{ Save batch using UPLOAD.QQQ and DOWNLOAD.QQQ. }
 procedure savebatch(Upload: Boolean);
 var
   Index: Byte;
@@ -661,6 +684,7 @@ begin
   {$I-}
 end;
 
+{ Load batch using UPLOAD.QQQ and DOWNLOAD.QQQ. }
 procedure loadbatch(Upload: Boolean);
 begin
   if Upload then Assign(QueueFile, ConfigDir + '\UPLOAD.QQQ')

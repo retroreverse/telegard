@@ -1,3 +1,4 @@
+{ Telegard startup, error handling and main loop. }
 program Telegard;
 
 {$A+,B+,F+,G-,I+,O+,R-,S-,V-}
@@ -76,34 +77,37 @@ const
   ErrorDateFormat = '%m/%d/%Y %h:%n:%s';
 
 var
-  StartupVideoMode: Word;
-  ExitSave: Pointer;
-  ConfigMissing, ExecuteFirst: Boolean;
-  NextCommand, Command: String;
-  Index, ParamIndex: Integer;
-  Handled, HangUpOnExit: Boolean;
+  StartupVideoMode: Word;  { Startup video mode in TELEGARD }
+  ExitSave: Pointer;  { Pointer to exit save storage }
+  ConfigMissing, ExecuteFirst: Boolean;  { Config missing and execute first flag }
+  NextCommand, Command: String;  { Next command and command }
+  Index, ParamIndex: Integer;  { Index and param index }
+  Handled, HangUpOnExit: Boolean;  { Handled and hang up on exit flag }
 
+{ Evaluate HeapFailure for TELEGARD. }
 function HeapFailure(Size: Word): Integer;
 begin
   HeapFailure := 1;
 end;
 
+{ Access ERR.LOG. }
 procedure ErrorHandle;
 const
   LogTitle = '                       Telegard Runtime Error Log File';
   LogHeaderMiddle = 'position at time of error.  You may delete this file periodically with no harm';
   CriticalErrFile = 'CRITICAL.ERR';
 var
-  ErrorLog: Text;
-  Marker: File;
-  SessionText: String[80];
-  PositionText: String[9];
-  Reserved: array[1..2] of Word;
-  FileError: Integer;
-  ErrorTime: LongInt;
-  ReservedTail: Word;
-  ReservedFlag: Byte;
+  ErrorLog: Text;  { File opened using DataDir }
+  Marker: File;  { File opened using CriticalErrFile }
+  SessionText: String[80];  { Session text for ErrorHandle }
+  PositionText: String[9];  { Position text from HexWord }
+  Reserved: array[1..2] of Word;  { Reserved storage }
+  FileError: Integer;  { File error for ErrorHandle }
+  ErrorTime: LongInt;  { Error time for ErrorHandle }
+  ReservedTail: Word;  { Reserved storage }
+  ReservedFlag: Byte;  { Reserved storage }
 
+  { Update Value for ErrorHandle. }
   function HexWord(Value: Word): String;
   const
     Digits = '0123456789ABCDEF';
@@ -199,6 +203,7 @@ begin
   end;
 end;
 
+{ Check cpu. }
 function checkcpu: Boolean; assembler;
 asm
   mov ah, 3

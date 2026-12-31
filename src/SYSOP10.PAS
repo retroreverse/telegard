@@ -1,3 +1,4 @@
+{ Voting topic administration. }
 unit SYSOP10;
 
 {$A+,B+,F+,G-,I+,O+,R-,S-,V-}
@@ -13,13 +14,14 @@ implementation
 uses
   SYSOP1, Common, Common3, Sysop21;
 
+{ Edit vote and update Reinitialize. }
 procedure editvote(Index: Byte);
 var
-  Key: Char;
-  I, AnswerNo: Byte;
-  AnswerText: String;
-  Vote: VoteRec;
-  Reinitialize: Boolean;
+  Key: Char;  { Key for editvote }
+  I, AnswerNo: Byte;  { I and answer no for editvote }
+  AnswerText: String;  { Answer text for editvote }
+  Vote: VoteRec;  { Data read from VoteFile }
+  Reinitialize: Boolean;  { Reinitialize from pynq }
 begin
   OpenFile(VoteFile, 64, SizeOf(VoteRec));
   Seek(VoteFile, Index - 1);
@@ -152,11 +154,12 @@ begin
   Close(VoteFile);
 end;
 
+{ Initialize votes and update Vote.Active. }
 procedure initvotes;
 var
-  Key: Char;
-  Dest, Index: Byte;
-  Vote: VoteRec;
+  Key: Char;  { Key for initvotes }
+  Dest, Index: Byte;  { Dest and index for initvotes }
+  Vote: VoteRec;  { Data written to VoteFile }
 begin
   OpenFile(VoteFile, 65, SizeOf(VoteRec));
   if FileSize(VoteFile) < numvoteqs then
@@ -291,10 +294,11 @@ begin
   until HangUp or (Key = 'Q');
 end;
 
+{ Add vote and update Slot. }
 procedure addvote;
 var
-  I, Slot: Integer;
-  Vote: VoteRec;
+  I, Slot: Integer;  { I and slot for addvote }
+  Vote: VoteRec;  { Data read from VoteFile }
 begin
   Slot := -1;
   for I := 1 to numvoteqs do

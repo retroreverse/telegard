@@ -1,3 +1,4 @@
+{ File area scanning. }
 unit FILE1;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -49,21 +50,23 @@ const
   SavedDownloadPath: String[41] = '';
 
 {$I-}
+{ Update abort and LeaveTagPrompt during filescan. }
 procedure filescan(Action: Byte; Area: LongInt; Filter, Name: String;
   NewOnly, FullScan, Quiet, Wildcard, Tag: Boolean);
 var
-  PreviousFound, Found: Boolean;
-  SavedPause: Integer;
-  FoundArea, SavedArea: LongInt;
-  Mode: Byte;
-  Entry: FBRec;
-  Description: FileDescription;
-  SavedCount, SavedBytes: LongInt;
+  PreviousFound, Found: Boolean;  { Previous found and found flag for filescan }
+  SavedPause: Integer;  { Saved pause for filescan }
+  FoundArea, SavedArea: LongInt;  { Found area and saved area for filescan }
+  Mode: Byte;  { Mode for filescan }
+  Entry: FBRec;  { Working FBRec record }
+  Description: FileDescription;  { Description for filescan }
+  SavedCount, SavedBytes: LongInt;  { Saved count and saved bytes for filescan }
 
+  { Scan one area and update Matches. }
   procedure ScanOneArea(ScanArea: Integer);
   var
-    Index, Count, Bytes, Matches: LongInt;
-    Key: Char;
+    Index, Count, Bytes, Matches: LongInt;  { Index, count, bytes and matches for ScanOneArea }
+    Key: Char;  { Key for ScanOneArea }
   begin
     Matches := 0;
     Bytes := 0;
@@ -177,9 +180,10 @@ var
     Found := (Matches > 0) or Found;
   end;
 
+  { Scan other areas and update Number. }
   procedure ScanOtherAreas(SkipArea: LongInt);
   var
-    Number: LongInt;
+    Number: LongInt;  { Number for ScanOtherAreas }
   begin
     if abort then Exit;
     Number := 0;
@@ -262,11 +266,12 @@ begin
 end;
 
 {$I+}
+{ Check dszlog and update FileName. }
 procedure checkdszlog(Upload: Boolean; ListName, FileName: String;
   ProtocolKey: Char; var Success: Boolean);
 var
-  Log: Text;
-  ResultCode, Line: String;
+  Log: Text;  { File opened using ListName }
+  ResultCode, Line: String;  { Result code and line for checkdszlog }
   I: Integer;
 begin
   LoadProtocol(ProtocolKey);
@@ -308,17 +313,18 @@ end;
 
 {$I-}
 {$I+}
+{ Prepare upload and update Entry.FileName. }
 procedure PrepareUpload(var Passed, Converted: Boolean; var ConversionTime: LongInt;
   var Entry: FBRec; var Description: FileDescription);
 var
-  UploadFile: File;
-  Stamp, Started, Ended: LongInt;
-  Name, ReservedName, Specs, Kind: astr;
-  DosStamp: DateTime;
-  FileStamp: DateTimeRec;
-  ReservedWords: array[1..3] of Word;
-  Width, Height, Colors: Word;
-  OldArchive, NewArchive: Integer;
+  UploadFile: File;  { File opened using CurrentFileArea.Path }
+  Stamp, Started, Ended: LongInt;  { Stamp, started and ended for PrepareUpload }
+  Name, ReservedName, Specs, Kind: astr;  { Name, reserved name, specs and kind for PrepareUpload }
+  DosStamp: DateTime;  { DOS stamp for PrepareUpload }
+  FileStamp: DateTimeRec;  { Working DateTimeRec record }
+  ReservedWords: array[1..3] of Word;  { Reserved storage }
+  Width, Height, Colors: Word;  { Width, height and colors for PrepareUpload }
+  OldArchive, NewArchive: Integer;  { Old archive and new archive for PrepareUpload }
 begin
   Entry.FileName := align(Entry.FileName);
   clearparams;
@@ -436,20 +442,21 @@ end;
 {$I-}
 
 {$I+}
+{ Process batch uploads and update inbank. }
 procedure ProcessBatchUploads(Elapsed: LongInt; ProtocolKey: Char; LogName: String);
 type
   ConsoleSpeed = String[6];
 var
-  LocalBaud: ConsoleSpeed absolute spd;
-  Count, Bytes, CPS, ReservedTime, Points, Accepted, AcceptedBytes, ConversionTime, Refund: LongInt;
-  Search: SearchRec;
-  NoSpace, Disconnected, Converted, Passed, KeepFile: Boolean;
-  Name: String[15];
-  ErrorText: String[25];
-  I, QueueIndex, Area: Integer;
-  Entry: FBRec;
-  Description: FileDescription;
-  SavedArea: Integer;
+  LocalBaud: ConsoleSpeed absolute spd;  { Local baud for ProcessBatchUploads }
+  Count, Bytes, CPS, ReservedTime, Points, Accepted, AcceptedBytes, ConversionTime, Refund: LongInt;  { Count through refund for ProcessBatchUploads }
+  Search: SearchRec;  { Working SearchRec record }
+  NoSpace, Disconnected, Converted, Passed, KeepFile: Boolean;  { No space, disconnected, converted, passed and keep file flag for ProcessBatchUploads }
+  Name: String[15];  { Name from align }
+  ErrorText: String[25];  { Error text for ProcessBatchUploads }
+  I, QueueIndex, Area: Integer;  { I, queue index and area for ProcessBatchUploads }
+  Entry: FBRec;  { Data written to FileBase }
+  Description: FileDescription;  { Description for ProcessBatchUploads }
+  SavedArea: Integer;  { Saved area for ProcessBatchUploads }
 begin
   inbank := True;
   Refund := Round(Elapsed * (Config.ULRefund / 100));
@@ -667,16 +674,18 @@ begin
 end;
 {$I-}
 
+{ Return the result of mci. }
 function ExpandProtocolCommand(Command, Name: String; ProtocolKey: Char): String;
 var
   Pass: Integer;
 
+  { Expand tokens and update Output. }
   procedure ExpandTokens;
   var
-    I, CommandLength: Integer;
+    I, CommandLength: Integer;  { I and command length for ExpandTokens }
     C: Char;
-    Reserved: Byte;
-    Output: String;
+    Reserved: Byte;  { Reserved storage }
+    Output: String;  { Output for ExpandTokens }
   begin
     Output := '';
     CommandLength := Length(Command);
@@ -709,6 +718,7 @@ begin
   ExpandProtocolCommand := mci(Command);
 end;
 
+{ Check CanDownloadQueue for the caller using lprintn. }
 function CanDownloadQueue: Boolean;
 begin
   CanDownloadQueue := True;
@@ -722,12 +732,13 @@ begin
 end;
 
 {$I+}
+{ Run download protocol and update Started. }
 procedure RunDownloadProtocol(FileName: String; ProtocolKey: Char;
   var Started, Finished: LongInt; var ErrorLevel: Integer);
 var
-  Reserved: Integer;
-  Banner: String[79];
-  Commands: Text;
+  Reserved: Integer;  { Reserved storage }
+  Banner: String[79];  { Banner from mln }
+  Commands: Text;  { File opened using doorbatch }
 begin
   LoadProtocol(ProtocolKey);
   Started := COMMON.ltime;
@@ -753,13 +764,14 @@ begin
 end;
 
 {$I+}
+{ Update Started and Banner during execbatch. }
 procedure execbatch(var Success: Boolean; FileName: String;
   ProtocolKey: Char; var Started, Finished: LongInt);
 var
-  Reserved: Integer;
-  Banner: String[79];
-  Commands: Text;
-  ErrorLevel: Integer;
+  Reserved: Integer;  { Reserved storage }
+  Banner: String[79];  { Banner from mln }
+  Commands: Text;  { File opened using doorbatch }
+  ErrorLevel: Integer;  { Error level for execbatch }
 begin
   LoadProtocol(ProtocolKey);
   Started := COMMON.ltime;
@@ -791,10 +803,11 @@ begin
 end;
 
 {$I-}
+{ Select protocol and update ProtocolKey. }
 procedure selectprotocol(Download: Boolean; var ProtocolKey: Char);
 var
-  Reserved: LongInt;
-  Keys: String;
+  Reserved: LongInt;  { Reserved storage }
+  Keys: String;  { Keys for selectprotocol }
 begin
   LoadProtocol(ProtocolKey);
   if (((ProtocolKey = '!') or
@@ -812,11 +825,12 @@ begin
 end;
 
 {$I+}
+{ Update download record and update SavedArea. }
 procedure UpdateDownloadRecord(Area: LongInt; Name: String);
 var
-  SavedArea: LongInt;
-  Entry: FBRec;
-  Index: LongInt;
+  SavedArea: LongInt;  { Saved area for UpdateDownloadRecord }
+  Entry: FBRec;  { Data read from FileBase }
+  Index: LongInt;  { Record position for FileBase }
 begin
   if (Area < 0) or (Area > maxulb) then Exit;
   SavedArea := CurrentFileAreaNum;
@@ -843,10 +857,11 @@ begin
 end;
 
 {$I-}
+{ Prepare download and update Finished. }
 procedure PrepareDownload(CDROM: Boolean; Path, Name: String;
   var Source: String; var Finished: Boolean);
 var
-  NoSpace: Boolean;
+  NoSpace: Boolean;  { No space flag for PrepareDownload }
 begin
   clearparams;
   setparam(1, Name);
@@ -862,19 +877,21 @@ begin
 end;
 
 {$I+}
+{ Run download queue using XF.LST and DOWNLOAD.QQD. }
 procedure RunDownloadQueue(ProtocolKey: Char);
 var
-  Entry: QueueRec;
-  BeepAfter, NoSpace, IncludeDescriptions, Success: Boolean;
-  WaitTime, ErrorLevel, LineNumber, SecondsLeft, I: Integer;
-  TransferList, DescriptionList: Text;
-  Line: String[50];
-  Name, LogName, TransferName: astr;
-  SumCPS, CPS, Started, Finished: LongInt;
-  Count, ChargedCount, Bytes, ChargedBytes, Points, ChargedPoints: LongInt;
-  Key: Char;
-  Description: FileDescription;
+  Entry: QueueRec;  { Working QueueRec record }
+  BeepAfter, NoSpace, IncludeDescriptions, Success: Boolean;  { Beep after, no space, include descriptions and success flag for RunDownloadQueue }
+  WaitTime, ErrorLevel, LineNumber, SecondsLeft, I: Integer;  { Wait time, error level, line number, seconds left and i for RunDownloadQueue }
+  TransferList, DescriptionList: Text;  { Text stream for RunDownloadQueue }
+  Line: String[50];  { Line for RunDownloadQueue }
+  Name, LogName, TransferName: astr;  { Name, log name and transfer name for RunDownloadQueue }
+  SumCPS, CPS, Started, Finished: LongInt;  { Sum cps, cps, started and finished for RunDownloadQueue }
+  Count, ChargedCount, Bytes, ChargedBytes, Points, ChargedPoints: LongInt;  { Count through charged points for RunDownloadQueue }
+  Key: Char;  { Key for RunDownloadQueue }
+  Description: FileDescription;  { Description for RunDownloadQueue }
 
+  { Call UpdateDownloadRecord and batchdelete for RunDownloadQueue. }
   procedure RecordDownload;
   begin
     UpdateDownloadRecord(Entry.FileArea, Entry.FileName);
@@ -1121,15 +1138,16 @@ begin
 end;
 
 {$I+}
+{ Access XF.LST. }
 procedure send1(Path, Name: String; Size, Points: LongInt;
   Listed, CDROM: Boolean; Protocol: Char; var Finished: Boolean);
 var
-  Started, Ended, CPS: LongInt;
-  ErrorLevel, ReservedWord: Integer;
-  ListFile: Text;
-  TransferName, LogName: astr;
-  ReservedByte: Byte;
-  NoSpace: Boolean;
+  Started, Ended, CPS: LongInt;  { Started, ended and cps for send1 }
+  ErrorLevel, ReservedWord: Integer;  { Error level and reserved word for send1 }
+  ListFile: Text;  { File opened using ConfigDir }
+  TransferName, LogName: astr;  { Transfer name and log name for send1 }
+  ReservedByte: Byte;  { Reserved storage }
+  NoSpace: Boolean;  { No space flag for send1 }
 begin
   if spd = 'KB' then
   begin
@@ -1217,18 +1235,20 @@ begin
 end;
 {$I-}
 
+{ Run upload queue and update Success. }
 procedure RunUploadQueue(ProtocolKey: Char);
 var
-  QueueEntry: QueueRec;
-  BeepAfter, ReservedFlag, Success: Boolean;
-  ReservedBytes: array[1..7] of Byte;
+  QueueEntry: QueueRec;  { Working QueueRec record }
+  BeepAfter, ReservedFlag, Success: Boolean;  { Beep after, reserved flag and success flag for RunUploadQueue }
+  ReservedBytes: array[1..7] of Byte;  { Reserved storage }
   I: Integer;
-  ReservedName: String;
-  Name, LogName, ReceiveDir: astr;
-  ReservedTime, Started, Finished: LongInt;
-  ReservedKeys: array[1..24] of Byte;
-  Key: Char;
+  ReservedName: String;  { Reserved storage }
+  Name, LogName, ReceiveDir: astr;  { Name, log name and receive directory for RunUploadQueue }
+  ReservedTime, Started, Finished: LongInt;  { Reserved storage }
+  ReservedKeys: array[1..24] of Byte;  { Reserved storage }
+  Key: Char;  { Key for RunUploadQueue }
 
+  { Clear receive directory using lprintn. }
   procedure ClearReceiveDir;
   begin
     lprintn(640);
@@ -1291,9 +1311,10 @@ begin
   end;
 end;
 
+{ Update Changed and Password during filepassword. }
 procedure filepassword(var Entry: FBRec; var Changed: Boolean);
 var
-  Password, Confirm: String[21];
+  Password, Confirm: String[21];  { Password and confirm for filepassword }
 begin
   Changed := pynq(LangStr(881), False);
   if Changed then
@@ -1315,11 +1336,12 @@ begin
   else Entry.PasswordCRC := 0;
 end;
 
+{ Read upload description and update Name. }
 procedure ReadUploadDescription(var Name: String; var Entry: FBRec;
   var Description: FileDescription; var Area: Integer);
 var
   I: Integer;
-  Changed: Boolean;
+  Changed: Boolean;  { Tracks pending edits }
 begin
   Name := '';
   Area := -2;
@@ -1355,15 +1377,16 @@ begin
 end;
 
 {$I+}
+{ Update SavedArea and Finished during iul. }
 procedure iul(S: String);
 var
-  Name: String[15];
-  Entry: FBRec;
-  Description: FileDescription;
-  Area, SavedArea, WantedArea, Queued: Integer;
-  BlindUpload, Passed, Converted, First, StartTransfer, Reserved, Finished: Boolean;
-  ConversionTime: LongInt;
-  Choice: Char;
+  Name: String[15];  { Name for iul }
+  Entry: FBRec;  { Data written to FileBase }
+  Description: FileDescription;  { Description for iul }
+  Area, SavedArea, WantedArea, Queued: Integer;  { Area, saved area, wanted area and queued for iul }
+  BlindUpload, Passed, Converted, First, StartTransfer, Reserved, Finished: Boolean;  { Blind upload through finished flag for iul }
+  ConversionTime: LongInt;  { Conversion time for iul }
+  Choice: Char;  { Selected option }
 begin
   SavedArea := CurrentFileAreaNum;
   Finished := False;
@@ -1465,10 +1488,11 @@ begin
 end;
 {$I-}
 
+{ Update Finished during batchdl. }
 procedure batchdl;
 var
-  Choice: Char;
-  Finished: Boolean;
+  Choice: Char;  { Selected option }
+  Finished: Boolean;  { Finished flag for batchdl }
 begin
   repeat
     listbatchfiles(False);
@@ -1488,10 +1512,11 @@ begin
   until Finished or HangUp;
 end;
 
+{ Update Finished during BrowseDownload. }
 procedure BrowseDownload(Entry: FBRec; Description: FileDescription);
 var
-  Choice: Char;
-  Finished: Boolean;
+  Choice: Char;  { Selected option }
+  Finished: Boolean;  { Finished flag for BrowseDownload }
 begin
   repeat
     Finished := True;

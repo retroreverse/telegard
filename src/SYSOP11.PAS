@@ -21,7 +21,7 @@ procedure updateactivity;
 procedure zlog;
 
 var
-  NodeActivityUpdated: LongInt;
+  NodeActivityUpdated: LongInt;  { Node activity updated in SYSOP11 }
 
 implementation
 
@@ -32,10 +32,11 @@ uses
 
 
 {$I+}
+{ Initialize activity and update Activity.Started. }
 procedure initactivity;
 var
-  Activity: NodeActivityRecord;
-  Index: LongInt;
+  Activity: NodeActivityRecord;  { Data written to NodeActivityFile }
+  Index: LongInt;  { Record position for NodeActivityFile }
 begin
   OpenFile(NodeActivityFile, 66, SizeOf(Activity));
   if Config.MultiNode then Index := NodeNumber - 1
@@ -52,12 +53,13 @@ begin
   Close(NodeActivityFile);
 end;
 
+{ Update activity and update Stamp.Sec. }
 procedure updateactivity;
 var
-  Activity: NodeActivityRecord;
-  Stamp: DateTimeRec;
-  Today: LongInt;
-  Minutes, Slot: Integer;
+  Activity: NodeActivityRecord;  { Data read from NodeActivityFile }
+  Stamp: DateTimeRec;  { Working DateTimeRec record }
+  Today: LongInt;  { Today from COMMON.dt2unix }
+  Minutes, Slot: Integer;  { Minutes and slot for updateactivity }
 begin
   OpenFile(NodeActivityFile, 66, SizeOf(Activity));
   if Config.MultiNode then Seek(NodeActivityFile, NodeNumber - 1)
@@ -101,6 +103,7 @@ end;
 
 
 {$I-}
+{ Update AboutScreenShown during versioninfo. }
 procedure versioninfo;
 var
   Reserved: array[1..4] of Byte; { Original stack frame reserves four bytes. }
@@ -124,10 +127,11 @@ end;
 
 
 {$I+}
+{ Update UserName and Number during chuser. }
 procedure chuser;
 var
-  UserName: astr;
-  Number: LongInt;
+  UserName: astr;  { User name for chuser }
+  Number: LongInt;  { Record position for UserFile }
 begin
   UserName := '';
   input(LangStr(1778), UserName, 36, 3, 0);
@@ -156,14 +160,15 @@ end;
 
 {$I-}
 {$I+}
+{ Update Graphics and Maximum during dailystats. }
 procedure dailystats;
 var
-  Month: ShortInt;
-  Graphics, Top: Boolean;
-  Maximum, I, Level: Integer;
+  Month: ShortInt;  { Month from value }
+  Graphics, Top: Boolean;  { Graphics and top flag for dailystats }
+  Maximum, I, Level: Integer;  { Maximum, i and level for dailystats }
   Daily: array[1..24] of record
-    Percent: Integer;
-    Day, Month: ShortInt;
+    Percent: Integer;  { +0x00 Percent in SYSOP11 }
+    Day, Month: ShortInt;  { Day and month in SYSOP11 }
   end;
   RecordData: HistoryRec;
 begin
@@ -242,14 +247,16 @@ end;
 {$I-}
 
 {$I+}
+{ Update Graphics and Slot during weeklystats. }
 procedure weeklystats(Node: astr);
 var
-  Percent, Days, Day, Slot: LongInt;
-  Graphics: Boolean;
-  Stamp: DateTimeRec;
-  DayCount, DayMinutes: array[0..6] of LongInt;
-  Activity: NodeActivityRecord;
+  Percent, Days, Day, Slot: LongInt;  { Percent, days, day and slot for weeklystats }
+  Graphics: Boolean;  { Graphics flag for weeklystats }
+  Stamp: DateTimeRec;  { Working DateTimeRec record }
+  DayCount, DayMinutes: array[0..6] of LongInt;  { Day count and day minutes table for weeklystats }
+  Activity: NodeActivityRecord;  { Data read from NodeActivityFile }
 
+  { Display a prompt for weeklystats. }
   procedure Plot(Value: LongInt);
   begin
     case Integer(Value) of
@@ -262,6 +269,7 @@ var
     end;
   end;
 
+  { Update Stamp.Dow for weeklystats. }
   procedure PreviousDay;
   begin
     if Stamp.Dow > 0 then Stamp.Dow := Stamp.Dow - 1
@@ -343,12 +351,13 @@ end;
 {$I-}
 
 {$I+}
+{ Update Graphics and Level during hourlystats. }
 procedure hourlystats(Node: astr);
 var
-  Maximum, I, Level, Days: LongInt;
-  Percent: array[0..23] of LongInt;
-  Graphics, Top: Boolean;
-  Activity: NodeActivityRecord;
+  Maximum, I, Level, Days: LongInt;  { Maximum, i, level and days for hourlystats }
+  Percent: array[0..23] of LongInt;  { Percent table for hourlystats }
+  Graphics, Top: Boolean;  { Graphics and top flag for hourlystats }
+  Activity: NodeActivityRecord;  { Data read from NodeActivityFile }
 begin
   Graphics := okansi or okavatar;
   if Node = '' then Level := NodeNumber - 1
@@ -405,13 +414,15 @@ end;
 {$I-}
 
 {$I+}
+{ Update pausemode and abort during zlog. }
 procedure zlog;
 var
-  RecordData: HistoryRec;
-  Average: astr;
-  Index: Integer;
-  Saved: Byte;
+  RecordData: HistoryRec;  { Data read from HistoryFile }
+  Average: astr;  { Average for zlog }
+  Index: Integer;  { Record position for HistoryFile }
+  Saved: Byte;  { Saved for zlog }
 
+  { Print history row and update Average. }
   procedure PrintHistoryRow;
   begin
     if RecordData.Calls > 0 then
@@ -448,10 +459,11 @@ end;
 
 
 {$I+}
+{ Call OpenFile from inchistory. }
 procedure inchistory(Item: Byte; Count: LongInt);
 var
-  RecordData: HistoryRec;
-  Index: Integer;
+  RecordData: HistoryRec;  { Data read from HistoryFile }
+  Index: Integer;  { Record position for HistoryFile }
 begin
   OpenFile(HistoryFile, 66, SizeOf(RecordData));
   if FileSize(HistoryFile) = 0 then
@@ -498,10 +510,11 @@ begin
 end;
 {$I-}
 
+{ Show logs and update Selection. }
 procedure showlogs;
 var
-  LogMessage, Selection: String;
-  DaysAgo: Byte;
+  LogMessage, Selection: String;  { Log message and selection for showlogs }
+  DaysAgo: Byte;  { Days ago from value }
 begin
   repeat
     lprintn(1800);

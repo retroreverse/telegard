@@ -15,10 +15,11 @@ implementation
 uses
   AUTOMSG, Common;
 
+{ List defs and update abort. }
 procedure listdefs(FileName, Heading: String; var Count: Integer);
 var
-  F: Text;
-  Line: String;
+  F: Text;  { File opened using Config.DataPath }
+  Line: String;  { Line from ltrim }
 begin
   Count := 0;
   abort := False;
@@ -47,10 +48,11 @@ begin
   nl;
 end;
 
+{ Set default and update Setting. }
 procedure setdef(Kind: Byte; Key, Setting: String);
 var
   I: Integer;
-  Speed: String[10];
+  Speed: String[10];  { Speed from extractword }
 begin
   Setting := ltrim(Setting);
   case Kind of
@@ -144,12 +146,13 @@ begin
   end;
 end;
 
+{ Read default using OpenFile. }
 procedure readdef(FileName, Heading: String; Index: Integer; Kind: Byte; var Found: Boolean);
 var
-  F: Text;
-  Count: Integer;
-  Key: String[25];
-  Line: String;
+  F: Text;  { File opened using Config.DataPath }
+  Count: Integer;  { Count for readdef }
+  Key: String[25];  { Key from allcaps }
+  Line: String;  { Line for readdef }
 begin
   Count := 0;
   Found := False;

@@ -35,11 +35,12 @@ uses
   MSGKLUDG, BBSUtil, Common3, Crt, Dos, Email, Logon2, MiscX,
   WFCMenu;
 
+{ Update Pending and abort during newvotes. }
 procedure newvotes;
 var
-  I, Pending: Integer;
-  VoteR: VoteRec;
-  Key: Char;
+  I, Pending: Integer;  { I and pending for newvotes }
+  VoteR: VoteRec;  { Data read from VoteFile }
+  Key: Char;  { Key for newvotes }
 begin
   Pending := 0;
   OpenFile(VoteFile, 64, SizeOf(VoteRec));
@@ -73,14 +74,15 @@ begin
   end;
 end;
 
+{ Update RealNames and InitialColor during ulist. }
 procedure ulist(S: astr);
 var
-  FileCount, I, Found: LongInt;
-  InitialColor, SavedPauseMode, ProgressPercent: Byte;
-  Prompt, RealNames, HeadingShown, ProgressShown: Boolean;
-  Entry: UserRec;
-  SearchText: String[67];
-  DisplayLine: String;
+  FileCount, I, Found: LongInt;  { File count, i and found for ulist }
+  InitialColor, SavedPauseMode, ProgressPercent: Byte;  { Initial color, saved pause mode and progress percent for ulist }
+  Prompt, RealNames, HeadingShown, ProgressShown: Boolean;  { Prompt, real names, heading shown and progress shown flag for ulist }
+  Entry: UserRec;  { Data read from UserFile }
+  SearchText: String[67];  { Search text from aonoff }
+  DisplayLine: String;  { Display line from LangStr }
   J: Integer;
 begin
   RealNames := False;
@@ -183,13 +185,14 @@ begin
   pausemode := SavedPauseMode;
 end;
 
+{ Update abort and RealNames during todayscallers. }
 procedure todayscallers(S: astr);
 var
-  Caller: LCallers;
-  Count: Word;
-  Stamp: LongInt;
-  RealNames, HeadingShown: Boolean;
-  SavedPauseMode: Byte;
+  Caller: LCallers;  { Data read from LastOnFile }
+  Count: Word;  { Count for todayscallers }
+  Stamp: LongInt;  { Stamp for todayscallers }
+  RealNames, HeadingShown: Boolean;  { Real names and heading shown flag for todayscallers }
+  SavedPauseMode: Byte;  { Saved pause mode for todayscallers }
 begin
   nl;
   abort := False;
@@ -247,24 +250,27 @@ begin
   Close(LastOnFile);
 end;
 
+{ Handle PageDelay using Delay and Duration. }
 procedure PageDelay(Duration: Word);
 begin
   Delay(Duration);
 end;
 
+{ Update Prompt and Target during reqchat. }
 procedure reqchat(S: astr);
 var
-  ForcePage, Answered: Boolean;
-  Target, Prompt, Reason: String;
-  NoteCount: Word;
+  ForcePage, Answered: Boolean;  { Force page and answered flag for reqchat }
+  Target, Prompt, Reason: String;  { Target, prompt and reason for reqchat }
+  NoteCount: Word;  { Note count for reqchat }
   Notes: array[1..500] of record
-    Frequency, Duration: Word;
+    Frequency, Duration: Word;  { +0x00 Frequency and duration in MISC1 }
   end;
 
+  { Send page notice and update Recipient. }
   procedure SendPageNotice(Recipient, Subject: String);
   var
-    Sent: Boolean;
-    UserNumber: Integer;
+    Sent: Boolean;  { Sent from email1 }
+    UserNumber: Integer;  { User number from searchuser }
   begin
     if allcaps(Recipient) = 'SYSOP' then Recipient := Config.SysOpName;
     UserNumber := searchuser(Recipient, False);
@@ -276,10 +282,11 @@ var
     end;
   end;
 
+  { Read page sound and update NoteCount. }
   procedure ReadPageSound(FileName: String);
   var
-    PageFile: Text;
-    Line: String;
+    PageFile: Text;  { File opened using FileName }
+    Line: String;  { Line from ltrim }
   begin
     Assign(PageFile, FileName);
     OpenFile(PageFile, -1, 0);
@@ -308,6 +315,7 @@ var
     end;
   end;
 
+  { Update NoteCount for reqchat. }
   procedure DefaultPageSound;
   begin
     Notes[1].Frequency := 800;
@@ -331,12 +339,13 @@ var
     NoteCount := 9;
   end;
 
+  { Update Started and Interval for reqchat. }
   procedure RingForChat;
   var
-    Note: Word;
-    Interval: Integer;
-    Started, LastRing: LongInt;
-    Key: Char;
+    Note: Word;  { Index into Notes }
+    Interval: Integer;  { Interval for RingForChat }
+    Started, LastRing: LongInt;  { Started and last ring for RingForChat }
+    Key: Char;  { Key for RingForChat }
   begin
     Started := ltime;
     Interval := Round(Config.ChatPageLen / 10);
@@ -454,15 +463,17 @@ begin
   end;
 end;
 
+{ Evaluate MinutesText using Minutes and LangStr. }
 function MinutesText(Minutes: LongInt): String;
 begin
   if Minutes = 0 then MinutesText := LangStr(1649)
   else MinutesText := cstrl(Minutes) + LangStr(1648);
 end;
 
+{ Return Limit. }
 function LimitAmount(Amount, First, Second: LongInt; UseFirst, UseSecond: Boolean): LongInt;
 var
-  Limit: LongInt;
+  Limit: LongInt;  { Limit for LimitAmount }
 begin
   Limit := Amount;
   if UseFirst and (First < Limit) then Limit := First;
@@ -470,10 +481,11 @@ begin
   LimitAmount := Limit;
 end;
 
+{ Update MaxBank and MaxDeposit during tbstatus. }
 procedure tbstatus;
 var
-  MaxBank, MaxDeposit, MaxWithdrawal: LongInt;
-  Reserved: Byte;
+  MaxBank, MaxDeposit, MaxWithdrawal: LongInt;  { Maximum bank, maximum deposit and maximum withdrawal for tbstatus }
+  Reserved: Byte;  { Reserved storage }
 begin
   MaxBank := Config.TimeBankMax[ThisUser.SL];
   MaxDeposit := Config.TimeDeposit[ThisUser.SL];
@@ -500,11 +512,13 @@ begin
   end;
 end;
 
+{ Update MaxBank and MaxDeposit during tbdeposit. }
 procedure tbdeposit;
 var
-  Maximum, Amount, MaxDeposit, MaxBank: LongInt;
-  Selected: Word;
+  Maximum, Amount, MaxDeposit, MaxBank: LongInt;  { Maximum, amount, maximum deposit and maximum bank for tbdeposit }
+  Selected: Word;  { Selected for tbdeposit }
 
+  { Evaluate CannotDeposit using ThisUser and TBToday. }
   function CannotDeposit: Boolean;
   begin
     CannotDeposit := True;
@@ -543,11 +557,13 @@ begin
   nl;
 end;
 
+{ Update MaxWithdrawal and Maximum during tbwithdraw. }
 procedure tbwithdraw;
 var
-  Maximum, Amount, MaxWithdrawal: LongInt;
-  Selected: Word;
+  Maximum, Amount, MaxWithdrawal: LongInt;  { Maximum, amount and maximum withdrawal for tbwithdraw }
+  Selected: Word;  { Selected for tbwithdraw }
 
+  { Evaluate CannotWithdraw using ThisUser and TBToday. }
   function CannotWithdraw: Boolean;
   begin
     CannotWithdraw := True;
@@ -581,12 +597,13 @@ begin
   end;
 end;
 
+{ Update Amount and Recipient during tbtransfer. }
 procedure tbtransfer;
 var
-  UserNumber, Amount: LongInt;
-  Selected: Word;
-  Recipient: String[45];
-  Entry: UserRec;
+  UserNumber, Amount: LongInt;  { User number and amount for tbtransfer }
+  Selected: Word;  { Selected for tbtransfer }
+  Recipient: String[45];  { Recipient for tbtransfer }
+  Entry: UserRec;  { Data read from UserFile }
 begin
   tbstatus;
   if ThisUser.TimeBank = 0 then lprintn(1697)
@@ -616,24 +633,26 @@ begin
   end;
 end;
 
+{ Update MaxBet and Bet during blackjack. }
 procedure blackjack(S: astr);
 type
   HandRec = record
-    NextCard, Score: Byte;
-    Cards: array[1..5] of String;
+    NextCard, Score: Byte;  { +0x00 Next card and score in HandRec }
+    Cards: array[1..5] of String;  { Cards entries in HandRec }
   end;
 var
-  Key: Char;
-  Dealer, Player: HandRec;
-  Winnings, MaxBet, BankLimit, Bet, Stake: Integer;
-  ReservedIndex, NextInDeck: Integer;
-  Deck: array[1..53] of String[3];
-  Finished: Boolean;
+  Key: Char;  { Key from LangChar }
+  Dealer, Player: HandRec;  { Working HandRec record }
+  Winnings, MaxBet, BankLimit, Bet, Stake: Integer;  { Winnings, maximum bet, bank limit, bet and stake for blackjack }
+  ReservedIndex, NextInDeck: Integer;  { Reserved storage }
+  Deck: array[1..53] of String[3];  { Deck table for blackjack }
+  Finished: Boolean;  { Finished flag for blackjack }
 
+  { Build suit and update Rank. }
   procedure BuildSuit(Suit: String; Number: Integer);
   var
     I: Integer;
-    Rank: String;
+    Rank: String;  { Rank for BuildSuit }
   begin
     for I := Number * 13 - 12 to Number * 13 do
     begin
@@ -648,10 +667,11 @@ var
     end;
   end;
 
+  { Update Pick and Card for blackjack. }
   procedure ShuffleDeck;
   var
-    I, J, Pick: Integer;
-    Card: String;
+    I, J, Pick: Integer;  { I, j and pick for ShuffleDeck }
+    Card: String;  { Card for ShuffleDeck }
   begin
     for I := 52 downto 1 do
     begin
@@ -662,6 +682,7 @@ var
     end;
   end;
 
+  { Prepare deck using Randomize. }
   procedure PrepareDeck;
   var
     I: Integer;
@@ -677,6 +698,7 @@ var
     ShuffleDeck;
   end;
 
+  { Print hand and update Hand.Score. }
   procedure PrintHand(var Hand: HandRec; Reveal: Boolean; Prompt: Word);
   var
     I: Integer;
@@ -713,6 +735,7 @@ var
     end;
   end;
 
+  { Advance the counter for blackjack. }
   procedure Deal(var Hand: HandRec);
   begin
     Hand.Cards[Hand.NextCard] := Deck[NextInDeck];
@@ -720,9 +743,10 @@ var
     Inc(Hand.NextCard);
   end;
 
+  { Update Stake and Dealer.NextCard for blackjack. }
   procedure PlayHand;
   var
-    Reserved: Word;
+    Reserved: Word;  { Reserved storage }
   begin
     Stake := Bet;
     clearparams;
@@ -873,10 +897,11 @@ begin
   end;
 end;
 
+{ Compute the percentage for the display. }
 function percent(Part, Total: LongInt): String; { $2E19 }
 var
-  Text: String;
-  Pct: Integer;
+  Text: String;  { Text from mnr }
+  Pct: Integer;  { Pct for percent }
 begin
   if (Part = 0) or (Total = 0) then percent := '  0' + LangChar($62, 1) + '0%'
   else
@@ -890,16 +915,18 @@ begin
   end;
 end;
 
+{ Show vote and update Minimum. }
 procedure ShowVote(AnsweringAll: Boolean; Question: Integer);
 var
-  Reply: String;
-  Vote: VoteRec;
-  Selected, Minimum, Answer: Integer;
-  Reserved: Byte;
+  Reply: String;  { Reply for ShowVote }
+  Vote: VoteRec;  { Data read from VoteFile }
+  Selected, Minimum, Answer: Integer;  { Selected, minimum and answer for ShowVote }
+  Reserved: Byte;  { Reserved storage }
 
+  { Print question and update abort. }
   procedure PrintQuestion(Results, AllowAbstain: Boolean);
   var
-    LastAnswer: Integer;
+    LastAnswer: Integer;  { Last answer for PrintQuestion }
   begin
     setparam(1, cstrl(Question));
     setparam(2, Vote.Question);
@@ -991,12 +1018,13 @@ begin
   end;
 end;
 
+{ Update Reply and ListQuestions during vote. }
 procedure vote;
 var
-  VoteR: VoteRec;
-  Reply, Reserved, Options: astr;
-  Done, ListQuestions: Boolean;
-  Available, Question, Voted, Pending: Integer;
+  VoteR: VoteRec;  { Data read from VoteFile }
+  Reply, Reserved, Options: astr;  { Reply, reserved and options for vote }
+  Done, ListQuestions: Boolean;  { Done and list questions flag for vote }
+  Available, Question, Voted, Pending: Integer;  { Available, question, voted and pending for vote }
 begin
   Reply := '';
   Done := False;
@@ -1087,13 +1115,14 @@ begin
   if Available <> 0 then lprintn(1716);
 end;
 
+{ Access VOTES.TXT. }
 procedure voteprint;
 var
-  Vote: VoteRec;
-  User: UserRec;
-  Report: Text;
-  Question, Answer, UserNumber: Integer;
-  Reserved: String[39];
+  Vote: VoteRec;  { Data read from VoteFile }
+  User: UserRec;  { Data read from UserFile }
+  Report: Text;  { File opened using Config.DataPath }
+  Question, Answer, UserNumber: Integer;  { Question, answer and user number for voteprint }
+  Reserved: String[39];  { Reserved storage }
 begin
   Assign(Report, Config.DataPath + 'VOTES.TXT');
   Rewrite(Report);
@@ -1133,12 +1162,13 @@ begin
   lprintn(1718);
 end;
 
+{ Update RealNames and SavedPauseMode during lastcallers. }
 procedure lastcallers(S: astr);
 var
-  StartIndex, I, Count: Integer;
-  RealNames: Boolean;
-  Caller: LCallers;
-  SavedPauseMode: Byte;
+  StartIndex, I, Count: Integer;  { Start index, i and count for lastcallers }
+  RealNames: Boolean;  { Real names flag for lastcallers }
+  Caller: LCallers;  { Data read from LastOnFile }
+  SavedPauseMode: Byte;  { Saved pause mode for lastcallers }
 begin
   S := allcaps(S);
   if Copy(S, 1, 2) = 'R;' then

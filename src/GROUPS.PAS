@@ -19,6 +19,7 @@ implementation
 uses DOORS;
 
 
+{ Read inmacros and update ThisUser.MacroPtr. }
 procedure readinmacros;
 var
   I: Integer;
@@ -44,6 +45,7 @@ begin
   end;
 end;
 
+{ Show macro. }
 procedure showmacro(S: String);
 var
   I: Integer;
@@ -55,12 +57,13 @@ begin
   sprint('`0E"');
 end;
 
+{ Update buf and Posn during inmacro. }
 procedure inmacro(var Macro: String; Limit: Byte; StopKey: Char; var Changed: Boolean);
 var
   S: String;
   Ch: Char;
-  Posn: Byte;
-  Finished: Boolean;
+  Posn: Byte;  { Index into S }
+  Finished: Boolean;  { Finished flag for inmacro }
 begin
   S := '';
   buf := '';
@@ -110,11 +113,13 @@ begin
   else lprintn(1756);
 end;
 
+{ Update Changed and macok during mmacro. }
 procedure mmacro;
 var
-  Key: Char;
-  Done, Changed: Boolean;
+  Key: Char;  { Key for mmacro }
+  Done, Changed: Boolean;  { Done and changed flag for mmacro }
 
+  { Show macros using lprintn. }
   procedure ShowMacros;
   var
     I: Integer;
@@ -133,6 +138,7 @@ var
     end;
   end;
 
+  { Edit macro and update StopKey. }
   procedure EditMacro(Ch: Char);
   var
     StopKey: Integer; { Original local slot. }
@@ -175,25 +181,29 @@ begin
   macok := True;
 end;
 
+{ Call lprintn from sysopstatus. }
 procedure sysopstatus;
 begin
   if sysop then lprintn(315)
   else lprintn(316);
 end;
 
+{ Update GroupCode during groupchange. }
 procedure groupchange(S: String);
 var
-  GroupCode: Char;
-  Reserved: array[1..3] of Byte;
-  Done: Boolean;
+  GroupCode: Char;  { Index into Groups }
+  Reserved: array[1..3] of Byte;  { Reserved storage }
+  Done: Boolean;  { Signals completion of the loop }
 
+  { Display groups and update abort. }
   procedure DisplayGroups;
   var
-    Count: Integer;
-    GroupCode: Char;
-    Reserved: Byte;
-    Headed: Boolean;
+    Count: Integer;  { Count for DisplayGroups }
+    GroupCode: Char;  { Index into Groups }
+    Reserved: Byte;  { Reserved storage }
+    Headed: Boolean;  { Headed flag for DisplayGroups }
 
+    { Print heading and update Headed. }
     procedure PrintHeading(Wide: Boolean);
     begin
       if not Wide then
@@ -237,10 +247,11 @@ var
     if Count = 0 then lprintn(1767);
   end;
 
+  { Select group and update curconf. }
   procedure SelectGroup(GroupCode: Char);
   var
     I: Integer;
-    GotArea: Boolean;
+    GotArea: Boolean;  { Got area from mbaseac }
   begin
     curconf := GroupCode;
     ThisUser.LastConf := GroupCode;
@@ -316,13 +327,15 @@ begin
   end;
 end;
 
+{ Set flags using topscr. }
 procedure setflags(FlagSet: Byte; S: String);
 var
-  Index, Len: Integer;
-  Op, Flag: Char;
-  Bad: Boolean;
-  Access: ACrQs;
+  Index, Len: Integer;  { Index and length for setflags }
+  Op, Flag: Char;  { Op and flag for setflags }
+  Bad: Boolean;  { Bad flag for setflags }
+  Access: ACrQs;  { Access for setflags }
 
+  { Show error using lprint. }
   procedure ShowError(Message: String);
   begin
     lprint(LangStr(393) + aonoff(FlagSet = 1, 'OF', 'OG') + Message);

@@ -39,6 +39,7 @@ implementation
 uses
   CUser, NODELIST, Jam, Squish, MsgCtrl;
 
+{ Update MsgScanFlags.ReadNew and MsgScanFlags.ReadAll during defaultscan. }
 procedure defaultscan;
 begin
   case CurrentMsgArea.ScanType of
@@ -55,11 +56,13 @@ begin
   end;
 end;
 
+{ Handle MsgMaxMsgs using CurrentMsgArea and MBFormat. }
 procedure MsgMaxMsgs(var First, Last: LongInt);
 begin
   if CurrentMsgArea.MBFormat = 2 then SquishMaxMsgs(First, Last);
 end;
 
+{ Rename the message base files. }
 procedure MsgRename(Path, FileName: String);
 begin
   case CurrentMsgArea.MBFormat of
@@ -68,6 +71,7 @@ begin
   end;
 end;
 
+{ Move the message base files. }
 procedure MsgMove(Path, FileName: String);
 begin
   case CurrentMsgArea.MBFormat of
@@ -76,6 +80,7 @@ begin
   end;
 end;
 
+{ Remove the message base files. }
 procedure MsgErase;
 begin
   case CurrentMsgArea.MBFormat of
@@ -85,6 +90,7 @@ begin
   kill(CurrentMsgArea.MsgPath + CurrentMsgArea.FileName + '.MSI');
 end;
 
+{ Update lomsg during MsgGetRange. }
 procedure MsgGetRange;
 begin
   case CurrentMsgArea.MBFormat of
@@ -94,6 +100,7 @@ begin
   if lomsg > himsg then lomsg := himsg;
 end;
 
+{ Initialize brd and update readboard. }
 procedure initbrd(Area: LongInt);
 begin
   if board <> Area then loadboard(Area);
@@ -109,9 +116,10 @@ begin
   end;
 end;
 
+{ Read inzscan using OpenFile. }
 procedure readinzscan;
 var
-  N: LongInt;
+  N: LongInt;  { Record position for MsgScanFile }
 begin
   OpenFile(MsgScanFile, 66, SizeOf(MsgScanFlags));
   defaultscan;
@@ -133,6 +141,7 @@ begin
   end;
 end;
 
+{ Save zscanr using OpenFile. }
 procedure savezscanr;
 begin
   OpenFile(MsgScanFile, 65, SizeOf(MsgScanFlags));
@@ -147,6 +156,7 @@ begin
   end;
 end;
 
+{ Load mhead. }
 procedure loadmhead(Msg: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -155,6 +165,7 @@ begin
   end;
 end;
 
+{ Save mhead. }
 procedure savemhead(Msg: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -163,6 +174,7 @@ begin
   end;
 end;
 
+{ Handle savemhead1 using CurrentMsgArea and MBFormat. }
 procedure savemhead1(Msg: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -171,6 +183,7 @@ begin
   end;
 end;
 
+{ Handle loadmhead1 using CurrentMsgArea and MBFormat. }
 procedure loadmhead1(Msg: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -179,6 +192,7 @@ begin
   end;
 end;
 
+{ Handle newmix using CurrentMsgArea and MBFormat. }
 procedure newmix(Msg: LongInt; var ResultNum: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -187,6 +201,7 @@ begin
   end;
 end;
 
+{ Link the reply to its parent message. }
 procedure linkreply(Msg, Parent: LongInt);
 begin
   case CurrentMsgArea.MBFormat of
@@ -195,16 +210,19 @@ begin
   end;
 end;
 
+{ Test whether Msg > mlastread. }
 function isnew(Msg: LongInt): Boolean;
 begin
   isnew := Msg > mlastread;
 end;
 
+{ Compare message subjects. }
 function subjmatch: Boolean;
 begin
   subjmatch := Pos(searchkey, allcaps(getsubfield(6, PJamBuffer(mheader)))) > 0;
 end;
 
+{ Evaluate msgmatch using searchkey and allcaps. }
 function msgmatch: Boolean;
 begin
   if Pos(searchkey, allcaps(getsubfield(6, PJamBuffer(mheader)))) > 0 then
@@ -212,9 +230,10 @@ begin
   else msgmatch := bmsearch(searchkey, 0, msglen) > 0;
 end;
 
+{ Update Sender and RealNameLine during fromyou. }
 function fromyou: Boolean;
 var
-  Sender, RealNameLine: String;
+  Sender, RealNameLine: String;  { Sender and real name line for fromyou }
 begin
   Sender := allcaps(getsubfield(2, PJamBuffer(mheader)));
   RealNameLine := allcaps(getkludge(2000, 'REALNAME: ', PJamBuffer(mheader)));
@@ -226,6 +245,7 @@ begin
       ('REALNAME: ' + allcaps(ThisUser.Name) = RealNameLine);
 end;
 
+{ Check whether the message is addressed to the caller. }
 function toyou: Boolean;
 var
   S: String;
@@ -235,12 +255,13 @@ begin
     (allcaps(ThisUser.Name) = S);
 end;
 
+{ Scan input and update Previous. }
 procedure scaninput(var S: String; Allowed: String; AllowEnter, AllowDigits: Boolean; MaxDigits: Integer);
 var
-  Previous: String[5];
+  Previous: String[5];  { Previous for scaninput }
   I: Integer;
   Ch: Char;
-  Done: Boolean;
+  Done: Boolean;  { Signals completion of the loop }
 begin
   Done := False;
   S := '';
@@ -272,16 +293,18 @@ begin
   nl;
 end;
 
+{ Update OldArea and lil during mbaselist. }
 procedure mbaselist(ForSysop, WithStatus: Boolean);
 var
   ReservedA, ReservedB: String; { Original frame slots. }
-  OldArea, Area, Printed: Integer;
-  SavedPause: Byte;
-  Allowed, HeadingShown: Boolean;
+  OldArea, Area, Printed: Integer;  { Old area, area and printed for mbaselist }
+  SavedPause: Byte;  { Saved pause for mbaselist }
+  Allowed, HeadingShown: Boolean;  { Allowed and heading shown flag for mbaselist }
 
+  { Update FirstLine and SecondLine for mbaselist. }
   procedure Heading(Wide, WithStatus: Boolean);
   var
-    FirstLine, SecondLine: String[50];
+    FirstLine, SecondLine: String[50];  { First line and second line for Heading }
   begin
     FirstLine := aonoff(WithStatus, LangStr(1008), LangStr(1000));
     SecondLine := aonoff(WithStatus, LangStr(1009), LangStr(1001));
@@ -358,11 +381,12 @@ begin
   loadboard(OldArea);
 end;
 
+{ Update Update and ThisUser during unpostcredit. }
 procedure unpostcredit(UserNum: Integer);
 var
-  U: UserRec;
+  U: UserRec;  { Data read from UserFile }
   Scratch: String; { Original frame slot. }
-  Update: Boolean;
+  Update: Boolean;  { Update from pynq }
 begin
   if UserNum = CurrentUserNum then U := ThisUser
   else
@@ -402,13 +426,15 @@ begin
   end;
 end;
 
+{ Update OldArea and Area during msgpointdate. }
 procedure msgpointdate(Date: LongInt; NetScan, AllAreas: Boolean);
 var
-  Area, OldArea: Integer;
+  Area, OldArea: Integer;  { Area and old area for msgpointdate }
 
+  { Set pointer using initbrd. }
   procedure SetPointer(N: Integer);
   var
-    Msg, Found: Integer;
+    Msg, Found: Integer;  { Message and found for SetPointer }
   begin
     initbrd(N);
     sprompt(#8#8#8#8 + mnr(Round(N / (numboards - 1) * 100), 3) + '%');
@@ -437,11 +463,12 @@ begin
   initbrd(OldArea);
 end;
 
+{ Reset pointers and update OldArea. }
 procedure resetpointers;
 var
   Area: Integer;
-  Reserved: array[1..4] of Byte;
-  OldArea: Integer;
+  Reserved: array[1..4] of Byte;  { Reserved storage }
+  OldArea: Integer;  { Old area for resetpointers }
 begin
   lprompt(LangStr(1483) + '  0%');
   OldArea := board;
@@ -467,6 +494,7 @@ begin
   initbrd(OldArea);
 end;
 
+{ Count messages. }
 function countmsgs(Msg, JamLow, JamHigh, SquishLow, SquishHigh: LongInt; B: Boolean): LongInt;
 begin
   if (mbinternet in CurrentMsgArea.MStatus) and (CurrentMsgArea.mbtype = 3) then countmsgs := 0

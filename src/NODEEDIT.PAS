@@ -23,6 +23,7 @@ implementation
 uses
   SYSOP10, Common3, Sysop21, SysopCfg;
 
+{ Evaluate nstatus using StatusID. }
 function nstatus(N: NodesRec): String;
 begin
   case N.StatusID of
@@ -34,6 +35,7 @@ begin
   end;
 end;
 
+{ Update NodeData.LogonACS and NodeData.LogonBPS during nei. }
 procedure nei(Before, Count: Integer);
 var
   I: Integer;
@@ -60,6 +62,7 @@ begin
   nodechanged := True;
 end;
 
+{ Update nodechanged during nepi. }
 procedure nepi(Source, Before: Integer);
 var
   I: Integer;
@@ -81,10 +84,11 @@ begin
   nodechanged := True;
 end;
 
+{ Update nodechanged during ned. }
 procedure ned(Index: Integer);
 var
   I: Integer;
-  Other: NodesRec;
+  Other: NodesRec;  { Data read from NodeFile }
 begin
   loadboard(Index);
   nl;
@@ -107,10 +111,11 @@ begin
   end;
 end;
 
+{ Update Step and nodechanged during nep. }
 procedure nep(Source, Before: Integer);
 var
-  I, Step, Count: Integer;
-  Other: NodesRec;
+  I, Step, Count: Integer;  { I, step and count for nep }
+  Other: NodesRec;  { Data read from NodeFile }
 begin
   OpenFile(NodeFile, 18, SizeOf(NodesRec));
   Seek(NodeFile, Source);
@@ -137,9 +142,10 @@ begin
   nodechanged := True;
 end;
 
+{ Update Key and NodeData.Active during nem. }
 procedure nem(Index: Word);
 var
-  Key: Char;
+  Key: Char;  { Key for nem }
 begin
   Key := ' ';
   OpenFile(NodeFile, 64, SizeOf(NodesRec));
@@ -191,10 +197,11 @@ begin
   Close(NodeFile);
 end;
 
+{ Update nodechanged and Key during nodeeditor. }
 procedure nodeeditor;
 var
-  Key: Char;
-  Count, Destination, Index: Word;
+  Key: Char;  { Key for nodeeditor }
+  Count, Destination, Index: Word;  { Count, destination and index for nodeeditor }
   Reserved: String; { Original frame slot. }
 begin
   nodechanged := False;

@@ -18,8 +18,8 @@ type
   { A variable and its typed storage. }
   PScriptField = ^ScriptField;
   ScriptField = packed record
-    Name: String[15];
-    Next: PScriptField;
+    Name: String[15];  { +0x00 Name in ScriptField }
+    Next: PScriptField;  { +0x10 Next in ScriptField }
     case Kind: Byte of
       0: (StringValue: PScriptFieldString);
       1: (NumberValue: PScriptNumber);
@@ -28,19 +28,19 @@ type
   end;
   PScriptState = ^ScriptState;
   ScriptState = packed record
-    LabelName, ScriptName: String[12];
-    Fields: PScriptField;
-    Arguments: String[100];
-    ScriptPath: String[100];
-    OutputName: String[100];
-    SourceFile: File;
-    OutputFile: Text;
-    Failed, Announce: Boolean;
-    CallDepth: Byte;
-    ReturnOffset: array[1..10] of Word;
-    IfDepth: Byte;
-    IfPass: array[1..20] of Boolean;
-    Input: BufferedFileRead;
+    LabelName, ScriptName: String[12];  { +0x00 Label name and script name in ScriptState }
+    Fields: PScriptField;  { +0x1A Fields in ScriptState }
+    Arguments: String[100];  { Arguments in ScriptState }
+    ScriptPath: String[100];  { Script path in ScriptState }
+    OutputName: String[100];  { Output name in ScriptState }
+    SourceFile: File;  { Source file in ScriptState }
+    OutputFile: Text;  { Output file in ScriptState }
+    Failed, Announce: Boolean;  { Failed and announce flag in ScriptState }
+    CallDepth: Byte;  { Call depth in ScriptState }
+    ReturnOffset: array[1..10] of Word;  { Return offset entries in ScriptState }
+    IfDepth: Byte;  { If depth in ScriptState }
+    IfPass: array[1..20] of Boolean;  { If pass entries in ScriptState }
+    Input: BufferedFileRead;  { Input in ScriptState }
   end;
   ScriptErrorText = String[120];
 
@@ -75,6 +75,7 @@ implementation
 uses
   SYSOP7, FileUtil, Crt, Fossil, Common3, Menus, SysOp3;
 
+{ Call lprintn and lprint from ReportScriptError. }
 procedure ReportScriptError(State: PScriptState; S: ScriptErrorText);
 begin
   if not State^.Failed then
@@ -85,6 +86,7 @@ begin
   State^.Failed := True;
 end;
 
+{ Store the supplied value in the selected script field. }
 procedure AssignScriptField(Field: PScriptField; S: String);
 begin
   case Field^.Kind of
@@ -96,9 +98,10 @@ begin
   end;
 end;
 
+{ Add script field using AssignScriptField. }
 procedure AddScriptField(var State: PScriptState; Name: String; Kind: Byte; Value: String);
 var
-  Previous, Field: PScriptField;
+  Previous, Field: PScriptField;  { Previous and field for AddScriptField }
 begin
   if State^.Fields = nil then
   begin
@@ -132,6 +135,7 @@ begin
   else ReportScriptError(State, LangStr(473));
 end;
 
+{ Evaluate ScriptFieldText using Field and Kind. }
 function ScriptFieldText(Field: PScriptField): String;
 begin
   case Field^.Kind of
@@ -142,9 +146,10 @@ begin
   end;
 end;
 
+{ Look up the requested script field. }
 function FindScriptField(State: PScriptState; Name: String): PScriptField;
 var
-  Cursor, Found: PScriptField;
+  Cursor, Found: PScriptField;  { Cursor and found for FindScriptField }
 begin
   Name := allcaps(Name);
   Found := nil;
@@ -157,9 +162,10 @@ begin
   FindScriptField := Found;
 end;
 
+{ Return the result of Copy. }
 function DecodeScriptEscapes(S: String): String;
 var
-  Index, Written, Last: Integer;
+  Index, Written, Last: Integer;  { Index, written and last for DecodeScriptEscapes }
 begin
   Written := 0;
   Index := 1;
@@ -185,11 +191,12 @@ begin
   DecodeScriptEscapes := Copy(S, 1, Written);
 end;
 
+{ Expand script variables and update Start. }
 function ExpandScriptVariables(State: PScriptState; S: String): String;
 var
-  Start, SavedStart: Integer;
-  Field: PScriptField;
-  Name: String;
+  Start, SavedStart: Integer;  { Start and saved start for ExpandScriptVariables }
+  Field: PScriptField;  { Field from FindScriptField }
+  Name: String;  { Name for ExpandScriptVariables }
 begin
   Start := Pos('$', S);
   if Start = 0 then ExpandScriptVariables := S
@@ -215,10 +222,11 @@ begin
   end;
 end;
 
+{ Expand script arguments and update Start. }
 function ExpandScriptArguments(State: PScriptState; S: String): String;
 var
-  Start, NameLength, Number: Integer;
-  Name: String;
+  Start, NameLength, Number: Integer;  { Start, name length and number for ExpandScriptArguments }
+  Name: String;  { Name for ExpandScriptArguments }
 begin
   Start := Pos('@', S);
   if Start = 0 then ExpandScriptArguments := S
@@ -245,6 +253,7 @@ begin
     ExpandScriptArguments := Copy(S, 1, Start) + ExpandScriptArguments(State, Copy(S, Start + 1, 255));
 end;
 
+{ Expand script text. }
 function ExpandScriptText(State: PScriptState; S: String): String;
 begin
   S := DecodeScriptEscapes(S);
@@ -254,10 +263,11 @@ begin
   ExpandScriptText := S;
 end;
 
+{ Return WordText after calling Delete. }
 function TakeScriptWord(var S: String): String;
 var
-  WordText: String;
-  Index: Integer;
+  WordText: String;  { Word text for TakeScriptWord }
+  Index: Integer;  { Index into S }
 begin
   while (Length(S) > 0) and (S[1] = ' ') do Delete(S, 1, 1);
   WordText := '';
@@ -274,10 +284,11 @@ begin
   TakeScriptWord := WordText;
 end;
 
+{ Consume the quoted text from the script input. }
 function TakeQuotedScriptText(var S: String): String;
 var
-  Value: String;
-  Index: Integer;
+  Value: String;  { Value for TakeQuotedScriptText }
+  Index: Integer;  { Index into S }
 begin
   while (Length(S) > 0) and (S[1] <> '"') do Delete(S, 1, 1);
   Delete(S, 1, 1);
@@ -305,15 +316,17 @@ begin
   TakeQuotedScriptText := Value;
 end;
 
+{ Resolve the script command to its numeric identifier. }
 function ScriptCommandNumber(S: String): Byte;
 var
-  Index: Integer;
+  Index: Integer;  { Index into ScriptCommands }
 begin
   Index := 1;
   while (Index <= 40) and (ScriptCommands[Index] <> S) do Inc(Index);
   ScriptCommandNumber := Index;
 end;
 
+{ Update Spec during JumpScriptLabel. }
 procedure JumpScriptLabel(State: PScriptState; Command, Spec: ScriptErrorText);
 begin
   Spec := allcaps(TakeScriptWord(Spec));
@@ -324,14 +337,15 @@ begin
   State^.Input.Position := 2;
 end;
 
+{ Process script command and update Args. }
 procedure ProcessScriptCommand(State: PScriptState; S: String; Mode: Byte);
 var
-  Command, Args, First, Second: String;
-  Answer: Boolean;
+  Command, Args, First, Second: String;  { Command, args, first and second for ProcessScriptCommand }
+  Answer: Boolean;  { Answer flag for ProcessScriptCommand }
   Padding: Byte; { Retained in the retail stack frame. }
-  Number, MatchIndex: Integer;
-  Field: PScriptField;
-  Opcode: Byte;
+  Number, MatchIndex: Integer;  { Number and match index for ProcessScriptCommand }
+  Field: PScriptField;  { Field from FindScriptField }
+  Opcode: Byte;  { Opcode from ScriptCommandNumber }
 begin
   Args := S;
   Command := allcaps(TakeScriptWord(Args));
@@ -623,12 +637,14 @@ begin
   end;
 end;
 
+{ Update Line and Next during runscript. }
 procedure runscript(S: String; B: Boolean);
 var
-  Line: String;
-  State: PScriptState;
-  Next: PScriptField;
+  Line: String;  { Line from TakeScriptWord }
+  State: PScriptState;  { State for runscript }
+  Next: PScriptField;  { Next for runscript }
 
+  { Read a line of text. }
   procedure ReadLine(var Dest: String);
   var
     Ch: Char;

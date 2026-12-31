@@ -1,3 +1,4 @@
+{ QWK mail packet assembly and exchange. }
 unit QWK;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -15,8 +16,8 @@ function ResolveReplyArea(AreaID: Integer): Integer;
 procedure RestorePointers(FileName: String);
 
 var
-  QWKIndexFile: file of QWKIdxRec;
-  QWKReserve: array[1..12] of Byte;
+  QWKIndexFile: file of QWKIdxRec;  { File of QWKIdxRec records }
+  QWKReserve: array[1..12] of Byte;  { QWK reserve table }
 
 implementation
 
@@ -24,10 +25,11 @@ uses
   SYSOP21, ArcView, Common3, CUser, Doors, DosFile, File1, FileCopy,
   Logon2, Mail3, MailWrit, MsgBase, MsgCtrl, ProtList, TimeJunk;
 
+{ Pack index number and update Negative. }
 function PackIndexNumber(Value: LongInt): LongInt;
 var
-  Negative: Boolean;
-  Exponent: LongInt;
+  Negative: Boolean;  { Negative flag for PackIndexNumber }
+  Exponent: LongInt;  { Exponent for PackIndexNumber }
 begin
   if Value = 0 then PackIndexNumber := 0
   else
@@ -58,32 +60,34 @@ begin
 end;
 
 
+{ Send QWK using SESSION.TXT and QWKSTART.TBL. }
 procedure sendqwk;
 type
   XtiRec = record
-    Flags, Reserved: Byte;
+    Flags, Reserved: Byte;  { +0x00 Flags and reserved in XtiRec }
   end;
 var
-  Msg, Area, ReadableAreas, SavedArea: Integer;
-  AreaHigh, AreaMessages, AreaPersonal, PacketMessages, TotalMessages,
-    TotalPersonal, FirstNew, Started, Progress, ScannedAreas, LastProgress: LongInt;
-  ArchiveType: Byte;
-  Key: Char;
-  Command, ArchiveName: String;
-  Reserved: array[1..60] of Byte;
-  PacketFile, Messages: File;
-  Index: file of QNdxRec;
-  StartTable: file of LongInt;
-  ExtraIndex: file of XtiRec;
-  Control: Text;
-  IndexEntry: QNdxRec;
-  ExtraFlags: XtiRec;
-  SavedScanLoad, Ok, Finished: Boolean;
-  SavedPause: Byte;
-  SessionLog: Text;
-  Pointers: file of QPtrRec;
-  PointerEntry: QPtrRec;
+  Msg, Area, ReadableAreas, SavedArea: Integer;  { Message, area, readable areas and saved area for sendqwk }
+  AreaHigh, AreaMessages, AreaPersonal, PacketMessages, TotalMessages,  { Area high, area messages, area personal, packet messages and total messages for sendqwk }
+    TotalPersonal, FirstNew, Started, Progress, ScannedAreas, LastProgress: LongInt;  { Total personal through last progress for sendqwk }
+  ArchiveType: Byte;  { Archive type from arctype }
+  Key: Char;  { Key for sendqwk }
+  Command, ArchiveName: String;  { Command and archive name for sendqwk }
+  Reserved: array[1..60] of Byte;  { Reserved storage }
+  PacketFile, Messages: File;  { Binary file handle for sendqwk }
+  Index: file of QNdxRec;  { File opened using ConfigDir }
+  StartTable: file of LongInt;  { File opened using ConfigDir }
+  ExtraIndex: file of XtiRec;  { File opened using ConfigDir }
+  Control: Text;  { File opened using ConfigDir }
+  IndexEntry: QNdxRec;  { Data written to Index }
+  ExtraFlags: XtiRec;  { Data written to ExtraIndex }
+  SavedScanLoad, Ok, Finished: Boolean;  { Saved scan load, ok and finished flag for sendqwk }
+  SavedPause: Byte;  { Saved pause for sendqwk }
+  SessionLog: Text;  { File opened using ConfigDir }
+  Pointers: file of QPtrRec;  { File opened using ConfigDir }
+  PointerEntry: QPtrRec;  { Data written to Pointers }
 
+  { Update pausemode and ScanAreaLoad for sendqwk. }
   procedure FinishPacket(S: String);
   begin
     lprint(S);
@@ -94,10 +98,11 @@ var
     qwkscan := False;
   end;
 
+  { Update Source for sendqwk. }
   procedure IncludeText(Name, Destination: String);
   var
-    Copied, NoSpace: Boolean;
-    Source: String;
+    Copied, NoSpace: Boolean;  { Copied and no space flag for IncludeText }
+    Source: String;  { Source for IncludeText }
   begin
     if Name <> '' then
     begin
@@ -113,16 +118,18 @@ var
     end;
   end;
 
+  { Write message and update HeaderPosition. }
   procedure WriteMessage(Msg, Conference: Integer);
   var
-    Position, Blocks: LongInt;
-    Header: QDatRec;
-    Line: String;
-    HeaderPosition, EndPosition: LongInt;
+    Position, Blocks: LongInt;  { Position and blocks for WriteMessage }
+    Header: QDatRec;  { Data written to Messages }
+    Line: String;  { Data written to Messages }
+    HeaderPosition, EndPosition: LongInt;  { Header position and end position for WriteMessage }
 
+    { Update Padded for WriteMessage. }
     procedure PadField(S: String; var Field; Width: Integer);
     var
-      Padded: String;
+      Padded: String;  { Padded from mln }
     begin
       Padded := mln(S, Width);
       Move(Padded[1], Field, Width);
@@ -184,6 +191,7 @@ var
     Seek(Messages, EndPosition);
   end;
 
+  { Show progress using Append. }
   procedure ShowProgress(S: String);
   begin
     sprompt(S);
@@ -195,6 +203,7 @@ var
     end;
   end;
 
+  { Show status using lprint. }
   procedure ShowStatus(S: String);
   begin
     lprint(S);
@@ -206,6 +215,7 @@ var
     end;
   end;
 
+  { Return Preference. }
   function IncludeFile(Preference: Boolean; Policy: Byte): Boolean;
   begin
     case Policy of
@@ -622,10 +632,11 @@ begin
 end;
 
 
+{ Return Area after calling loadboard. }
 function ResolveReplyArea(AreaID: Integer): Integer;
 var
-  Area: LongInt;
-  Tag: String;
+  Area: LongInt;  { Area from FindAreaIdx }
+  Tag: String;  { Tag from QWKAreaName }
 begin
   Tag := QWKAreaName(AreaID);
   if Tag = '' then Area := -1
@@ -640,11 +651,12 @@ begin
   ResolveReplyArea := Area;
 end;
 
+{ Restore pointers and update SavedArea. }
 procedure RestorePointers(FileName: String);
 var
-  F: file of QPtrRec;
-  Entry: QPtrRec;
-  SavedArea, I, Last: Integer;
+  F: file of QPtrRec;  { File opened using FileName }
+  Entry: QPtrRec;  { Data read from F }
+  SavedArea, I, Last: Integer;  { Saved area, i and last for RestorePointers }
 begin
   lprompt(LangStr(1526) + '  0%');
   SavedArea := board;
@@ -669,18 +681,20 @@ begin
   initbrd(SavedArea);
 end;
 
+{ Access QWK.IDX and OFFLINE.QWK. }
 procedure recieverep;
 var
-  HeaderRead, BodyRead, SavedArea, Area, Blocks, ReplyNumber: Integer;
-  TransferTime: LongInt;
-  PacketID, ProtocolList, ReplyArchive, MessageFile: String;
-  Recipient, Sender, Subject: String[25];
-  SavedScanLoad, Done: Boolean;
-  SavedPause, ArchiveType: Byte;
-  TransferProtocol: Char;
-  Replies: File;
-  Header: QDatRec;
+  HeaderRead, BodyRead, SavedArea, Area, Blocks, ReplyNumber: Integer;  { Header read through reply number for recieverep }
+  TransferTime: LongInt;  { Transfer time for recieverep }
+  PacketID, ProtocolList, ReplyArchive, MessageFile: String;  { Packet ID, protocol list, reply archive and message file for recieverep }
+  Recipient, Sender, Subject: String[25];  { Recipient, sender and subject for recieverep }
+  SavedScanLoad, Done: Boolean;  { Saved scan load and done flag for recieverep }
+  SavedPause, ArchiveType: Byte;  { Saved pause and archive type for recieverep }
+  TransferProtocol: Char;  { Transfer protocol for recieverep }
+  Replies: File;  { File opened using MessageFile }
+  Header: QDatRec;  { Data read from Replies }
 
+  { Update pausemode and ScanAreaLoad for recieverep. }
   procedure FinishImport(S: String);
   begin
     lprint(S);
@@ -691,6 +705,7 @@ var
     qwkscan := False;
   end;
 
+  { Return the result of rtrim. }
   function ReadField(var Field; Width: Byte): String;
   var
     S: String;
@@ -700,11 +715,12 @@ var
     ReadField := rtrim(S);
   end;
 
+  { Decrease the counter for recieverep. }
   procedure NormalizeText;
   var
     I, J: Integer;
     S: String;
-    Found: Boolean;
+    Found: Boolean;  { Indicates a matching entry }
   begin
     for I := 1 to Integer(msglen) do
       if msgbuf^[I] = #227 then msgbuf^[I] := #13;
@@ -728,12 +744,13 @@ var
     end;
   end;
 
+  { Apply offline commands using OFFLINE.QWK. }
   procedure ApplyOfflineCommands;
   var
-    Command, Argument: String[20];
-    Line: String;
-    AreaOrPointer: Integer;
-    Commands: Text;
+    Command, Argument: String[20];  { Command and argument for ApplyOfflineCommands }
+    Line: String;  { Line from rtrim }
+    AreaOrPointer: Integer;  { Area or pointer from ResolveReplyArea }
+    Commands: Text;  { File opened using ConfigDir }
   begin
     Assign(Commands, ConfigDir + '\OFFLINE.QWK');
     OpenFile(Commands, -1, 0);
@@ -786,17 +803,19 @@ var
     kill(ConfigDir + '\OFFLINE.QWK');
   end;
 
+  { Save offline commands using OFFLINE.QWK. }
   procedure SaveOfflineCommands;
   var
-    Position: Word;
-    AtEnd: Boolean;
-    Commands: Text;
+    Position: Word;  { Position for SaveOfflineCommands }
+    AtEnd: Boolean;  { At end flag for SaveOfflineCommands }
+    Commands: Text;  { File opened using ConfigDir }
 
+    { Retrieve line and update EndOfLine. }
     function GetLine(var Position: Word): String;
     var
       C: Char;
       S: String;
-      EndOfLine: Boolean;
+      EndOfLine: Boolean;  { End of line flag for GetLine }
     begin
       C := #0;
       EndOfLine := False;
@@ -830,6 +849,7 @@ var
     {$I+} Close(Commands); {$I-}
   end;
 
+  { Set sender using addsubfield. }
   procedure SetSender(OriginalSender, PostedSender, UserName: String);
   begin
     addsubfield(2, PostedSender, PJamBuffer(msgptr));
@@ -839,12 +859,13 @@ var
       lprint(LangStr(1538) + PostedSender);
   end;
 
+  { Save reply and update UserName. }
   procedure SaveReply;
   var
-    Reserved: Word;
-    Stamp: DateTimeRec;
-    MessageNumber: LongInt;
-    UserName: String;
+    Reserved: Word;  { Reserved storage }
+    Stamp: DateTimeRec;  { Working DateTimeRec record }
+    MessageNumber: LongInt;  { Message number for SaveReply }
+    UserName: String;  { User name for SaveReply }
     Ok: Boolean;
   begin
     if allcaps(Sender) = 'TELEGARD' then SaveOfflineCommands
@@ -1047,14 +1068,16 @@ begin
 end;
 
 
+{ Update QWKFromYou and QWKBWCtrl during qwkconfig. }
 procedure qwkconfig(var User: UserRec; S: astr);
 var
-  Reserved: Word;
+  Reserved: Word;  { Reserved storage }
 
+  { Choose archive and update Extensions. }
   procedure ChooseArchive;
   var
-    Reserved: Word;
-    Extensions: String;
+    Reserved: Word;  { Reserved storage }
+    Extensions: String;  { Extensions for ChooseArchive }
   begin
     Extensions := listarctypes;
     if Extensions = '' then lprintn(1590)
@@ -1072,6 +1095,7 @@ var
     end;
   end;
 
+  { Apply preference and update Enabled. }
   procedure ApplyPreference(var Enabled: Boolean; Policy: Byte);
   begin
     case Policy of

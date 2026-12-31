@@ -25,23 +25,27 @@ implementation
 uses MAILREAD;
 
 
+{ Print opt. }
 procedure printopt(Option, Text: String);
 begin
   sprint('`07' + Option + '`0B' + Text);
 end;
 
+{ Call pausescr from pausemsg. }
 procedure pausemsg(S: String);
 begin
   if S <> '' then lprint('~SM' + S);
   pausescr;
 end;
 
+{ Update Value during cycleayn. }
 procedure cycleayn(var Value: Byte);
 begin
   Inc(Value);
   if Value > 2 then Value := 0;
 end;
 
+{ Format the three-way Ask, Yes or No setting. }
 function ayn(Value: Byte): String;
 begin
   case Value of
@@ -51,6 +55,7 @@ begin
   end;
 end;
 
+{ Update Caption during printopt2. }
 procedure printopt2(Width: Byte; Caption, Value, Caption2, Value2: String);
 begin
   if Caption2 <> '' then
@@ -63,18 +68,20 @@ begin
   nl;
 end;
 
+{ Retrieve secrange and update abort. }
 procedure getsecrange(Editing: String; var Sec: IntRange);
 var
-  Page: Byte;
-  Key: Char;
-  First, Last, I: Byte;
-  Value: Integer;
+  Page: Byte;  { Page for getsecrange }
+  Key: Char;  { Key for getsecrange }
+  First, Last, I: Byte;  { First, last and i for getsecrange }
+  Value: Integer;  { Value for getsecrange }
 
+  { Show range and update abort. }
   procedure ShowRange(Start: Byte);
   var
-    Line: String;
-    Row, Column: Byte;
-    Index: Integer;
+    Line: String;  { Line for ShowRange }
+    Row, Column: Byte;  { Row and column for ShowRange }
+    Index: Integer;  { Index into Sec }
   begin
     abort := False;
     Row := 0;
@@ -122,17 +129,19 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Retrieve byterange and update abort. }
 procedure getbyterange(Editing: String; var Sec: ByteRange);
 var
-  Page: Byte;
-  Key: Char;
-  First, Last, I, Value: Byte;
+  Page: Byte;  { Page for getbyterange }
+  Key: Char;  { Key for getbyterange }
+  First, Last, I, Value: Byte;  { First, last, i and value for getbyterange }
 
+  { Show range and update abort. }
   procedure ShowRange(Start: Byte);
   var
-    Line: String;
-    Row, Column: Byte;
-    Index: Integer;
+    Line: String;  { Line for ShowRange }
+    Row, Column: Byte;  { Row and column for ShowRange }
+    Index: Integer;  { Index into Sec }
   begin
     abort := False;
     Row := 0;
@@ -180,11 +189,13 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Evaluate qstr using Value. }
 function qstr(Value: String): String;
 begin
   qstr := '`07"`0B' + Value + '`07"';
 end;
 
+{ Display text for sysophead. }
 procedure sysophead(S: String);
 begin
   cls;
@@ -193,6 +204,7 @@ begin
   nl;
 end;
 
+{ Retrieve selection using lprompt. }
 procedure getselection(var Key: Char; Choices: String);
 begin
   nl;
@@ -201,11 +213,12 @@ begin
   nl;
 end;
 
+{ Update Choices and Value during pickvalue. }
 procedure pickvalue(Prompt: String; var Value: LongInt);
 var
-  I, Count: Integer;
-  Choices: String[30];
-  Key: Char;
+  I, Count: Integer;  { I and count for pickvalue }
+  Choices: String[30];  { Choices for pickvalue }
+  Key: Char;  { Key for pickvalue }
 begin
   nl;
   Choices := '';

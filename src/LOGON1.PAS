@@ -1,3 +1,4 @@
+{ Caller lookup and session termination. }
 unit LOGON1;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -17,11 +18,12 @@ uses Crt, Fossil, MiscX, SysOp11, Logon2, Common3, Language, FileQue, CUser, Mai
   SysOp21, SysOp3, Groups, NewUsers, Misc1, Script;
 
 {$I+}
+{ End the current caller session. }
 procedure logoff;
 var
-  LogonStamp, SecondsOnline: LongInt;
+  LogonStamp, SecondsOnline: LongInt;  { Logon stamp and seconds online for logoff }
   CallerIndex, MinutesOnline, Reserved: Integer; { preserve the original frame }
-  Caller: LCallers;
+  Caller: LCallers;  { Data read from LastOnFile }
 begin
   if (CurrentUserNum > -1) and useron then
   begin
@@ -96,10 +98,11 @@ begin
 end;
 {$I-}
 
+{ Find choptime. }
 procedure findchoptime;
 var
-  EventIndex: Integer;
-  SecondsUntilEvent: LongInt;
+  EventIndex: Integer;  { Event index from nextevent }
+  SecondsUntilEvent: LongInt;  { Seconds until event from eventtime }
 begin
   choptime := 0;
   EventIndex := nextevent(True);
@@ -112,22 +115,25 @@ begin
 end;
 
 {$I+}
+{ Look up the caller account. }
 procedure getuser;
 var
-  Account: UserRec;
-  UserName: String;
-  Rip, Ansi, Avatar, Finished: Boolean;
-  WelcomeNumber: Integer;
-  Tries, EmptyTries, PasswordTries: Byte;
-  Reply: String[60];
-  Area: LongInt;
+  Account: UserRec;  { Data read from UserFile }
+  UserName: String;  { User name for getuser }
+  Rip, Ansi, Avatar, Finished: Boolean;  { Rip, ANSI, avatar and finished flag for getuser }
+  WelcomeNumber: Integer;  { Welcome number for getuser }
+  Tries, EmptyTries, PasswordTries: Byte;  { Tries, empty tries and password tries for getuser }
+  Reply: String[60];  { Reply for getuser }
+  Area: LongInt;  { Area from FindAreaIdx }
 
+  { Return Allowed after calling Delete. }
   function CheckPassword(LoginName: String; var Attempts: Byte; Reply: String): Boolean;
   var
-    Allowed: Boolean;
-    Password, DataPhone, VoicePhone: String[25];
-    Delimiter: Integer;
+    Allowed: Boolean;  { Allowed flag for CheckPassword }
+    Password, DataPhone, VoicePhone: String[25];  { Password, data phone and voice phone for CheckPassword }
+    Delimiter: Integer;  { Delimiter for CheckPassword }
 
+    { Display check and update useron. }
     procedure DisplayCheck(S: String);
     begin
       useron := True;
@@ -136,10 +142,11 @@ var
       useron := False;
     end;
 
+    { Update Mask and Answer for CheckPassword. }
     procedure CompletePhone(var Answer: String; Phone, Kind: String; PhoneType: Byte);
     var
-      Mask: String[25];
-      Index: Integer;
+      Mask: String[25];  { Mask for CompletePhone }
+      Index: Integer;  { Index into Phone }
     begin
       Mask := '';
       for Index := 1 to Length(Phone) - 4 do
@@ -414,13 +421,14 @@ end;
 {$I-}
 
 {$I+}
+{ Update ThisUser.language and timecheck during logon. }
 procedure logon;
 var
-  EventIndex, BaudIndex: Integer;
-  Caller: LCallers;
+  EventIndex, BaudIndex: Integer;  { Event index and baud index for logon }
+  Caller: LCallers;  { Data written to LastOnFile }
   Flag: Char;
-  Today, Birthday: LongInt;
-  Anniversary: String[8];
+  Today, Birthday: LongInt;  { Today and birthday for logon }
+  Anniversary: String[8];  { Anniversary for logon }
   Restriction: UFlag;
 begin
   getuser;

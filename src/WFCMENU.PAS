@@ -1,3 +1,4 @@
+{ Waiting for calls screen. }
 unit WFCMenu;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -56,16 +57,16 @@ const
   WaitingNotice: array[1..46] of Char = '        Network Mode Started||SysOp Password? ';
 
 var
-  RingCount: Byte;
-  ReceivedRing, SysOpAvailable, WasOffHook,
-  ScreenBlanked, RedrawWaiting, LocalLogin, PhoneOffHook: Boolean;
-  WaitingHistory: array[1..12] of String[29];
-  ModemReplyHistory: array[1..4] of String[16];
-  OffHookReply: String[80];
-  LastConnection, IncomingBaud, LastDisplayedMinute,
-  LastConnectPrompt, IdleTimer, LastRing, LastModemInit: LongInt;
-  WaitingCommand, LoginKey: Char;
-  WaitingReserve: array[1..6] of Byte;
+  RingCount: Byte;  { Ring count in WFCMENU }
+  ReceivedRing, SysOpAvailable, WasOffHook,  { Received ring, sys op available and was off hook for WFCMENU }
+  ScreenBlanked, RedrawWaiting, LocalLogin, PhoneOffHook: Boolean;  { Screen blanked, redraw waiting, local login and phone off hook flag }
+  WaitingHistory: array[1..12] of String[29];  { Waiting history table }
+  ModemReplyHistory: array[1..4] of String[16];  { Modem reply history table }
+  OffHookReply: String[80];  { Off hook reply in WFCMENU }
+  LastConnection, IncomingBaud, LastDisplayedMinute,  { Last connection, incoming baud and last displayed minute for WFCMENU }
+  LastConnectPrompt, IdleTimer, LastRing, LastModemInit: LongInt;  { Last connect prompt, idle timer, last ring and last modem init }
+  WaitingCommand, LoginKey: Char;  { Waiting command and login key }
+  WaitingReserve: array[1..6] of Byte;  { Waiting reserve table }
 
 implementation
 
@@ -75,11 +76,12 @@ uses
   NodeList, QWK, ShortMsg, SysOp2, SysOp11, SysOp21;
 
 var
-  WaitingBaudText: String[6] absolute spd;
+  WaitingBaudText: String[6] absolute spd;  { Waiting baud text in WFCMENU }
 
+{ Draw screen text and update SavedColor. }
 procedure DrawScreenText(X, Y, FirstColor, SecondColor: Byte; First, Second: astr);
 var
-  SavedColor: Byte;
+  SavedColor: Byte;  { Saved color for DrawScreenText }
 begin
   if not ScreenBlanked then
   begin
@@ -93,10 +95,11 @@ begin
   end;
 end;
 
+{ Draw border and update SavedColor. }
 procedure DrawBorder(Left, Top, Right, Bottom, BorderColor, TitleColor, FillColor: Byte; Title: astr);
 var
-  SavedColor, X, Y: Byte;
-  Edge: Char;
+  SavedColor, X, Y: Byte;  { Saved color, x and y for DrawBorder }
+  Edge: Char;  { Edge for DrawBorder }
 begin
   SavedColor := TextAttr;
   lcolor(FillColor);
@@ -134,10 +137,12 @@ begin
   lcolor(SavedColor);
 end;
 
+{ Refresh waiting screen and update EventIndex. }
 procedure RefreshWaitingScreen;
 var
-  EventIndex: Integer;
+  EventIndex: Integer;  { Event index from checkevents }
 
+  { Format available. }
   function FormatAvailable(Value: String): String;
   begin
     if EventIndex > -1 then FormatAvailable := Value
@@ -174,23 +179,26 @@ begin
   DrawScreenText(57, 25, Config.WFC[10], 0, etime(ltime), '');
 end;
 
+{ Draw modem replies using DrawScreenText. }
 procedure DrawModemReplies;
 var
-  Index: Integer;
+  Index: Integer;  { Index into ModemReplyHistory }
 begin
   for Index := 1 to 4 do
     DrawScreenText(3, Index + 6, Config.WFC[8], 0, ModemReplyHistory[Index], '');
 end;
 
+{ Draw waiting status and update StatusLineIndex. }
 procedure DrawWaitingStatus;
 begin
   for StatusLineIndex := 1 to 12 do
     DrawScreenText(28, StatusLineIndex + 6, Config.WFC[8], 0, WaitingHistory[StatusLineIndex], '');
 end;
 
+{ Draw waiting layout and update ScreenBlanked. }
 procedure DrawWaitingLayout(Force: Boolean);
 var
-  Index, ActivityStart: Integer;
+  Index, ActivityStart: Integer;  { Index and activity start for DrawWaitingLayout }
 begin
   if ScreenBlanked or Force then
   begin
@@ -246,9 +254,10 @@ begin
   end;
 end;
 
+{ Refresh waiting clock and update LastDisplayedMinute. }
 procedure RefreshWaitingClock;
 var
-  Minute, Second, UnusedTime: Word;
+  Minute, Second, UnusedTime: Word;  { Minute, second and unused time for RefreshWaitingClock }
 begin
   GetTime(UnusedTime, Minute, Second, UnusedTime);
   if Minute <> LastDisplayedMinute then
@@ -270,9 +279,10 @@ begin
   end;
 end;
 
+{ Log waiting status using DrawWaitingStatus. }
 procedure LogWaitingStatus(Status: String);
 var
-  Reserved: Word;
+  Reserved: Word;  { Reserved storage }
 begin
   Status := Copy(ctime(ltime), 1, 5) + ' ' + Status;
   Status := mln(Status, 29);
@@ -281,9 +291,10 @@ begin
   DrawWaitingStatus;
 end;
 
+{ Display modem reply using DrawModemReplies. }
 procedure DisplayModemReply(Reply: String);
 var
-  Reserved: Word;
+  Reserved: Word;  { Reserved storage }
 begin
   if Reply = '' then Exit;
   Reply := mln(Reply, 16);
@@ -299,13 +310,14 @@ type
       True: (Offset, Segment: Word);
   end;
 
+{ Draw waiting prompt and update SavedColor. }
 procedure DrawWaitingPrompt(var Prompt, Reply; PromptLength, InputLength: Word;
   DrawInput, ReservedMode: Boolean; Timeout: Byte);
 var
-  Left, Top, LineCount, LineWidth, MaxWidth, SavedColor, Index, CursorX, CursorY: Byte;
-  PromptStart, ReplyStart, Cursor: CharCursor;
-  Reserved: Word;
-  Screen: ScreenRec;
+  Left, Top, LineCount, LineWidth, MaxWidth, SavedColor, Index, CursorX, CursorY: Byte;  { Left through cursor y for DrawWaitingPrompt }
+  PromptStart, ReplyStart, Cursor: CharCursor;  { Prompt start, reply start and cursor for DrawWaitingPrompt }
+  Reserved: Word;  { Reserved storage }
+  Screen: ScreenRec;  { Working ScreenRec record }
 begin
   SaveScreen(Screen);
   SavedColor := TextAttr;
@@ -422,22 +434,25 @@ begin
 end;
 
 { Modem timeout clock in hundredths of a second. }
+{ Call GetTime from ModemClock. }
 function ModemClock: LongInt;
 var
-  Hour, Minute, Second, Hundredth: Word;
+  Hour, Minute, Second, Hundredth: Word;  { Hour, minute, second and hundredth for ModemClock }
 begin
   GetTime(Hour, Minute, Second, Hundredth);
   ModemClock := Hundredth + LongInt(Second) * 100 + LongInt(Minute) * 6000 + LongInt(Hour) * 360000;
 end;
 
+{ Compute Current - Started for the caller. }
 function ModemElapsed(Started, Current: LongInt): LongInt;
 begin
   ModemElapsed := Current - Started;
 end;
 
+{ Update Limit and Started during ModemDelay. }
 procedure ModemDelay(Tenths: Byte);
 var
-  Started, Elapsed, Limit: LongInt;
+  Started, Elapsed, Limit: LongInt;  { Started, elapsed and limit for ModemDelay }
 begin
   if Tenths > 0 then
   begin
@@ -449,15 +464,17 @@ begin
   end;
 end;
 
+{ Evaluate ModemReplyMatches using Copy and Reply. }
 function ModemReplyMatches(Reply, Expected: String): Boolean;
 begin
   ModemReplyMatches := (Copy(Reply, 1, Length(Expected)) = Expected) and
     (Length(Expected) > 0);
 end;
 
+{ Send modem command using Com_Flush_Rx. }
 procedure SendModemCommand(Command: String);
 var
-  Index: Integer;
+  Index: Integer;  { Index into Command }
   C: Char;
 begin
   Com_Flush_Rx;
@@ -490,13 +507,14 @@ begin
   ModemDelay(Modem.Delay_Cmd);
 end;
 
+{ Return the result of allcaps. }
 function ReadModemReply: String;
 var
-  Reserved: Integer;
+  Reserved: Integer;  { Reserved storage }
   C: Char;
-  Reply: String;
-  LastByte: LongInt;
-  Done: Boolean;
+  Reply: String;  { Reply for ReadModemReply }
+  LastByte: LongInt;  { Last byte for ReadModemReply }
+  Done: Boolean;  { Signals completion of the loop }
 begin
   Reserved := 1;
   Reply := '';
@@ -522,11 +540,12 @@ begin
   if inwfcmenu then DisplayModemReply(Reply);
 end;
 
+{ Return Succeeded after calling LogWaitingStatus. }
 function InitializeWaitingModem: Boolean;
 var
-  Attempt, Response: Integer;
-  Reply: String;
-  Succeeded: Boolean;
+  Attempt, Response: Integer;  { Attempt and response for InitializeWaitingModem }
+  Reply: String;  { Reply for InitializeWaitingModem }
+  Succeeded: Boolean;  { Succeeded from ModemReplyMatches }
 begin
   Succeeded := False;
   if Modem.Init <> '' then
@@ -548,11 +567,12 @@ begin
   InitializeWaitingModem := Succeeded;
 end;
 
+{ Return Succeeded after calling Com_Lower_DTR. }
 function resetmodem: Boolean;
 var
-  Attempt, Response: Integer;
-  Reply: String;
-  Succeeded: Boolean;
+  Attempt, Response: Integer;  { Attempt and response for resetmodem }
+  Reply: String;  { Reply for resetmodem }
+  Succeeded: Boolean;  { Succeeded from ModemReplyMatches }
 begin
   Succeeded := False;
   if dtrdrop in Modem.Flags then
@@ -579,10 +599,11 @@ begin
   resetmodem := Succeeded;
 end;
 
+{ Update Attempt and Response during TakePhoneOffHook. }
 procedure TakePhoneOffHook;
 var
-  Succeeded: Boolean;
-  Attempt, Response: Integer;
+  Succeeded: Boolean;  { Succeeded from ModemReplyMatches }
+  Attempt, Response: Integer;  { Attempt and response for TakePhoneOffHook }
 begin
   if Modem.OffHook <> '' then
   begin
@@ -600,13 +621,14 @@ begin
   end;
 end;
 
+{ Test whether Baud > 0. }
 function AnswerPhone(var Baud: LongInt; var Reliable: Boolean): Boolean;
 var
-  Attempt, RateIndex: Integer;
-  Key: Char;
-  Reply: String;
-  Reserved: Word;
-  Done, ReservedFlag: Boolean;
+  Attempt, RateIndex: Integer;  { Attempt and rate index for AnswerPhone }
+  Key: Char;  { Key for AnswerPhone }
+  Reply: String;  { Reply for AnswerPhone }
+  Reserved: Word;  { Reserved storage }
+  Done, ReservedFlag: Boolean;  { Done and reserved flag flag for AnswerPhone }
 begin
   Baud := 0;
   if Modem.Answer <> '' then
@@ -643,6 +665,7 @@ begin
   AnswerPhone := Baud > 0;
 end;
 
+{ Save waiting user using OpenFile. }
 procedure SaveWaitingUser;
 begin
   OpenFile(UserFile, 65, SizeOf(UserRec));
@@ -651,6 +674,7 @@ begin
   Close(UserFile);
 end;
 
+{ Load sysop and update CurrentUserNum. }
 procedure loadsysop;
 begin
   OpenFile(UserFile, 64, SizeOf(UserRec));
@@ -662,6 +686,7 @@ begin
   InitLanguage(ThisUser.language, True);
 end;
 
+{ Initialize session and update board. }
 procedure initsession;
 begin
   board := 0;
@@ -683,6 +708,7 @@ begin
   readuboard := -1;
 end;
 
+{ Initialize vars and update tshuttlelogon. }
 procedure initvars;
 begin
   initsession;
@@ -697,6 +723,7 @@ begin
   hxlogoff := False;
 end;
 
+{ Prepare modem and update NeedFossilIdent. }
 procedure PrepareModem;
 begin
   if not localioonly and FossilActive then
@@ -724,6 +751,7 @@ begin
   PhoneOffHook := False;
 end;
 
+{ Set phone off hook using LogWaitingStatus. }
 procedure SetPhoneOffHook;
 begin
   if not localioonly and FossilActive then
@@ -736,6 +764,7 @@ begin
   end;
 end;
 
+{ Update RemoteSession and WaitingCaption during ReceiveWaitingCall. }
 function ReceiveWaitingCall: Boolean;
 begin
   ReceiveWaitingCall := False;
@@ -755,10 +784,11 @@ begin
   end;
 end;
 
+{ Test whether Password = Config.SysOpPW. }
 function localpw: Boolean;
 var
-  Password: String[20];
-  Reserved: array[1..256] of Byte;
+  Password: String[20];  { Password for localpw }
+  Reserved: array[1..256] of Byte;  { Reserved storage }
 begin
   if Config.LocalSec or not localkeys then
   begin
@@ -770,14 +800,16 @@ begin
   else localpw := True;
 end;
 
+{ Check waiting events and update RedrawWaiting. }
 procedure CheckWaitingEvents;
 var
-  Index, ReturnCode: Integer;
-  Found: Boolean;
+  Index, ReturnCode: Integer;  { Index and return code for CheckWaitingEvents }
+  Found: Boolean;  { Found from checkeventtime }
 
+  { Run waiting event and update LastExec. }
   procedure RunWaitingEvent(EventIndex: Integer);
   var
-    Reserved: Integer;
+    Reserved: Integer;  { Reserved storage }
   begin
     if EventIndex > 0 then
       with EventList^[EventIndex] do LastExec := ltime;
@@ -830,12 +862,13 @@ begin
       end;
 end;
 
+{ Update SavedArea and SavedLastArea during MessageQuickAccess. }
 procedure MessageQuickAccess;
 var
-  SavedArea: Integer;
-  SavedLastArea: Word;
-  Key: Char;
-  PauseAfter: Boolean;
+  SavedArea: Integer;  { Saved area for MessageQuickAccess }
+  SavedLastArea: Word;  { Saved last area for MessageQuickAccess }
+  Key: Char;  { Key for MessageQuickAccess }
+  PauseAfter: Boolean;  { Pause after flag for MessageQuickAccess }
 begin
   SavedArea := board;
   SavedLastArea := ThisUser.LastMsg;
@@ -888,11 +921,12 @@ begin
   COMMON.newcomptables;
 end;
 
+{ Update useron and SavedArea during FileQuickAccess. }
 procedure FileQuickAccess;
 var
-  SavedArea, SavedLastArea: Integer;
-  Key: Char;
-  PauseAfter: Boolean;
+  SavedArea, SavedLastArea: Integer;  { Saved area and saved last area for FileQuickAccess }
+  Key: Char;  { Key for FileQuickAccess }
+  PauseAfter: Boolean;  { Pause after flag for FileQuickAccess }
 begin
   useron := False;
   SavedArea := CurrentFileAreaNum;
@@ -956,9 +990,10 @@ begin
   COMMON.newcomptables;
 end;
 
+{ Update LastConnection and ScreenBlanked during wfcmenus. }
 procedure wfcmenus;
 var
-  Connected: Boolean;
+  Connected: Boolean;  { Connected flag for wfcmenus }
 begin
   LastConnection := ltime;
   ScreenBlanked := False;

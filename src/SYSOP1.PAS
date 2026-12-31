@@ -17,11 +17,12 @@ implementation
 uses
   LANGEDIT, Common, ProtList, Sysop21, Common3, DosFile, DefImprt;
 
+{ Export protocol and update FileName. }
 procedure ExportProtocol(Tag: Char);
 var
-  FileName: String[10];
-  F: Text;
-  Index: Integer;
+  FileName: String[10];  { File name for ExportProtocol }
+  F: Text;  { File opened using Config.DataPath }
+  Index: Integer;  { Index into ULCode }
 begin
   nl;
   FileName := 'EXPORT';
@@ -62,11 +63,12 @@ begin
   end;
 end;
 
+{ Import protocol using *.PDF. }
 procedure ImportProtocol(Tag: Char);
 var
-  Selection, FileName: String[10];
-  Done: Boolean;
-  Index, Count: Integer;
+  Selection, FileName: String[10];  { Selection and file name for ImportProtocol }
+  Done: Boolean;  { Signals completion of the loop }
+  Index, Count: Integer;  { Index and count for ImportProtocol }
 begin
   sysophead('Protocol Definition Files (*.PDF) available:');
   dosdir(Config.DataPath, '*.PDF', False);
@@ -95,9 +97,10 @@ begin
     else pausemsg('Definition file does not exist.');
 end;
 
+{ Call lprompt and onek from TransferProtocolDefinition. }
 procedure TransferProtocolDefinition(Tag: Char);
 var
-  Key: Char;
+  Key: Char;  { Key for TransferProtocolDefinition }
 begin
   sprint('`07Protocol Definition Files (*.PDF) contain information for default protocol');
   sprint('setups.  You can use one of these .PDF files to import pre-configured');
@@ -110,12 +113,13 @@ begin
   else if Key = 'I' then ImportProtocol(Tag);
 end;
 
+{ Edit protocol and update ProtoText. }
 procedure EditProtocol(Tag: Char);
 var
-  Key, Adjacent: Char;
-  Index: Integer;
-  ErrorLevel: Byte;
-  ProtoText: String[50];
+  Key, Adjacent: Char;  { Key and adjacent for EditProtocol }
+  Index: Integer;  { Index into ULCode }
+  ErrorLevel: Byte;  { Error level from value }
+  ProtoText: String[50];  { Proto text for EditProtocol }
 begin
   repeat
     LoadProtocol(Tag);
@@ -247,11 +251,13 @@ begin
   until HangUp or (Key = 'Q');
 end;
 
+{ Update Key and Tag during exproedit. }
 procedure exproedit;
 var
-  Key, Tag, Destination, Reserved: Char;
-  Index: Integer;
+  Key, Tag, Destination, Reserved: Char;  { Key, tag, destination and reserved for exproedit }
+  Index: Integer;  { Index for exproedit }
 
+  { Call aonoff for exproedit. }
   function ProtocolFlags: String;
   begin
     ProtocolFlags := aonoff(Protocol.Active, '@', '-') +

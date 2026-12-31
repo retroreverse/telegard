@@ -57,11 +57,12 @@ implementation
 uses
   CRC32, Common3, FileUtil, Fossil;
 
+{ Find area index using MAREAS.IDX and FAREAS.IDX. }
 function FindAreaIdx(Name: String; MessageArea, ReturnPosition: Boolean): LongInt;
 var
-  Low, Middle, High, Start: LongInt;
-  IndexFile: file of AreaIdxRec;
-  Entry: AreaIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for FindAreaIdx }
+  IndexFile: file of AreaIdxRec;  { File opened using Config.DataPath }
+  Entry: AreaIdxRec;  { Data read from IndexFile }
 begin
   Name := allcaps(Name);
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
@@ -106,11 +107,12 @@ begin
   {$I-}
 end;
 
+{ Add area index using MAREAS.IDX and FAREAS.IDX. }
 procedure AddAreaIdx(Name: String; MessageArea: Boolean; Area: LongInt);
 var
-  Position: LongInt;
-  IndexFile: file of AreaIdxRec;
-  Entry: AreaIdxRec;
+  Position: LongInt;  { Record position for IndexFile }
+  IndexFile: file of AreaIdxRec;  { File opened using Config.DataPath }
+  Entry: AreaIdxRec;  { Data written to IndexFile }
 begin
   if Name <> '' then
   begin
@@ -131,11 +133,12 @@ begin
   end;
 end;
 
+{ Delete area index using MAREAS.IDX and FAREAS.IDX. }
 procedure DeleteAreaIdx(Name: String; MessageArea: Boolean);
 var
-  Position: LongInt;
-  IndexFile: file of AreaIdxRec;
-  Entry: AreaIdxRec;
+  Position: LongInt;  { Record position for IndexFile }
+  IndexFile: file of AreaIdxRec;  { File opened using Config.DataPath }
+  Entry: AreaIdxRec;  { Data read from IndexFile }
 begin
   Position := FindAreaIdx(Name, MessageArea, True);
   if Position >= 0 then
@@ -154,10 +157,11 @@ begin
   end;
 end;
 
+{ Access MAREAS.IDX and FAREAS.IDX. }
 procedure ShiftAreaIdx(First, Delta: LongInt; MessageArea: Boolean);
 var
-  IndexFile: file of AreaIdxRec;
-  Entry: AreaIdxRec;
+  IndexFile: file of AreaIdxRec;  { File opened using Config.DataPath }
+  Entry: AreaIdxRec;  { Data read from IndexFile }
 begin
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
   else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
@@ -178,10 +182,11 @@ begin
   {$I-}
 end;
 
+{ Move area index using MAREAS.IDX and FAREAS.IDX. }
 procedure MoveAreaIdx(Destination, Source: LongInt; MessageArea: Boolean);
 var
-  IndexFile: file of AreaIdxRec;
-  Entry: AreaIdxRec;
+  IndexFile: file of AreaIdxRec;  { File opened using Config.DataPath }
+  Entry: AreaIdxRec;  { Data read from IndexFile }
 begin
   if MessageArea then Assign(IndexFile, Config.DataPath + 'MAREAS.IDX')
   else Assign(IndexFile, Config.DataPath + 'FAREAS.IDX');
@@ -214,11 +219,12 @@ begin
   {$I-}
 end;
 
+{ Find file index using FILES.IDX. }
 function FindFileIdx(Name: String; Flag: Boolean): LongInt;
 var
-  Low, Middle, High, Start: LongInt;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for FindFileIdx }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
 begin
   Name := allcaps(Name);
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
@@ -262,11 +268,12 @@ begin
   {$I-}
 end;
 
+{ Find file mask using FILES.IDX. }
 function FindFileMask(Mask: String): LongInt;
 var
-  Low, Middle, High, Start: LongInt;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for FindFileMask }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
 begin
   Mask := allcaps(stripext(Mask));
   Assign(IndexFile, Config.DataPath + 'FILES.IDX');
@@ -301,11 +308,12 @@ begin
   {$I-}
 end;
 
+{ Add file index using FILES.IDX. }
 procedure AddFileIdx(Name: String; Area: LongInt);
 var
-  Position: LongInt;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  Position: LongInt;  { Record position for IndexFile }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data written to IndexFile }
 begin
   if Name <> '' then
   begin
@@ -324,11 +332,12 @@ begin
   end;
 end;
 
+{ Delete file index using FILES.IDX. }
 procedure DeleteFileIdx(Name: String);
 var
-  Position: LongInt;
-  IndexFile: file of FileIdxRec;
-  Entry: FileIdxRec;
+  Position: LongInt;  { Record position for IndexFile }
+  IndexFile: file of FileIdxRec;  { File opened using Config.DataPath }
+  Entry: FileIdxRec;  { Data read from IndexFile }
 begin
   Position := FindFileIdx(Name, True);
   if Position >= 0 then
@@ -346,11 +355,12 @@ begin
   end;
 end;
 
+{ Find QWK area using QWK.IDX. }
 function FindQWKArea(AreaID: LongInt): LongInt;
 var
-  Low, Middle, High, Start: LongInt;
-  IndexFile: file of QWKIdxRec;
-  Entry: QWKIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for FindQWKArea }
+  IndexFile: file of QWKIdxRec;  { File opened using Config.DataPath }
+  Entry: QWKIdxRec;  { Data read from IndexFile }
 begin
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
   OpenFile(IndexFile, 64, SizeOf(QWKIdxRec));
@@ -388,11 +398,12 @@ begin
   {$I-}
 end;
 
+{ Access QWK.IDX. }
 function QWKAreaName(AreaID: LongInt): String;
 var
-  Low, Middle, High, Start: LongInt;
-  IndexFile: file of QWKIdxRec;
-  Entry: QWKIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for QWKAreaName }
+  IndexFile: file of QWKIdxRec;  { File opened using Config.DataPath }
+  Entry: QWKIdxRec;  { Data read from IndexFile }
 begin
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
   OpenFile(IndexFile, 64, SizeOf(QWKIdxRec));
@@ -430,11 +441,12 @@ begin
   {$I-}
 end;
 
+{ Add QWK index using QWK.IDX. }
 procedure AddQWKIdx(AreaID: LongInt; Name: String);
 var
-  Position: LongInt;
-  IndexFile: file of QWKIdxRec;
-  Entry: QWKIdxRec;
+  Position: LongInt;  { Record position for IndexFile }
+  IndexFile: file of QWKIdxRec;  { File opened using Config.DataPath }
+  Entry: QWKIdxRec;  { Data written to IndexFile }
 begin
   if Name <> '' then
   begin
@@ -454,10 +466,11 @@ begin
   end;
 end;
 
+{ Search user and update Start. }
 function searchuser(S: String; B: Boolean): LongInt; { $1671 }
 var
-  Low, Middle, High, Start: LongInt;
-  Entry: UserIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for searchuser }
+  Entry: UserIdxRec;  { Data read from UserNameIndex }
 begin
   S := allcaps(S);
   OpenFile(UserNameIndex, 64, SizeOf(UserIdxRec));
@@ -500,10 +513,11 @@ begin
   {$I-}
 end;
 
+{ Find user ID and update Start. }
 function FindUserID(UserID: LongInt; ReturnPosition: Boolean): LongInt;
 var
-  Low, Middle, High, Start: LongInt;
-  Entry: IDIdxRec;
+  Low, Middle, High, Start: LongInt;  { Low, middle, high and start for FindUserID }
+  Entry: IDIdxRec;  { Data read from UserIDIndex }
 begin
   OpenFile(UserIDIndex, 64, SizeOf(IDIdxRec));
   {$I+}
@@ -545,20 +559,22 @@ begin
   {$I-}
 end;
 
+{ Return Value. }
 function BytePower(Base, Exponent: Byte): LongInt;
 var
   I: Integer;
-  Value: LongInt;
+  Value: LongInt;  { Value for BytePower }
 begin
   Value := 1;
   for I := 1 to Exponent do Value := Base * Value;
   BytePower := Value;
 end;
 
+{ Convert hexadecimal text to a number. }
 function HexValue(S: String): LongInt;
 var
   I: Integer;
-  Value: LongInt;
+  Value: LongInt;  { Value for HexValue }
 begin
   Value := 0;
   for I := Length(S) downto 1 do
@@ -566,28 +582,31 @@ begin
   HexValue := Value;
 end;
 
+{ Access IEMSI.DAT. }
 procedure DoIEMSI(var Name, Reply: String; var Position: LongInt; CheckIEMSI: Boolean);
 var
-  Received, Password: String;
-  Attempts: Byte;
-  ReservedTimer: array[1..5] of Byte;
-  AttemptStart, StartTime: LongInt;
-  ClientPacket, Packet: array[1..2048] of Char;
-  Field: String[70];
-  EscapedByte: String[2];
-  SessionFile: File;
-  LengthText, Checksum: String;
-  PayloadLength, FieldPosition, PacketPosition, EscapePosition, ClientLength, PacketLength: Word;
+  Received, Password: String;  { Received and password for DoIEMSI }
+  Attempts: Byte;  { Attempts for DoIEMSI }
+  ReservedTimer: array[1..5] of Byte;  { Reserved storage }
+  AttemptStart, StartTime: LongInt;  { Attempt start and start time for DoIEMSI }
+  ClientPacket, Packet: array[1..2048] of Char;  { Client packet and packet table for DoIEMSI }
+  Field: String[70];  { Field for DoIEMSI }
+  EscapedByte: String[2];  { Escaped byte for DoIEMSI }
+  SessionFile: File;  { File opened using ConfigDir }
+  LengthText, Checksum: String;  { Length text and checksum for DoIEMSI }
+  PayloadLength, FieldPosition, PacketPosition, EscapePosition, ClientLength, PacketLength: Word;  { Payload length through packet length for DoIEMSI }
 
+  { Return the result of hexlong. }
   function PacketCRC(var Buffer; Count: Word): String;
   var
-    CRC: LongInt;
+    CRC: LongInt;  { CRC from UpdateCRC32 }
   begin
     CRC := -1;
     CRC := UpdateCRC32(CRC, Buffer, Count);
     PacketCRC := hexlong(CRC);
   end;
 
+  { Append packet. }
   procedure AppendPacket(S: String);
   var
     I: Integer;
@@ -599,6 +618,7 @@ var
     end;
   end;
 
+  { Insert packet. }
   procedure InsertPacket(At: Word; S: String);
   var
     I: Integer;
@@ -836,14 +856,15 @@ begin
   end;
 end;
 
+{ Locate a matching account. }
 function finduser(var Name: String): LongInt;
 var
   I: Word;
-  Choice: Char;
-  Entry: UserIdxRec;
-  Query: String[36];
-  Reserved: LongInt;
-  Number: LongInt;
+  Choice: Char;  { Selected option }
+  Entry: UserIdxRec;  { Data read from UserNameIndex }
+  Query: String[36];  { Query from allcaps }
+  Reserved: LongInt;  { Reserved storage }
+  Number: LongInt;  { Number from searchuser }
 begin
   Name := trim(Name);
   Query := allcaps(Name);
@@ -889,10 +910,11 @@ begin
   end;
 end;
 
+{ Delete user index and update Position. }
 procedure DeleteUserIdx(Name: String);
 var
-  Position: LongInt;
-  Entry: UserIdxRec;
+  Position: LongInt;  { Record position for UserNameIndex }
+  Entry: UserIdxRec;  { Data read from UserNameIndex }
 begin
   Position := searchuser(Name, True);
   if Position >= 0 then
@@ -909,10 +931,11 @@ begin
   end;
 end;
 
+{ Delete user ID and update Position. }
 procedure DeleteUserID(UserID: LongInt);
 var
-  Position: LongInt;
-  Entry: IDIdxRec;
+  Position: LongInt;  { Record position for UserIDIndex }
+  Entry: IDIdxRec;  { Data read from UserIDIndex }
 begin
   Position := FindUserID(UserID, True);
   if Position >= 0 then
@@ -929,10 +952,11 @@ begin
   end;
 end;
 
+{ Add user index and update Name. }
 procedure AddUserIdx(Name: String; UserNum: LongInt);
 var
-  Position: LongInt;
-  Entry: UserIdxRec;
+  Position: LongInt;  { Record position for UserNameIndex }
+  Entry: UserIdxRec;  { Data written to UserNameIndex }
 begin
   if Name <> '' then
   begin
@@ -951,10 +975,11 @@ begin
   end;
 end;
 
+{ Add user ID and update Position. }
 procedure AddUserID(UserID, UserNum: LongInt);
 var
-  Position: LongInt;
-  Entry: IDIdxRec;
+  Position: LongInt;  { Record position for UserIDIndex }
+  Entry: IDIdxRec;  { Data written to UserIDIndex }
 begin
   Position := FindUserID(UserID, True);
   OpenFile(UserIDIndex, 66, SizeOf(IDIdxRec));
@@ -969,10 +994,11 @@ begin
   {$I-}
 end;
 
+{ Update NextID and UserID during NextUserID. }
 procedure NextUserID(var UserID: LongInt);
 var
-  I, NextID: LongInt;
-  Entry: IDIdxRec;
+  I, NextID: LongInt;  { I and next ID for NextUserID }
+  Entry: IDIdxRec;  { Data read from UserIDIndex }
 begin
   I := 0;
   NextID := -1;
@@ -997,11 +1023,12 @@ begin
   UserID := NextID;
 end;
 
+{ Access QWK.IDX. }
 procedure NextQWKNumber(var Number: LongInt);
 var
-  MaxNumber: LongInt;
-  IndexFile: file of QWKIdxRec;
-  Entry: QWKIdxRec;
+  MaxNumber: LongInt;  { Maximum number for NextQWKNumber }
+  IndexFile: file of QWKIdxRec;  { File opened using Config.DataPath }
+  Entry: QWKIdxRec;  { Data read from IndexFile }
 begin
   MaxNumber := 0;
   Assign(IndexFile, Config.DataPath + 'QWK.IDX');
@@ -1024,13 +1051,15 @@ begin
   Number := MaxNumber;
 end;
 
+{ Return Received after calling OpenFile. }
 function checknodemsg(Node: LongInt): Boolean;
 var
-  NodeReceiptFile: file of ShortMsgRec;
-  Receipt: ShortMsgRec;
-  Reserved: LongInt;
-  Recycle, Received: Boolean;
+  NodeReceiptFile: file of ShortMsgRec;  { File opened using Config.DataPath }
+  Receipt: ShortMsgRec;  { Data read from NodeReceiptFile }
+  Reserved: LongInt;  { Reserved storage }
+  Recycle, Received: Boolean;  { Recycle and received flag for checknodemsg }
 
+  { Show receipt and update Received. }
   procedure ShowReceipt(Prompt: Word);
   begin
     sprint(LangStr(Prompt) + Receipt.Msg);
@@ -1078,12 +1107,13 @@ begin
   checknodemsg := Received;
 end;
 
+{ Update Receipt.Msg and Receipt.MsgID during ssmnode. }
 procedure ssmnode(Node, UserId: LongInt; Mode: Byte; Msg: astr);
 var
-  NodeReceiptFile: file of ShortMsgRec;
-  Receipt: ShortMsgRec;
-  OnlineNode: NodesRec;
-  Number: Integer;
+  NodeReceiptFile: file of ShortMsgRec;  { File opened using Config.DataPath }
+  Receipt: ShortMsgRec;  { Data written to NodeReceiptFile }
+  OnlineNode: NodesRec;  { Data read from NodeFile }
+  Number: Integer;  { Number from FilePos }
 begin
   if Config.MultiNode then
   begin
@@ -1124,11 +1154,12 @@ begin
   end;
 end;
 
+{ Update Node and Receipt.UserID during ssm. }
 procedure ssm(UserID: LongInt; S: astr);
 var
-  Receipt: ShortMsgRec;
-  Reserved: Word;
-  Node: Integer;
+  Receipt: ShortMsgRec;  { Data written to ShortMsgFile }
+  Reserved: Word;  { Reserved storage }
+  Node: Integer;  { Node from onnode }
 begin
   if NodeNumber > 0 then Node := onnode(UserID)
   else Node := 0;
@@ -1147,11 +1178,12 @@ begin
   end;
 end;
 
+{ Update Shown and Receipt.UserID during rsm. }
 procedure rsm(Show: Boolean);
 var
-  Receipt: ShortMsgRec;
-  Index: Integer;
-  Shown: Boolean;
+  Receipt: ShortMsgRec;  { Data read from ShortMsgFile }
+  Index: Integer;  { Record position for ShortMsgFile }
+  Shown: Boolean;  { Shown flag for rsm }
 begin
   Shown := False;
   OpenFile(ShortMsgFile, 66, SizeOf(ShortMsgRec));
@@ -1179,10 +1211,11 @@ begin
   {$I-}
 end;
 
+{ Send msguser and update UserNum. }
 procedure sendmsguser(First, Second: String);
 var
-  UserNum: LongInt;
-  User: UserRec;
+  UserNum: LongInt;  { Record position for UserFile }
+  User: UserRec;  { Data read from UserFile }
 begin
   UserNum := searchuser(First, False);
   if UserNum >= 0 then
@@ -1197,11 +1230,12 @@ begin
   end;
 end;
 
+{ Encode the difference for storage. }
 function PackDelta(A, B, C, D, E, F, G: LongInt): String;
 var
-  Data: String;
+  Data: String;  { Data for PackDelta }
   I: Integer;
-  Value: ^LongInt;
+  Value: ^LongInt;  { Pointer to value storage }
 begin
   for I := 1 to 7 do
   begin
@@ -1221,10 +1255,11 @@ begin
   PackDelta := Data;
 end;
 
+{ Apply delta and update Value. }
 procedure ApplyDelta(Delta: String; var User: UserRec);
 var
   I: Integer;
-  Value: ^LongInt;
+  Value: ^LongInt;  { Pointer to value storage }
 begin
   for I := 1 to 7 do
   begin
@@ -1251,11 +1286,12 @@ begin
   end;
 end;
 
+{ Update Node and Number during AdjustUser. }
 procedure AdjustUser(UserID: LongInt; Delta: String);
 var
-  Node: Integer;
-  Number: LongInt;
-  User: UserRec;
+  Node: Integer;  { Node from onnode }
+  Number: LongInt;  { Record position for UserFile }
+  User: UserRec;  { Data read from UserFile }
 begin
   if UserID = ThisUser.UserID then ApplyDelta(Delta, ThisUser)
   else

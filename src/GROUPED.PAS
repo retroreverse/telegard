@@ -14,9 +14,10 @@ implementation
 uses ARCEDIT, SYSOP21;
 
 
+{ Update cmd and abort during groupedit. }
 procedure groupedit;
 var
-  cmd, c1, c2: Char;
+  cmd, c1, c2: Char;  { Command, c1 and c2 for groupedit }
   s: String[40];
 begin
   OpenFile(GroupFile, 64, SizeOf(confrec));

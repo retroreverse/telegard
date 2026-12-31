@@ -9,7 +9,7 @@ interface
 uses Common;
 
 var
-  CurrentFileScan: FBScanRec;
+  CurrentFileScan: FBScanRec;  { Working FBScanRec record }
 
 function align(S: String): String;
 procedure gfn(var Filter: String; Prompt: String);
@@ -62,6 +62,7 @@ implementation
 uses
   SQUISH, Common3, Logon2, ArcView, Dos, TimeJunk;
 
+{ Remove the filename extension. }
 function stripext(S: astr): astr;
 begin
   while Pos('\', S) > 0 do Delete(S, 1, Pos('\', S));
@@ -69,10 +70,11 @@ begin
   stripext := S;
 end;
 
+{ Update Line and Entry.Description during fileinfo. }
 procedure fileinfo(var Entry: FBRec; var Description: FileDescription; Editing: Boolean);
 var
   I: Integer;
-  Line: String;
+  Line: String;  { Line for fileinfo }
 begin
   for I := 1 to 5 do Description[I].FileName := '';
   clearparams;
@@ -100,9 +102,10 @@ begin
   nl;
 end;
 
+{ Update Written and Info.Desc_Length during NormalizeDescription. }
 procedure NormalizeDescription(var Info: TestInfoRec; JoinLines: Boolean);
 var
-  I, Written: Integer;
+  I, Written: Integer;  { I and written for NormalizeDescription }
 begin
   Written := 0;
   for I := 1 to Info.Desc_Length do
@@ -128,9 +131,10 @@ begin
   Info.Desc_Length := Written;
 end;
 
+{ Update Columns during FitsDescriptionLines. }
 function FitsDescriptionLines(Info: TestInfoRec): Boolean;
 var
-  I, J, Columns: Integer;
+  I, J, Columns: Integer;  { I, j and columns for FitsDescriptionLines }
 begin
   Columns := 0;
   for I := 1 to Info.Desc_Length do
@@ -150,10 +154,11 @@ begin
   FitsDescriptionLines := (Columns <= 45) and True;
 end;
 
+{ Extract the next line of the file description. }
 function NextDescriptionLine(var Info: TestInfoRec; KeepLines: Boolean; var Index: Integer): String;
 var
-  Line: String;
-  Split: Byte;
+  Line: String;  { Line for NextDescriptionLine }
+  Split: Byte;  { Index into Line }
 begin
   Line := '';
   repeat
@@ -185,12 +190,13 @@ begin
   NextDescriptionLine := Line;
 end;
 
+{ Import description and update KeepLines. }
 procedure ImportDescription(Info: TestInfoRec; var Entry: FBRec; var Desc: FileDescription);
 var
   I, J: Integer;
-  Line: String;
-  Index: Integer;
-  KeepLines: Boolean;
+  Line: String;  { Line from NextDescriptionLine }
+  Index: Integer;  { Index for ImportDescription }
+  KeepLines: Boolean;  { Keep lines from FitsDescriptionLines }
 begin
   if (Info.Desc_FileName = '') and (Info.Exit_Level = 0) then Exit;
   for I := 1 to 5 do
@@ -226,10 +232,11 @@ begin
 end;
 
 {$I+}
+{ Read diz using FILE_ID.DIZ. }
 procedure ReadDiz(Path: String; var Entry: FBRec; var Desc: FileDescription);
 var
-  Info: TestInfoRec;
-  Input: File;
+  Info: TestInfoRec;  { Working TestInfoRec record }
+  Input: File;  { File opened using Path }
 begin
   Assign(Input, Path);
   OpenFile(Input, 64, 1);
@@ -242,6 +249,7 @@ end;
 
 
 {$I+}
+{ Load file scan and update CurrentFileScan.FileScan. }
 procedure LoadFileScan;
 begin
   OpenFile(FileScanFile, 66, SizeOf(FBScanRec));
@@ -258,6 +266,7 @@ begin
   Close(FileScanFile);
 end;
 
+{ Save fscan using OpenFile. }
 procedure savefscan;
 begin
   OpenFile(FileScanFile, 65, SizeOf(FBScanRec));
@@ -266,9 +275,10 @@ begin
   Close(FileScanFile);
 end;
 
+{ Count files and update FileAreaCount. }
 procedure countfiles;
 var
-  Entry: FBRec;
+  Entry: FBRec;  { Data read from FileBase }
 begin
   FileAreaCount := 0;
   FileAreaBytes := 0;
@@ -283,6 +293,7 @@ begin
 end;
 
 {$I-}
+{ Evaluate fbpath using CurrentFileArea and filepath. }
 function fbpath: String;
 begin
   if CurrentFileArea.filepath = '' then fbpath := Config.FilePath
@@ -290,6 +301,7 @@ begin
 end;
 
 {$I+}
+{ Update readuboard during fiscan. }
 procedure fiscan(Area: Integer);
 begin
   if CurrentFileAreaNum <> Area then loadfileboard(Area);
@@ -314,11 +326,12 @@ end;
 
 
 {$I+}
+{ Load fdesc and update Link. }
 procedure loadfdesc(var Entry: FBRec; var Description: FileDescription);
 var
-  DiskEntry: FileExtData;
+  DiskEntry: FileExtData;  { Data read from FileExtFile }
   I: Integer;
-  Link: LongInt;
+  Link: LongInt;  { Record position for FileExtFile }
 begin
   for I := 1 to 5 do
   begin
@@ -350,11 +363,12 @@ begin
   end;
 end;
 
+{ Save fdesc and update Link. }
 procedure savefdesc(var Entry: FBRec; var Desc: FileDescription);
 var
-  DiskEntry: FileExtData;
+  DiskEntry: FileExtData;  { Data read from FileExtFile }
   I: Integer;
-  Link: LongInt;
+  Link: LongInt;  { Record position for FileExtFile }
 begin
   OpenFile(FileExtFile, 66, SizeOf(DiskEntry));
   for I := 1 to 5 do
@@ -403,11 +417,12 @@ begin
 end;
 
 
+{ Call OpenFile and loadfdesc from deleteff. }
 procedure deleteff(Area: Integer);
 var
-  Count, I: Integer;
-  Entry: FBRec;
-  Desc: FileDescription;
+  Count, I: Integer;  { Count and i for deleteff }
+  Entry: FBRec;  { Data read from FileBase }
+  Desc: FileDescription;  { Description for deleteff }
 begin
   OpenFile(FileBase, 66, SizeOf(FBRec));
   Count := FileSize(FileBase);
@@ -434,12 +449,14 @@ end;
 {$I-}
 
 
+{ Update Dot and Base during align. }
 function align(S: String): String;
 var
-  Base: String[8];
-  Extension: String[3];
-  Dot: Integer;
+  Base: String[8];  { Base for align }
+  Extension: String[3];  { File name suffix }
+  Dot: Integer;  { Dot for align }
 
+  { Expand mask and update Part. }
   procedure ExpandMask(var Part: String; Width: Integer);
   var
     I: Integer;
@@ -478,6 +495,7 @@ begin
   align := Base + '.' + Extension;
 end;
 
+{ Update Filter and NodelistInputHelp during gfn. }
 procedure gfn(var Filter: String; Prompt: String);
 begin
   if Prompt <> '' then lprint(Prompt);
@@ -491,6 +509,7 @@ begin
   Filter := align(Filter);
 end;
 
+{ Return Path. }
 function bslash(TrailingSlash: Boolean; Path: String): String;
 begin
   while Path[Length(Path)] = '\' do Path := Copy(Path, 1, Length(Path) - 1);
@@ -498,10 +517,11 @@ begin
   bslash := Path;
 end;
 
+{ Return Matches. }
 function fit(Name, Mask: astr): Boolean;
 var
   I: Integer;
-  Matches: Boolean;
+  Matches: Boolean;  { Matches flag for fit }
 begin
   Matches := True;
   I := 1;
@@ -514,12 +534,14 @@ begin
   fit := Matches;
 end;
 
+{ Check IsGifSpecLine for the caller. }
 function IsGifSpecLine(S: String): Boolean;
 begin
   IsGifSpecLine := (Copy(S, 1, 9) = '(GifSpec=') and (Pos('x', S) <> 0) and
     (Pos('c,', S) <> 0) and (Pos(')', S) <> 0);
 end;
 
+{ Update Name during istextext. }
 function istextext(Name: String): Boolean;
 begin
   Name := align(stripname(sqoutsp(Name)));
@@ -528,6 +550,7 @@ begin
     (Name = 'RIP') or (Name = 'MSG');
 end;
 
+{ Update Name during isgifext. }
 function isgifext(Name: String): Boolean;
 begin
   Name := align(stripname(sqoutsp(Name)));
@@ -537,13 +560,15 @@ end;
 
 {$I+}
 
+{ Read jpeg info and update Width. }
 procedure ReadJpegInfo(Name: astr; var Width, Height, Colors: Word; var Kind: astr);
 var
-  SegmentLength, Marker: Word;
-  Sample: Byte;
-  Header: String[20];
-  ImageFile: File;
+  SegmentLength, Marker: Word;  { Segment length and marker for ReadJpegInfo }
+  Sample: Byte;  { Data read from ImageFile }
+  Header: String[20];  { Data read from ImageFile }
+  ImageFile: File;  { File opened using Name }
 
+  { Call BlockRead for ReadJpegInfo. }
   procedure SkipBytes(Count: LongInt);
   begin
     while (Count > 0) and (not Eof(ImageFile)) do
@@ -601,12 +626,13 @@ begin
   Close(ImageFile);
 end;
 
+{ Read bmp info and update Width. }
 procedure ReadBmpInfo(Name: astr; var Width, Height, Colors: Word; var Kind: astr);
 var
-  Reserved: Word;
-  Value: LongInt;
-  Header: String[21];
-  ImageFile: File;
+  Reserved: Word;  { Reserved storage }
+  Value: LongInt;  { Data read from ImageFile }
+  Header: String[21];  { Data read from ImageFile }
+  ImageFile: File;  { File opened using Name }
 begin
   Width := 0;
   Height := 0;
@@ -636,11 +662,12 @@ begin
   Close(ImageFile);
 end;
 
+{ Read gif info and update Width. }
 procedure ReadGifInfo(Name: astr; var Width, Height, Colors: Word; var Kind: astr);
 var
-  Reserved: Word;
-  Flags: Byte;
-  ImageFile: File;
+  Reserved: Word;  { Reserved storage }
+  Flags: Byte;  { Data read from ImageFile }
+  ImageFile: File;  { File opened using Name }
 begin
   Width := 0;
   Height := 0;
@@ -664,9 +691,10 @@ begin
 end;
 
 {$I-}
+{ Retrieve gifspecs and update Extension. }
 procedure getgifspecs(Name: astr; var Width, Height, Colors: Word; var Kind: astr);
 var
-  Extension: String;
+  Extension: String;  { Extension from align }
 begin
   Extension := align(stripname(sqoutsp(Name)));
   Extension := allcaps(Copy(Extension, Length(Extension) - 2, 3));
@@ -675,10 +703,11 @@ begin
   else if Extension = 'JPG' then ReadJpegInfo(Name, Width, Height, Colors, Kind);
 end;
 
+{ Add gifdesc and update Spec. }
 procedure addgifdesc(Spec: String; var Entry: FBRec; var Desc: FileDescription);
 var
-  I, Reserved: Integer;
-  Line: String;
+  I, Reserved: Integer;  { I and reserved for addgifdesc }
+  Line: String;  { Line for addgifdesc }
 begin
   for I := 1 to 5 do Desc[I].FileName := '';
   if Config.GifSpecType = 1 then
@@ -723,13 +752,14 @@ begin
   end;
 end;
 
+{ Check testinfo using TESTINFO.DAT. }
 procedure checktestinfo(var Entry: FBRec; var Description: FileDescription; var Passed: Boolean);
 var
-  InfoFile: file of TestInfoRec;
-  Info: TestInfoRec;
-  Index: Integer;
-  DosStamp: Dos.DateTime;
-  Stamp: DateTimeRec;
+  InfoFile: file of TestInfoRec;  { File opened using Config.TestPath }
+  Info: TestInfoRec;  { Data read from InfoFile }
+  Index: Integer;  { Record position for InfoFile }
+  DosStamp: Dos.DateTime;  { DOS stamp for checktestinfo }
+  Stamp: DateTimeRec;  { Working DateTimeRec record }
 begin
   if Config.UseTestInfo then
   begin
@@ -768,10 +798,11 @@ begin
 end;
 
 
+{ Retrieve diz using DESC.SDI and FILE_ID.DIZ. }
 procedure getdiz(Path: String; var Entry: FBRec; var Description: FileDescription;
   Flag: Boolean; var Changed: Boolean);
 var
-  FileName: String;
+  FileName: String;  { File name from sqoutsp }
 begin
   FileName := sqoutsp(Path + Entry.FileName);
   Changed := False;
@@ -793,9 +824,10 @@ begin
   end;
 end;
 
+{ Return Points. }
 function filepoints(Size: LongInt; Rate: Word): Word;
 var
-  Points: LongInt;
+  Points: LongInt;  { Points for filepoints }
 begin
   if (Config.DLCheckType = 2) and (Config.ULFPKByte > 0) then
   begin
@@ -808,9 +840,10 @@ begin
   filepoints := Points;
 end;
 
+{ Initialize description. }
 procedure initdesc(var Entry: FBRec; var Description: FileDescription);
 var
-  Index: Integer;
+  Index: Integer;  { Index into Description }
 begin
   for Index := 1 to 5 do Description[Index].FileName := Entry.FileName;
   for Index := 25 downto 1 do

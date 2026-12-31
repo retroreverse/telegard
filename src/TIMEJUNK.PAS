@@ -19,7 +19,7 @@ uses
 type
   datetimerec=    { date/time storage }
   record
-     year, month, day, hour, min, sec, sec100, dow : word;
+     year, month, day, hour, min, sec, sec100, dow : word;  { +0x00 Year through dow in TIMEJUNK }
   end;
 
   dfmtrec = array[0..2] of byte;
@@ -62,6 +62,7 @@ implementation
 
 {*---------------------------------------------------------------------------*}
 
+{ Evaluate ndatefmt for TIMEJUNK. }
 function ndatefmt(tt:byte):string;
 BEGIN
 {$IFDEF DATE}
@@ -79,8 +80,9 @@ case tt of
 {$ENDIF}
 END;
 
+{ Evaluate str2fmt using copy and dfmt. }
 Function str2fmt(s:string;tt:byte):string;
-var df:dfmtrec;
+var df:dfmtrec;  { Working dfmtrec record }
 BEGIN
 if s <> '' then
    begin
@@ -99,8 +101,9 @@ else
    str2fmt:=s;
 END;
 
+{ Evaluate fmt2str using copy and dfmt. }
 Function fmt2str(s:string;tt:byte):string;
-var df:dfmtrec;
+var df:dfmtrec;  { Working dfmtrec record }
 BEGIN
 if s <> '' then
    begin
@@ -120,6 +123,7 @@ if s <> '' then
 else fmt2str:=s;
 END;
 
+{ Format a Unix timestamp. }
 Function unix2fmt(l:longint;tt:byte):string;
 BEGIN
 {$IFDEF DATE}
@@ -129,8 +133,9 @@ unix2fmt:=str2fmt(strftimel('%m/%d/%y',l),tt);
 {$ENDIF}
 END;
 
+{ Update dow during dayofweek. }
 function dayofweek(day,mth,year:longint):byte;
-VAR n1,n2,dow : longint;
+VAR n1,n2,dow : longint;  { N1, n2 and dow for dayofweek }
 BEGIN
 if mth < 3 then
    begin
@@ -147,6 +152,7 @@ if dow < 0 then
 else dayofweek := dow;
 END;
 
+{ Convert calendar fields to Unix time. }
 function dt2unix(dt:datetimerec):longint;
 var x:longint;
 begin
@@ -179,6 +185,7 @@ end;
 **  Convert Unix-style time to date/time structure.
 *}
 
+{ Split a Unix timestamp into calendar fields. }
 procedure unix2dt(t:longint; var dt:datetimerec);
 begin
 fillchar(dt,sizeof(datetimerec),0);
@@ -216,13 +223,14 @@ end;
 **  Obtain current date and time in date/time structure.
 *}
 
+{ Retrieve datetime and update dt.year. }
 procedure getdatetime(var dt:datetimerec);
 {$IFDEF OS2}
-var year,month,day,dow,
-    hour,min,sec,sec100:longint;
+var year,month,day,dow,  { Year, month, day and dow for getdatetime }
+    hour,min,sec,sec100:longint;  { Hour, minimum, seconds and sec100 for getdatetime }
 {$ELSE}
-var year,month,day,dow,
-    hour,min,sec,sec100:word;
+var year,month,day,dow,  { Year, month, day and dow for getdatetime }
+    hour,min,sec,sec100:word;  { Hour, minimum, seconds and sec100 for getdatetime }
 {$ENDIF}
 begin
 getdate(year,month,day,dow);
@@ -244,15 +252,17 @@ end;
 **  January 1, 1970).
 *}
 
+{ Return the result of dt2unix. }
 function ltime:longint;
-var dt:datetimerec;
+var dt:datetimerec;  { Working datetimerec record }
 begin
   getdatetime(dt);
   ltime:=dt2unix(dt);
 end;
 
+{ Return the result of dt2unix. }
 function rtime:longint;
-var dt:datetimerec;
+var dt:datetimerec;  { Working datetimerec record }
 begin
   getdatetime(dt);
   dt.hour:=0;
@@ -283,11 +293,13 @@ end;
 **  All other characters written to output string unchanged.
 *}
 
+{ Update value during strftime. }
 function strftime(fmt:string; dt:datetimerec):string;
 var s:string;
-    i,value:integer;
+    i,value:integer;  { I and value for strftime }
     c:char;
 
+  { Format an integer as text. }
   function itos(number,pad:integer):string;
   var s:string;
   begin
@@ -344,13 +356,15 @@ end;
 **  (above).
 *}
 
+{ Expand date and time formatting codes. }
 function strftimel(fmt:string; l:longint):string;
-var dt:datetimerec;
+var dt:datetimerec;  { Working datetimerec record }
 begin
 unix2dt(l,dt);
 strftimel:=strftime(fmt,dt);
 end;
 
+{ Update dt.month during incmonth. }
 procedure incmonth(var dt:datetimerec);
 begin
 if dt.month = 12 then
@@ -362,6 +376,7 @@ else
    inc(dt.month,1);
 end;
 
+{ Update dt.day during incday. }
 procedure incday(var dt:datetimerec);
 begin
 dtable[2]:=28;
@@ -374,11 +389,13 @@ else
    inc(dt.day,1);
 end;
 
+{ Evaluate runix for TIMEJUNK. }
 function runix(l:longint):longint;
 begin
 runix := l - (l MOD 86400);
 end;
 
+{ Return the result of strftimel. }
 function stime:string;
 begin
 {$IFDEF DATE}
@@ -388,11 +405,13 @@ stime:=strftimel('%m/%d/%y',ltime);
 {$ENDIF}
 end;
 
+{ Return the result of strftimel. }
 function ctime(l:longint):string;
 begin
 ctime:=strftimel('%h:%n:%s',l);
 end;
 
+{ Return the result of strftimel. }
 function etime(l:longint):string;
 begin
 etime:=strftimel('%a %d %b %Y  %I:%n%p',l);

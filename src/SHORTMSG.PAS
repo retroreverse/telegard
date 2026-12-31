@@ -18,9 +18,10 @@ implementation
 uses MISCX, LOGON2;
 
 
+{ Test whether n.statusid = 3. }
 function NodeOnline(Node: Integer): Boolean;
 var
-  n: NodesRec;
+  n: NodesRec;  { Data read from NodeFile }
 begin
   OpenFile(NodeFile, 64, SizeOf(NodesRec));
   if Node <= FileSize(NodeFile) then
@@ -34,9 +35,10 @@ begin
   Close(NodeFile);
 end;
 
+{ List nodes using OpenFile. }
 procedure ListNodes;
 var
-  n: NodesRec;
+  n: NodesRec;  { Data read from NodeFile }
   i: Integer;
 begin
   OpenFile(NodeFile, 64, SizeOf(NodesRec));
@@ -74,15 +76,17 @@ begin
   nl;
 end;
 
+{ Call lprintn and ListNodes from WhosOnline. }
 procedure WhosOnline;
 begin
   lprintn(1915);
   ListNodes;
 end;
 
+{ Send node message and update NodeStr. }
 procedure SendNodeMsg(NodeStr, Msg: String);
 var
-  ok: Boolean;
+  ok: Boolean;  { Result of pynq }
 begin
   if Config.multinode then
   begin

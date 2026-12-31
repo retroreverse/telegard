@@ -9,38 +9,38 @@ uses Common, TimeJunk;
 
 var
   mheader: PMsgHdrRec; { current message header }
-  msgptr: Pointer;
-  SquishDataFile, SquishIndexFile: File;
-  SquishLastReadFile: file of LongInt;
-  SquishIndex: SqIndexRec;
-  SquishBase: SqBaseRec;
-  SquishFrame: SqHdrRec;
-  SquishMessage: SqXMsgRec;
-  MsgScanFlags: MsgScanRec;
-  MsgScanReserve: LongInt;
-  fwdarea: Integer;
-  fwdnum: Integer;
-  MailRecipient: UserRec;
-  MailRecipientPad: Word;
-  NodelistEntry: NodeIndexRec;
-  NodelistRecord: TGNodeDataRec;
-  NodelistZone: Word;
-  expfile: Text;
-  stripcols: Boolean;
+  msgptr: Pointer;  { Pointer to msgptr storage }
+  SquishDataFile, SquishIndexFile: File;  { Binary file handle }
+  SquishLastReadFile: file of LongInt;  { File of LongInt records }
+  SquishIndex: SqIndexRec;  { Working SqIndexRec record }
+  SquishBase: SqBaseRec;  { Working SqBaseRec record }
+  SquishFrame: SqHdrRec;  { Working SqHdrRec record }
+  SquishMessage: SqXMsgRec;  { Working SqXMsgRec record }
+  MsgScanFlags: MsgScanRec;  { Working MsgScanRec record }
+  MsgScanReserve: LongInt;  { Message scan reserve in MSGCTRL }
+  fwdarea: Integer;  { Fwdarea in MSGCTRL }
+  fwdnum: Integer;  { Fwdnum in MSGCTRL }
+  MailRecipient: UserRec;  { Working UserRec record }
+  MailRecipientPad: Word;  { Mail recipient pad in MSGCTRL }
+  NodelistEntry: NodeIndexRec;  { Working NodeIndexRec record }
+  NodelistRecord: TGNodeDataRec;  { Working TGNodeDataRec record }
+  NodelistZone: Word;  { Nodelist zone in MSGCTRL }
+  expfile: Text;  { Text stream }
+  stripcols: Boolean;  { Stripcols flag }
   exphdr: Boolean; { Include message headers in the extraction. }
-  ExportReserve: Boolean;
+  ExportReserve: Boolean;  { Export reserve flag }
   chargenet: Boolean; { Apply the node cost to the current netmail post. }
-  expname: String[40];
-  PostingAKA: Byte;
-  edstat: Byte;
-  tostat: Byte;
-  substat: Byte;
+  expname: String[40];  { Expname in MSGCTRL }
+  PostingAKA: Byte;  { Posting aka in MSGCTRL }
+  edstat: Byte;  { Edstat in MSGCTRL }
+  tostat: Byte;  { Tostat in MSGCTRL }
+  substat: Byte;  { Substat in MSGCTRL }
 
 type
   PJamSubfield = ^JamSubfieldRec;
   JamBuffer = record
-    Header: JamHdrRec;
-    Subfields: array[1..8192] of Char;
+    Header: JamHdrRec;  { +0x00 Header in JamBuffer }
+    Subfields: array[1..8192] of Char;  { Subfields entries in JamBuffer }
   end;
   PJamBuffer = ^JamBuffer;
 
@@ -72,9 +72,10 @@ implementation
 uses LOGON2;
 
 
+{ Convert DOS date and time to Unix time. }
 function dos2unix(TimeWord, DateWord: Word): LongInt;
 var
-  Stamp: DateTimeRec;
+  Stamp: DateTimeRec;  { Working DateTimeRec record }
 begin
   Stamp.Day := DateWord and $1F;
   Stamp.Month := (DateWord and $1FF) shr 5;
@@ -85,18 +86,20 @@ begin
   dos2unix := dt2unix(Stamp);
 end;
 
+{ Update PackedStamp.Date and PackedStamp.Time during unix2dos. }
 procedure unix2dos(Stamp: LongInt; var PackedStamp: BitmapDate);
 var
-  DT: DateTimeRec;
+  DT: DateTimeRec;  { Working DateTimeRec record }
 begin
   unix2dt(Stamp, DT);
   PackedStamp.Date := ((DT.Month shl 5) or DT.Day) or ((DT.Year - 1980) shl 9);
   PackedStamp.Time := (DT.Hour shl 11) or (DT.Min shl 5) or (DT.Sec shr 1);
 end;
 
+{ Advance the counter for asciiz2str. }
 function asciiz2str(var Buffer; Len: Byte): String;
 var
-  P: ^Char;
+  P: ^Char;  { Pointer to p storage }
   S: String;
   I: Byte;
 begin
@@ -112,11 +115,12 @@ begin
   asciiz2str := S;
 end;
 
+{ Use FillChar for str2asciiz. }
 procedure str2asciiz(S: String; var Buffer; Len: Byte);
 var
   I: Integer;
-  Count: Byte;
-  Bytes: array[1..255] of Char absolute Buffer;
+  Count: Byte;  { Size of S }
+  Bytes: array[1..255] of Char absolute Buffer;  { Bytes table for str2asciiz }
 begin
   FillChar(Buffer, Len, 0);
   if Length(S) < Len then Count := Length(S)
@@ -124,11 +128,12 @@ begin
   for I := 1 to Count do Bytes[I] := S[I];
 end;
 
+{ Retrieve subfield. }
 function getsubfield(ID: Word; Header: PJamBuffer): String;
 var
   S: String;
-  Field: PJamSubfield;
-  Found, Index: Word;
+  Field: PJamSubfield;  { Field for getsubfield }
+  Found, Index: Word;  { Found and index for getsubfield }
 begin
   S := '';
   Index := 1;
@@ -147,11 +152,12 @@ begin
   getsubfield := S;
 end;
 
+{ Retrieve kludge and update Field. }
 function getkludge(ID: Word; Prefix: String; Header: PJamBuffer): String;
 var
   S: String;
-  Field: PJamSubfield;
-  Found, Index: Word;
+  Field: PJamSubfield;  { Field for getkludge }
+  Found, Index: Word;  { Found and index for getkludge }
 begin
   S := '';
   Index := 1;
@@ -171,10 +177,11 @@ begin
   getkludge := S;
 end;
 
+{ Add subfield. }
 procedure addsubfield(ID: Word; S: String; Header: PJamBuffer);
 var
-  Field: PJamSubfield;
-  Index: Word;
+  Field: PJamSubfield;  { Field for addsubfield }
+  Index: Word;  { Index into Subfields }
 begin
   if (S <> '') and ((Header^.Header.SubfieldLen + 8 + Length(S)) < $2000) then
   begin
@@ -188,11 +195,12 @@ begin
   end;
 end;
 
+{ Update Field and FieldSize during delsubfield. }
 procedure delsubfield(ID: Word; Header: PJamBuffer);
 var
-  Field: PJamSubfield;
-  Found, Index: Word;
-  FieldSize: LongInt;
+  Field: PJamSubfield;  { Field for delsubfield }
+  Found, Index: Word;  { Found and index for delsubfield }
+  FieldSize: LongInt;  { Field size for delsubfield }
 begin
   Index := 1;
   Found := $FFFF;
@@ -211,18 +219,20 @@ begin
   end;
 end;
 
+{ Set subfield using delsubfield. }
 procedure setsubfield(ID: Word; S: String; Header: PJamBuffer);
 begin
   delsubfield(ID, Header);
   addsubfield(ID, S, Header);
 end;
 
+{ Set kludge and update Field. }
 procedure setkludge(ID: Word; Prefix, S: String; Header: PJamBuffer);
 var
-  Field: PJamSubfield;
-  Found, Index: Word;
-  FieldSize: LongInt;
-  Value: String;
+  Field: PJamSubfield;  { Field for setkludge }
+  Found, Index: Word;  { Found and index for setkludge }
+  FieldSize: LongInt;  { Field size for setkludge }
+  Value: String;  { Value for setkludge }
 begin
   Index := 1;
   Found := $FFFF;
@@ -255,6 +265,7 @@ begin
   end;
 end;
 
+{ Call addsubfield from parsekludge. }
 procedure parsekludge(S: String; Header: PJamBuffer);
 begin
   if Copy(S, 1, 7) = #1'MSGID:' then addsubfield(4, Copy(S, 9, 255), Header)
@@ -268,6 +279,7 @@ begin
   else addsubfield(2000, Copy(S, 2, 255), Header);
 end;
 
+{ Add text and update msglen. }
 procedure addtext(S: String);
 begin
   if Length(S) + msglen > 65535 then Delete(S, (0 - msglen) + 65535, Length(S));
@@ -275,6 +287,7 @@ begin
   msglen := Length(S) + msglen;
 end;
 
+{ Insert text and update msglen. }
 procedure inserttext(Index: Word; S: String);
 begin
   if Length(S) + msglen >= 65535 then msglen := 65535 - Length(S);
@@ -283,6 +296,7 @@ begin
   msglen := Length(S) + msglen;
 end;
 
+{ Delete text and update msglen. }
 procedure deletetext(Index, Count: Word);
 var
   I: Word; { Original local slot. }
@@ -291,6 +305,7 @@ begin
   msglen := msglen - Count;
 end;
 
+{ Recognize a network control line. }
 function iskludge(S: String): Boolean;
 begin
   if Length(S) > 0 then
@@ -298,6 +313,7 @@ begin
   else iskludge := False;
 end;
 
+{ Recognize a quoted message line. }
 function isquote(S: String): Boolean;
 var
   I: Integer;
@@ -306,6 +322,7 @@ begin
   isquote := (I > 0) and (I <= 5);
 end;
 
+{ Recognize a message tear line. }
 function istear(S: String): Boolean;
 begin
   if Length(S) > 0 then
@@ -313,6 +330,7 @@ begin
   else istear := False;
 end;
 
+{ Identify the message origin line. }
 function isorigin(S: String): Boolean;
 begin
   if Length(S) > 0 then
@@ -320,18 +338,20 @@ begin
   else isorigin := False;
 end;
 
+{ Add rstr using cstrl. }
 function addrstr(Zone, Net, Node, Point: Word): String;
 begin
   addrstr := cstrl(Zone) + ':' + cstrl(Net) + '/' +
     cstrl(Node) + aonoff(Point = 0, '', '.' + cstrl(Point));
 end;
 
+{ Update Zone and Net during parseaddr. }
 function parseaddr(S: String; var Zone, Net, Node, Point: Word): Boolean;
 var
   Count, TokenPos, Index: Integer; { TokenPos preserves the original frame. }
-  Digits: String[5];
-  N: Word;
-  HasPoint, Done: Boolean;
+  Digits: String[5];  { Digits for parseaddr }
+  N: Word;  { Result of value }
+  HasPoint, Done: Boolean;  { Has point and done flag for parseaddr }
 begin
   Zone := 0;
   Net := 0;
@@ -382,18 +402,20 @@ begin
   parseaddr := True;
 end;
 
+{ Update Len during bmsetup. }
 procedure bmsetup(S: String);
 var
-  I, Len: Integer;
+  I, Len: Integer;  { I and length for bmsetup }
 begin
   Len := Length(S);
   FillChar(skiptab, SizeOf(skiptab), Len + 1);
   for I := 1 to Len do skiptab[S[I]] := Len + 1 - I;
 end;
 
+{ Compute Index + 1 for the caller. }
 function bmsearch(S: String; Start, Limit: Word): Word;
 var
-  Index, Len, I: Word;
+  Index, Len, I: Word;  { Index, length and i for bmsearch }
 begin
   Len := Length(S);
   I := 1;
@@ -409,9 +431,10 @@ begin
   else bmsearch := 0;
 end;
 
+{ Write scanlog using Append. }
 procedure writescanlog(S: astr; Msg: LongInt);
 var
-  F: Text;
+  F: Text;  { File opened using Config.WriteScanLog }
 begin
   if Config.WriteScanLog <> '' then
   begin

@@ -17,9 +17,10 @@ uses
   NODEEDIT, Common, Sysop21, SysopCfg, SYSOP3, SYSOP8, SYSOP7, SYSOP10,
   GROUPED, SYSOP9, SYSOP6, ARCEDIT, SYSOP1, LANGEDIT, Misc1;
 
+{ Change stuff using VOTES.TXT. }
 procedure changestuff(Configuration: Boolean);
 var
-  Key: Char;
+  Key: Char;  { Key for changestuff }
 begin
   repeat
     if Configuration then
@@ -117,11 +118,13 @@ begin
   Close(ConfigFile);
 end;
 
+{ Call changestuff from managermenu. }
 procedure managermenu;
 begin
   changestuff(False);
 end;
 
+{ Call changestuff from configmenu. }
 procedure configmenu;
 begin
   changestuff(True);

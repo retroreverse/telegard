@@ -1,3 +1,4 @@
+{ Menu paths, selection and session setup. }
 unit Menus;
 
 {$A+,B+,F+,G-,I-,O-,R-,S-,V-}
@@ -29,11 +30,12 @@ uses
   SysOp3, SysOp2, FileTest;
 
 var
-  HasAutoExec: Boolean;
+  HasAutoExec: Boolean;  { Has auto exec flag }
 
+{ Build the file path for the selected menu. }
 function MenuFilePath(FileName: String): String;
 var
-  Path: String;
+  Path: String;  { Path for MenuFilePath }
 begin
   if CurLanguage.menuspath <> '' then
   begin
@@ -49,10 +51,11 @@ begin
   MenuFilePath := allcaps(Path);
 end;
 
+{ Select menu and update MenuName. }
 procedure SelectMenu(var Handled: Boolean; var Keys: astr; Kind: Char; Argument: astr);
 var
-  Options, MenuName: astr;
-  Separator: Integer;
+  Options, MenuName: astr;  { Options and menu name for SelectMenu }
+  Separator: Integer;  { Separator for SelectMenu }
 begin
   if (Kind = '^') or (Kind = '/') then
   begin
@@ -100,10 +103,11 @@ begin
   end;
 end;
 
+{ Start menu session and update Denied. }
 procedure StartMenuSession;
 var
-  Password: String;
-  Denied: Boolean;
+  Password: String;  { Password for StartMenuSession }
+  Denied: Boolean;  { Denied flag for StartMenuSession }
 begin
   LoadMenu(True);
   Denied := False;
@@ -126,23 +130,25 @@ begin
   else chelplevel := 1;
 end;
 
+{ Apply default menu mode and update chelplevel. }
 procedure ApplyDefaultMenuMode;
 begin
   if menur.helplevel <> 0 then chelplevel := menur.helplevel;
 end;
 
+{ Read menu input and update Command. }
 procedure ReadMenuInput(var Command: String);
 label
   InputDone;
 var
-  Queued, Current, Previous, SingleKeys, SlashKeys: astr;
+  Queued, Current, Previous, SingleKeys, SlashKeys: astr;  { Queued, current, previous, single keys and slash keys for ReadMenuInput }
   Index: Integer;
   UnusedChars: array[1..2] of Char; { original stack slots }
-  Key: Char;
-  UnusedKey: Char;
-  SavedColor: Byte;
-  UnusedFlag, UnusedFlag2: Boolean;
-  Done, HasSingle, HasSlash, HasLong, HasEnter, HasSpace, HasEsc, HasTab: Boolean;
+  Key: Char;  { Key for ReadMenuInput }
+  UnusedKey: Char;  { Reserved storage }
+  SavedColor: Byte;  { Saved color for ReadMenuInput }
+  UnusedFlag, UnusedFlag2: Boolean;  { Reserved storage }
+  Done, HasSingle, HasSlash, HasLong, HasEnter, HasSpace, HasEsc, HasTab: Boolean;  { Done through has tab flag for ReadMenuInput }
 begin
   Command := '';
   if buf <> '' then
@@ -302,16 +308,18 @@ InputDone:
     end;
 end;
 
+{ Read menu command and update LastMenuInput. }
 procedure ReadMenuCommand(var Command: String);
 begin
   ReadMenuInput(Command);
   LastMenuInput := Command;
 end;
 
+{ Prompt for menu command and update macok. }
 procedure PromptMenuCommand(var Command: String);
 var
-  Index, Area: Integer;
-  UnusedFlag, Handled: Boolean;
+  Index, Area: Integer;  { Index and area for PromptMenuCommand }
+  UnusedFlag, Handled: Boolean;  { Reserved storage }
   UnusedLocal: Integer; { original stack slot }
 begin
   tleft;
@@ -358,9 +366,10 @@ begin
   end;
 end;
 
+{ Find menu command and update Allowed. }
 procedure FindMenuCommand(Command: String; var Index: Integer; Count: Integer; var Exists, Visible: Boolean);
 var
-  Allowed: Boolean;
+  Allowed: Boolean;  { Allowed flag for FindMenuCommand }
 begin
   Allowed := False;
   repeat
@@ -374,10 +383,11 @@ begin
   if Index > Count then Index := 0;
 end;
 
+{ Execute menu command using FindMenuCommand. }
 procedure ExecuteMenuCommand(Command: String; var ResultText: String);
 var
-  Allowed, Visible, Exists, Handled: Boolean;
-  Count, Index: Integer;
+  Allowed, Visible, Exists, Handled: Boolean;  { Allowed, visible, exists and handled flag for ExecuteMenuCommand }
+  Count, Index: Integer;  { Count and index for ExecuteMenuCommand }
 begin
   if ResultText <> '' then
   begin
@@ -407,9 +417,10 @@ begin
   end;
 end;
 
+{ Return Arguments. }
 function MenuArgument(Index: Integer; Arguments: String): String;
 var
-  Current, SplitAt: Integer;
+  Current, SplitAt: Integer;  { Current and split at for MenuArgument }
 begin
   Current := 1;
   while (Current < Index) and (Arguments <> '') do
@@ -424,12 +435,13 @@ begin
   MenuArgument := Arguments;
 end;
 
+{ Update MenuOverride and Major during domenucommand. }
 procedure domenucommand(var Handled: Boolean; Command: String; var ResultText: astr);
 var
-  Answer: String;
-  Index: Integer;
-  Major, Minor, Key, DefaultKey, AbortKey: Char;
-  Invalid: Boolean;
+  Answer: String;  { Answer from MenuArgument }
+  Index: Integer;  { Index into Command }
+  Major, Minor, Key, DefaultKey, AbortKey: Char;  { Major, minor, key, default key and abort key for domenucommand }
+  Invalid: Boolean;  { Invalid flag for domenucommand }
 begin
   MenuOverride := False;
   ResultText := '';
@@ -772,13 +784,14 @@ begin
   end;
 end;
 
+{ Load menu using GLOBAL.MNU. }
 procedure LoadMenu(IncludeGlobal: Boolean);
 var
-  MenuFile: File;
-  GlobalHeader: MenuRec;
+  MenuFile: File;  { File opened using MenuOverridePath }
+  GlobalHeader: MenuRec;  { Data read from MenuFile }
   UnusedText: astr; { original stack slot }
-  Keys: astr;
-  Index, FirstCount: Integer;
+  Keys: astr;  { Keys for LoadMenu }
+  Index, FirstCount: Integer;  { Index and first count for LoadMenu }
 begin
   FirstMenuCommands := '';
   noc := 0;

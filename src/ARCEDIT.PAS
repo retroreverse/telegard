@@ -18,10 +18,11 @@ implementation
 uses
   SYSOPCFG, Common, Common3, ArcView, DefImprt, DosFile, Sysop21;
 
+{ Append the selected archive definition to a new or existing ADF file. }
 procedure exportadf(Index: Byte);
 var
-  FileName: String[10];
-  F: Text;
+  FileName: String[10];  { File name for exportadf }
+  F: Text;  { File opened using Config.DataPath }
 begin
   loadarc(Index);
   nl;
@@ -52,11 +53,12 @@ begin
   end;
 end;
 
+{ Read archive settings from an ADF definition. }
 procedure importadf(Index: Byte);
 var
-  Selection, FileName: String[10];
-  Done: Boolean;
-  Count: Integer;
+  Selection, FileName: String[10];  { Selection and file name for importadf }
+  Done: Boolean;  { Signals completion of the loop }
+  Count: Integer;  { Count for importadf }
 begin
   sysophead('Archive Definition Files (*.ADF) available:');
   dosdir(Config.DataPath, '*.ADF', False);
@@ -89,9 +91,10 @@ begin
     else pausemsg('Definition file does not exist.');
 end;
 
+{ Show the selected archive definition. }
 procedure adfinfo(Index: Byte);
 var
-  Key: Char;
+  Key: Char;  { Key for adfinfo }
 begin
   sprint('`07Archive Definition Files (*.ADF) contain information for default archive');
   sprint('setups.  You can use one of these .ADF files to import pre-configured');
@@ -104,21 +107,24 @@ begin
   else if Key = 'I' then importadf(Index);
 end;
 
+{ Use the internal archive handler label when no command is configured. }
 function intstr(S: String): String;
 begin
   intstr := aonoff(S <> '', S, '*Internal*');
 end;
 
+{ Show the disabled label for an empty archive command. }
 function disstr(S: String): String;
 begin
   disstr := aonoff(S <> '', S, '*Disabled*');
 end;
 
+{ Edit settings for the selected archive format. }
 procedure modifyarchive(Index: Byte);
 var
-  Key: Char;
-  Adjacent: Integer;
-  Extension: String[3];
+  Key: Char;  { Key for modifyarchive }
+  Adjacent: Integer;  { Adjacent for modifyarchive }
+  Extension: String[3];  { File name suffix }
 begin
   Key := '!';
   loadarc(Index);
@@ -187,12 +193,13 @@ begin
   end;
 end;
 
+{ Run the archive configuration menu. }
 procedure poarcconfig;
 var
   I: Integer;
-  Destination, Index, Reserved: Byte;
-  Key: Char;
-  ReservedAfterKey: Byte;
+  Destination, Index, Reserved: Byte;  { Destination, index and reserved for poarcconfig }
+  Key: Char;  { Key for poarcconfig }
+  ReservedAfterKey: Byte;  { Reserved storage }
 begin
   OpenFile(ArchiveFile, 64, SizeOf(ArchiveRec));
   Read(ArchiveFile, Archive);

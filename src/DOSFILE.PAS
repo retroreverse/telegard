@@ -27,12 +27,13 @@ implementation
 uses
   MSGCTRL, Common3, Fossil, FileCopy, FileUtil, Logon2;
 
+{ Update UserNum and User during credituploader. }
 procedure credituploader(var Entry: FBRec; Award, OverridePoints: Boolean);
 var
-  KBytes, Points: LongInt;
-  Answer: String[5];
-  UserNum: Integer;
-  User: UserRec;
+  KBytes, Points: LongInt;  { K bytes and points for credituploader }
+  Answer: String[5];  { Answer for credituploader }
+  UserNum: Integer;  { Record position for UserFile }
+  User: UserRec;  { Data read from UserFile }
 begin
   UserNum := searchuser(Entry.Uploader, False);
   if UserNum >= 0 then
@@ -78,6 +79,7 @@ end;
 
 { Drive number, with A = 1. Renegade's ExtractDriveNumber uses the same
   DOS path expansion and conversion from an uppercase drive letter. }
+{ Update Path during exdrv. }
 function exdrv(Path: String): Byte;
 begin
   Path := allcaps(FExpand(Path));
@@ -85,10 +87,11 @@ begin
   else exdrv := Ord(Path[Pos(':', Path) - 1]) - 64;
 end;
 
+{ Retrieve volume and update DriveLabel. }
 procedure getvolume(Drive: Byte; var DriveLabel: String);
 var
-  Search: SearchRec;
-  LabelText: String[15];
+  Search: SearchRec;  { Working SearchRec record }
+  LabelText: String[15];  { Label text from sqoutsp }
 begin
   DriveLabel := '';
   FindFirst(Chr(Drive + 65) + ':\*.*', VolumeID, Search);
@@ -100,6 +103,7 @@ begin
   end;
 end;
 
+{ Load drives and update Drives.Update. }
 procedure loaddrives;
 var
   I: Integer;
@@ -114,24 +118,27 @@ begin
   Drives.Update := ltime;
 end;
 
+{ Update Drive during drivelabel. }
 function drivelabel(Path: String): String;
 var
-  Drive: Byte;
+  Drive: Byte;  { Drive from exdrv }
 begin
   Drive := exdrv(Path) - 1;
   if (Drive <= 25) and (Drive >= 0) then drivelabel := Drives.DiskLabel[Drive]
   else drivelabel := '';
 end;
 
+{ Update Drive during disktype. }
 function disktype(Path: String): Byte;
 var
-  Drive: Byte;
+  Drive: Byte;  { Drive from exdrv }
 begin
   Drive := exdrv(Path) - 1;
   if (Drive <= 25) and (Drive >= 0) then disktype := Drives.DiskType[Drive]
   else disktype := 0;
 end;
 
+{ Pad the name to the target width. }
 function padname(Name: String): String;
 begin
   Name := align(Name);
@@ -139,12 +146,13 @@ begin
   padname := Name;
 end;
 
+{ Update Meridiem during dirline. }
 function dirline(Entry: SearchRec): String;
 var
   Reserved: Word; { present in the original stack frame }
-  Meridiem: Char;
+  Meridiem: Char;  { Meridiem for dirline }
   S: String;
-  Stamp: DateTime;
+  Stamp: DateTime;  { Stamp for dirline }
 begin
   S := Entry.Name;
   if Entry.Attr and Directory = Directory then S := mln(S, 13) + '<DIR>   '
@@ -162,13 +170,14 @@ begin
   dirline := S;
 end;
 
+{ Update abort and Path during dosdir. }
 procedure dosdir(Path, Mask: String; Details: Boolean);
 var
-  Found, Empty: Boolean;
-  Columns, Count: Integer;
-  Line: String;
-  SavedPause: Byte;
-  Entry: SearchRec;
+  Found, Empty: Boolean;  { Found and empty flag for dosdir }
+  Columns, Count: Integer;  { Columns and count for dosdir }
+  Line: String;  { Line for dosdir }
+  SavedPause: Byte;  { Saved pause for dosdir }
+  Entry: SearchRec;  { Working SearchRec record }
 begin
   abort := False;
   Path := bslash(True, Path) + Mask;
@@ -219,9 +228,10 @@ begin
   pausemode := SavedPause;
 end;
 
+{ Update Path during purgedir. }
 procedure purgedir(Path, Mask: String);
 var
-  Entry: SearchRec;
+  Entry: SearchRec;  { Working SearchRec record }
 begin
   Path := FExpand(Path);
   FindFirst(Path + Mask, $27, Entry);
@@ -232,11 +242,13 @@ begin
   end;
 end;
 
+{ Update Failed and Rest during mkpath. }
 function mkpath(Path: String): Boolean;
 var
-  SavedDriveDir, SavedDir, Rest, BuiltPath: String;
-  Failed: Boolean;
+  SavedDriveDir, SavedDir, Rest, BuiltPath: String;  { Saved drive directory, saved directory, rest and built path for mkpath }
+  Failed: Boolean;  { Failed flag for mkpath }
 
+  { Remove the trailing directory separator. }
   function WithoutFinalSlash(S: String): String;
   begin
     if (Length(S) > 1) and (S[Length(S)] = '\') then
@@ -244,6 +256,7 @@ var
     else WithoutFinalSlash := S;
   end;
 
+  { Update Failed for mkpath. }
   procedure ReportError(S: String);
   begin
     WriteLn(S + BuiltPath);
@@ -307,11 +320,12 @@ begin
   mkpath := not Failed;
 end;
 
+{ Return Exists after calling GetDir. }
 function existdir(Path: String): Boolean;
 var
-  SavedDir: String;
-  Entry: SearchRec;
-  Exists: Boolean;
+  SavedDir: String;  { Saved directory for existdir }
+  Entry: SearchRec;  { Working SearchRec record }
+  Exists: Boolean;  { Exists from exist }
 begin
   Path := bslash(False, FExpand(Path));
   if (Length(Path) = 2) and (Path[2] = ':') then
@@ -333,11 +347,12 @@ begin
   existdir := Exists;
 end;
 
+{ Move toarea and update Moved. }
 procedure movetoarea(Entry: FBRec; Ext: FileDescription; SourceArea, TargetArea: Integer; var Moved: Boolean);
 var
-  I, OldArea: Integer;
-  SourcePath, DestPath: String;
-  ReadOnly, NoSpace: Boolean;
+  I, OldArea: Integer;  { I and old area for movetoarea }
+  SourcePath, DestPath: String;  { Source path and dest path for movetoarea }
+  ReadOnly, NoSpace: Boolean;  { Read only and no space flag for movetoarea }
 begin
   Moved := False;
   ReadOnly := fbcdrom in CurrentFileArea.FStatus;

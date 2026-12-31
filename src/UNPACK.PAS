@@ -1,3 +1,4 @@
+{ Archive extraction and progress display. }
 unit Unpack;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -16,26 +17,28 @@ const
 
 type
   TWSHeader = packed record
-    Name: String[12];
-    Stamp, Offset, Size: LongInt;
+    Name: String[12];  { +0x00 Name in TWSHeader }
+    Stamp, Offset, Size: LongInt;  { +0x0D Stamp, offset and size in TWSHeader }
   end;
 
+{ Return ResultCode after calling BlockRead. }
 function unpackarc(ArchiveName, SourceDir, TargetDir: String;
                         ShowComment, ConfirmOverwrite: Boolean): Byte;
 var
-  Header: TWSHeader;
-  Archive, Target: File;
+  Header: TWSHeader;  { Data read from Archive }
+  Archive, Target: File;  { Binary file handle for unpackarc }
   { Retain the unused local record space in the original frame. }
-  Reserved: array[1..256] of Byte;
+  Reserved: array[1..256] of Byte;  { Reserved storage }
   I: Integer;
-  SkippedFiles, SkippedBytes, FilesWritten, BytesWritten: LongInt;
-  TotalFiles, TotalBytes, NextHeader: LongInt;
-  Key: Char;
-  NumRead, NumWritten: Word;
-  ResultCode: Byte;
-  Buffer: array[0..ChunkSize - 1] of Char;
-  ExtractFile: Boolean;
+  SkippedFiles, SkippedBytes, FilesWritten, BytesWritten: LongInt;  { Skipped files, skipped bytes, files written and bytes written for unpackarc }
+  TotalFiles, TotalBytes, NextHeader: LongInt;  { Total files, total bytes and next header for unpackarc }
+  Key: Char;  { Key for unpackarc }
+  NumRead, NumWritten: Word;  { Number read and number written for unpackarc }
+  ResultCode: Byte;  { Result code for unpackarc }
+  Buffer: array[0..ChunkSize - 1] of Char;  { Data read from Archive }
+  ExtractFile: Boolean;  { Extract file flag for unpackarc }
 
+  { Show percent. }
   procedure ShowPercent;
   begin
     if BytesWritten > 0 then

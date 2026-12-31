@@ -1,3 +1,4 @@
+{ External door setup and DOS handoff. }
 unit Doors;
 
 {$A+,B+,F+,G-,I-,O+,R-,S-,V-}
@@ -21,10 +22,10 @@ type
   PCBoardFlag = array[1..2] of Char;
 
 var
-  SavedScreen: ScreenRec;
-  SavedAttr: Byte;
-  SavedX, SavedY: Word;
-  BannerShown: Boolean;
+  SavedScreen: ScreenRec;  { Working ScreenRec record }
+  SavedAttr: Byte;  { Text attributes to restore }
+  SavedX, SavedY: Word;  { Saved x and saved y }
+  BannerShown: Boolean;  { Banner shown flag }
 
 
 procedure shelldos(Online, Swap: Boolean; Command, WorkDir, Banner: String; var ErrorLevel: Integer);
@@ -41,6 +42,7 @@ const
 { Unit-private door screen state; the saved screen is overlay data at DS:A61E. }
 
 {$I+}
+{ Show door banner and update BannerShown. }
 procedure ShowDoorBanner(Title: String);
 begin
   BannerShown := False;
@@ -64,6 +66,7 @@ begin
   else if SystemSettings.CurWindow <> 0 then sclearwindow;
 end;
 
+{ Restore after door using RestoreScreen. }
 procedure RestoreAfterDoor;
 begin
   if BannerShown then
@@ -77,12 +80,14 @@ begin
   else if SystemSettings.CurWindow <> 0 then schangewindow(True, SystemSettings.CurWindow);
 end;
 
+{ Transfer control to the DOS command interpreter. }
 procedure shelldos(Online, Swap: Boolean; Command, WorkDir, Banner: String; var ErrorLevel: Integer);
 var
-  TempFile: Text;
-  SavedDirectory, Interpreter, SwapDirectory: String;
-  FossilStatus, Baud, SwapType: Integer;
+  TempFile: Text;  { File opened using doorbatch }
+  SavedDirectory, Interpreter, SwapDirectory: String;  { Saved directory, interpreter and swap directory for shelldos }
+  FossilStatus, Baud, SwapType: Integer;  { Fossil status, baud and swap type for shelldos }
 
+  { Show swap status using cstrl. }
   procedure ShowSwapStatus;
   begin
     WriteLn('Swapping ' + aonoff(Swap, 'to ' + SwapNames[SwapType], 'is DISABLED') +
@@ -92,6 +97,7 @@ var
     WriteLn('      Command "' + Interpreter + ' ' + Command + '"');
   end;
 
+  { Change shell directory using ChDir. }
   procedure ChangeShellDirectory(Directory: String);
   begin
     if Pos(':', Directory) > 0 then
@@ -181,6 +187,7 @@ begin
 end;
 {$I-}
 
+{ Call cstrl from DropFileBaud. }
 function DropFileBaud: astr;
 begin
   if spd = 'KB' then DropFileBaud := '0'
@@ -188,14 +195,16 @@ begin
     cstrl(Modem.LockedBaud), spd);
 end;
 
+{ Return the result of cstrl. }
 function DropFileMinutes: astr;
 begin
   DropFileMinutes := cstrl(nsl div 60);
 end;
 
+{ Expand placeholders in the command line. }
 function expandcmd(Command: astr): astr;
 var
-  Name: String;
+  Name: String;  { Name from mci }
 begin
   Name := Command;
   if Pos('~', Name) > 0 then Name := mci(Name);
@@ -203,10 +212,11 @@ begin
 end;
 
 {$I+}
+{ Prepare DORINFO1.DEF for the external door. }
 procedure write_dorinfo1_def(UseRealName: Boolean);
 var
-  DropFile: Text;
-  FirstName, LastName, Name: astr;
+  DropFile: Text;  { File opened using ConfigDir }
+  FirstName, LastName, Name: astr;  { First name, last name and name for write_dorinfo1_def }
 begin
   Assign(DropFile, ConfigDir + '\DORINFO1.DEF');
   Rewrite(DropFile);
@@ -253,11 +263,12 @@ end;
 
 {$I-}
 {$I+}
+{ Write door sys using DOOR.SYS. }
 procedure write_door_sys(Flag: Boolean);
 var
-  DropFile: Text;
+  DropFile: Text;  { File opened using ConfigDir }
   Reserved: astr; { Original reserved stack slot. }
-  ReservedWord: Word;
+  ReservedWord: Word;  { Reserved storage }
 begin
   Assign(DropFile, ConfigDir + '\DOOR.SYS');
   Rewrite(DropFile);
@@ -325,13 +336,15 @@ end;
 {$I-}
 
 {$I+}
+{ Write chain txt using CHAIN.TXT and SYSOP.LOG. }
 procedure write_chain_txt(Flag: Boolean);
 var
-  DropFile: Text;
-  LoginSeconds, UsedSeconds: LongInt;
-  Credit: String[20];
-  Today: DateTimeRec;
+  DropFile: Text;  { File opened using ConfigDir }
+  LoginSeconds, UsedSeconds: LongInt;  { Login seconds and used seconds for write_chain_txt }
+  Credit: String[20];  { Credit for write_chain_txt }
+  Today: DateTimeRec;  { Working DateTimeRec record }
 
+  { Evaluate BoolDigit using Value. }
   function BoolDigit(Value: Boolean): astr;
   begin
     if Value then BoolDigit := '1'
@@ -393,47 +406,50 @@ end;
 
 type
   PCBoardDropRecord = packed record
-    Display, PrintLog, SysopAvailable, SpareFlag: PCBoardFlag;
-    Separator: Char;
-    Reliable: PCBoardFlag;
-    Graphics, Mode: Char;
-    LockedBaud, ConnectBaud: array[1..5] of Char;
-    UserNumber: Word;
-    FirstName: array[1..15] of Char;
+    Display, PrintLog, SysopAvailable, SpareFlag: PCBoardFlag;  { +0x00 Display, print log, sysop available and spare flag in PCBoardDropRecord }
+    Separator: Char;  { Separator in PCBoardDropRecord }
+    Reliable: PCBoardFlag;  { Reliable in PCBoardDropRecord }
+    Graphics, Mode: Char;  { Graphics and mode in PCBoardDropRecord }
+    LockedBaud, ConnectBaud: array[1..5] of Char;  { Locked baud and connect baud entries in PCBoardDropRecord }
+    UserNumber: Word;  { User number in PCBoardDropRecord }
+    FirstName: array[1..15] of Char;  { First name entries in PCBoardDropRecord }
     PasswordAndLoginPad: array[1..16] of Char;  { PCBOARD.SYS password & login time }
-    LoginTime: array[1..5] of Char;
-    DailyMinutes, DailyKB: Integer;
-    Conference: Byte;
+    LoginTime: array[1..5] of Char;  { Login time entries in PCBoardDropRecord }
+    DailyMinutes, DailyKB: Integer;  { Daily minutes and daily KB in PCBoardDropRecord }
+    Conference: Byte;  { Conference in PCBoardDropRecord }
     ConferenceFlags: array[1..10] of Char;      { PCBOARD.SYS joined/scanned confs }
     ConfAddTime, FreeMinutes: Integer;          { PCBOARD.SYS conf add & free mins }
     LanguageExt: array[1..4] of Char;           { PCBOARD.SYS language extension }
-    UserName: array[1..25] of Char;
-    MinutesLeft: Integer;
-    Node: Byte;
+    UserName: array[1..25] of Char;  { User name entries in PCBoardDropRecord }
+    MinutesLeft: Integer;  { Minutes left in PCBoardDropRecord }
+    Node: Byte;  { Node in PCBoardDropRecord }
     EventInfo: array[1..9] of Char;             { PCBOARD.SYS event time & flags }
     BytesDownloaded: LongInt;                   { PCBOARD.SYS bytes downloaded }
-    Port: Char;
+    Port: Char;  { Port in PCBoardDropRecord }
     PortReserved, ErrorFree, ANSI: Char;        { PCBOARD.SYS flags }
     CallerReserved: array[1..10] of Char;       { PCBOARD.SYS reserved tail }
-    UseFossil, TimeAdjustment, EventActive: Char;
-    ExtendedConference: Word;
+    UseFossil, TimeAdjustment, EventActive: Char;  { Use fossil, time adjustment and event active in PCBoardDropRecord }
+    ExtendedConference: Word;  { Extended conference in PCBoardDropRecord }
   end;
 
 {$I+}
+{ Write pcboard sys using PCBOARD.SYS. }
 procedure write_pcboard_sys(Flag: Boolean);
 var
-  DropFile: file of PCBoardDropRecord;
-  Data: PCBoardDropRecord;
-  FirstName, UserName: String[30];
+  DropFile: file of PCBoardDropRecord;  { File opened using ConfigDir }
+  Data: PCBoardDropRecord;  { Data written to DropFile }
+  FirstName, UserName: String[30];  { First name and user name for write_pcboard_sys }
 
+  { Copy fixed field and update Padded. }
   procedure CopyFixedField(Value: String; var Field; Width: Integer);
   var
-    Padded: String;
+    Padded: String;  { Padded from mln }
   begin
     Padded := mln(Value, Width);
     Move(Padded[1], Field, Width);
   end;
 
+  { Set pc board flag. }
   procedure SetPCBoardFlag(Value: Boolean; var Field: PCBoardFlag);
   begin
     if Value then
@@ -491,13 +507,14 @@ end;
 {$I-}
 
 {$I+}
+{ Update UseRealName and Swap during DoDoorFunc. }
 procedure DoDoorFunc(Kind: Char; Command: astr);
 var
-  Started, Elapsed: LongInt;
+  Started, Elapsed: LongInt;  { Started and elapsed for DoDoorFunc }
   SavedUser: UserRec; { Original reserved stack slot. }
-  DoorCommand: astr;
-  Index, ErrorLevel: Integer;
-  LogDoor, ChargeTime, UseRealName, Swap, UpdateStatus: Boolean;
+  DoorCommand: astr;  { Door command from allcaps }
+  Index, ErrorLevel: Integer;  { Index and error level for DoDoorFunc }
+  LogDoor, ChargeTime, UseRealName, Swap, UpdateStatus: Boolean;  { Log door, charge time, use real name, swap and update status flag for DoDoorFunc }
 begin
   if (sqoutsp(Command) = '') and RemoteSession then
   begin

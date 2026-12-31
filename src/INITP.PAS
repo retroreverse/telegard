@@ -1,3 +1,4 @@
+{ Startup prompts, paths and temporary directories. }
 unit INITP;
 {$A+,B+,F+,G-,I+,O+,R-,S-,V-}
 interface
@@ -9,9 +10,9 @@ const
     ('Current', '25 lines', '28 lines', '43/50 lines');
 
 var
-  ExternalEventMinutes: Integer;
-  SkipPendingEvents, DisablePathResolution, OverrideNode: Boolean;
-  ConnectSuffix: String[50];
+  ExternalEventMinutes: Integer;  { External event minutes in INITP }
+  SkipPendingEvents, DisablePathResolution, OverrideNode: Boolean;  { Skip pending events, disable path resolution and override node flag }
+  ConnectSuffix: String[50];  { Connect suffix in INITP }
 
 function askyn(Prompt: String): Boolean;
 procedure CreateTemporaryDirectories;
@@ -36,13 +37,14 @@ uses MsgCtrl, Crt, Dos, Common1, Common3, DosFile, FileQue, Fossil, Language,
   MiscX, SysOp11;
 
 var
-  SessionSpeed: String[6] absolute spd;
-  DoorBatchName: String[150] absolute doorbatch;
+  SessionSpeed: String[6] absolute spd;  { Session speed in INITP }
+  DoorBatchName: String[150] absolute doorbatch;  { Door batch name in INITP }
 
+{ Update Started and Answer during askyn. }
 function askyn(Prompt: String): Boolean;
 var
-  Answer: Char;
-  Started: LongInt;
+  Answer: Char;  { Answer for askyn }
+  Started: LongInt;  { Started for askyn }
 begin
   Write(Prompt);
   Started := ltime;
@@ -56,9 +58,10 @@ begin
   askyn := Answer <> 'Y';
 end;
 
+{ Create temporary directories and update Ready. }
 procedure CreateTemporaryDirectories;
 var
-  Ready: Boolean;
+  Ready: Boolean;  { Ready flag for CreateTemporaryDirectories }
 begin
   Ready := True;
   Ready := Ready and mkpath(ConfigDir);
@@ -72,13 +75,15 @@ begin
   end;
 end;
 
+{ Update TransferRateBoost and PresetBaud during readp. }
 procedure readp;
 var
-  Index, OptionCount: Integer;
-  Number, RateIndex: LongInt;
-  Arguments: String;
-  Arg: String[40];
+  Index, OptionCount: Integer;  { Index and option count for readp }
+  Number, RateIndex: LongInt;  { Number and rate index for readp }
+  Arguments: String;  { Arguments from GetEnv }
+  Arg: String[40];  { Arg from allcaps }
 
+  { Enable option and update Flag. }
   procedure EnableOption(var Flag: Boolean);
   begin
     Flag := True;
@@ -233,6 +238,7 @@ begin
   keepabort := True;
 end;
 
+{ Call lcolor from StartupError. }
 procedure StartupError(Message: String);
 begin
   lcolor(12);
@@ -241,6 +247,7 @@ begin
   Halt(exiterrors);
 end;
 
+{ Call inputpath from askpath. }
 procedure askpath(Row: Integer; Caption: String; var Dir: String; MaxLen: Byte; Flag: Boolean);
 begin
   repeat
@@ -326,6 +333,7 @@ begin
   until existdir(Dir) or not Flag;
 end;
 
+{ Find badpaths using lcolor. }
 procedure findbadpaths;
 var
   Reserved: Byte; { Preserves alignment of the short-string temporaries. }
@@ -359,19 +367,20 @@ begin
     askpath(11, 'Protocol', Config.ProtPath, 40, True);
 end;
 
+{ Load hardware specification using HARDWARE.DAT. }
 procedure LoadHardwareSpecification;
 type
   HardwareRec = packed record
-    Reserved: array[1..36] of Byte;
-    Description: String[40];
-    Checksum: LongInt;
-    Values: TSysopValues;
+    Reserved: array[1..36] of Byte;  { +0x00 Reserved space in HardwareRec }
+    Description: String[40];  { +0x24 Description in HardwareRec }
+    Checksum: LongInt;  { +0x4D Checksum in HardwareRec }
+    Values: TSysopValues;  { +0x51 Values in HardwareRec }
   end;
 var
-  F: file of HardwareRec;
-  Hardware: HardwareRec;
-  Index: Integer;
-  Checksum: LongInt;
+  F: file of HardwareRec;  { File opened using Config.DataPath }
+  Hardware: HardwareRec;  { Data read from F }
+  Index: Integer;  { Index into Values }
+  Checksum: LongInt;  { Checksum for LoadHardwareSpecification }
 begin
   if not exist(Config.DataPath + '.') then Exit;
   if not exist(Config.DataPath + 'HARDWARE.DAT') then
@@ -392,12 +401,13 @@ begin
   Close(F);
 end;
 
+{ Access ARCHIVE.DAT and GROUPS.DAT. }
 procedure initp1;
 var
-  Vote: VoteRec;
-  Hour, Minute, Second, Hundredth: Word;
+  Vote: VoteRec;  { Data written to VoteFile }
+  Hour, Minute, Second, Hundredth: Word;  { Hour, minute, second and hundredth for initp1 }
   Reserved1, Reserved2: Word; { Unused words in the original frame. }
-  Index: Integer;
+  Index: Integer;  { Index into SysopValues }
   ReservedMessage: ShortMsgRec; { Preserves the original frame layout. }
 begin
   lcolor(11);
@@ -1036,10 +1046,11 @@ begin
   end;
 end;
 
+{ Return Failed after calling OpenFile. }
 function LanguageIndexReadFailed(FileName: String): Boolean;
 var
-  F: File;
-  Failed: Boolean;
+  F: File;  { File opened using FileName }
+  Failed: Boolean;  { Failed flag for LanguageIndexReadFailed }
 begin
   Assign(F, FileName);
   OpenFile(F, 64, 1);
@@ -1051,6 +1062,7 @@ begin
   LanguageIndexReadFailed := Failed;
 end;
 
+{ Check indexes and languages using FAREAS.IDX and FILES.IDX. }
 procedure CheckIndexesAndLanguages;
 begin
   if not exist(Config.DataPath + 'FAREAS.IDX') then
@@ -1093,6 +1105,7 @@ begin
   Close(LangFile);
 end;
 
+{ Process startup events using CRITICAL.ERR. }
 procedure ProcessStartupEvents;
 var
   Index: Integer;
@@ -1116,6 +1129,7 @@ begin
   end;
 end;
 
+{ Check nightly maintenance and update History.Date. }
 procedure CheckNightlyMaintenance;
 begin
   History.Date := Common.Date;
@@ -1133,6 +1147,7 @@ begin
   end;
 end;
 
+{ Update HangUp and RemoteSession during allocbuffers. }
 procedure allocbuffers;
 var
   Reserved: Word; { Preserves the original frame layout. }
@@ -1181,6 +1196,7 @@ begin
   CapturingChat := False;
 end;
 
+{ Update drive table using sl1. }
 procedure UpdateDriveTable;
 begin
   if (Drives.Update = 0) or (Config.Drive_TblUpd = 0) or
@@ -1199,6 +1215,7 @@ begin
   end;
 end;
 
+{ Update ConfigDir and DoorBatchName during init. }
 procedure init;
 begin
   allocbuffers;

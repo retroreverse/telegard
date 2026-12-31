@@ -9,7 +9,7 @@ interface
 uses Common, MsgCtrl;
 
 var
-  showmsg: Boolean;
+  showmsg: Boolean;  { Showmsg flag }
 
 procedure readmsg(var Done: Boolean; L: LongInt; B: Byte); { $2370 }
 function okpost(B: Boolean): Boolean; { $0D9B }
@@ -35,6 +35,7 @@ uses
   SYSOP3, MsgBase, MsgKludg, SysOp11, Logon2, Common3, FileCopy, File1,
   MailWrit, Email, MailRead, FileUtil;
 
+{ Extract message to file using aonoff. }
 procedure ExtractMsgToFile(var Done: Boolean; Mode: Word);
 begin
   {$I+}
@@ -69,6 +70,7 @@ begin
   end;
 end;
 
+{ Update Directories during splitpath. }
 procedure splitpath(var Name, Directories: String);
 begin
   Directories := '';
@@ -80,13 +82,14 @@ begin
   if Directories = '' then Directories := Config.AttachPath;
 end;
 
+{ Update Deleted and Field during killattach. }
 procedure killattach(Header: PJamBuffer; MsgNum: Integer);
 var
-  Name, Directories: astr;
-  Reserved: array[1..254] of Byte;
-  UnusedFlag, Deleted: Boolean;
-  Field: PJamSubfield;
-  ID, Unused, Index: Word;
+  Name, Directories: astr;  { Name and directories for killattach }
+  Reserved: array[1..254] of Byte;  { Reserved storage }
+  UnusedFlag, Deleted: Boolean;  { Reserved storage }
+  Field: PJamSubfield;  { Field for killattach }
+  ID, Unused, Index: Word;  { ID, unused and index for killattach }
 begin
   Deleted := False;
   Index := 1;
@@ -107,13 +110,14 @@ begin
   if MsgNum > -1 then savemhead(MsgNum);
 end;
 
+{ Move attach and update Destination. }
 procedure moveattach(Header: PJamBuffer; MsgNum: Integer);
 var
-  Name, Path: String[101];
-  Destination: String[41];
-  Field: PJamSubfield;
-  ID, Index: Word;
-  Moved, NoSpace, AllMoved: Boolean;
+  Name, Path: String[101];  { Name and path for moveattach }
+  Destination: String[41];  { Destination for moveattach }
+  Field: PJamSubfield;  { Field for moveattach }
+  ID, Index: Word;  { ID and index for moveattach }
+  Moved, NoSpace, AllMoved: Boolean;  { Moved, no space and all moved flag for moveattach }
 begin
   Destination := '';
   NodelistInputHelp := LangStr(1293);
@@ -140,15 +144,16 @@ begin
   end;
 end;
 
+{ Retrieve attach and update Downloaded. }
 procedure getattach(Header: PJamBuffer; MsgNum: Integer);
 var
-  Name, Path: String[101];
-  Selection: String[11];
-  Field: PJamSubfield;
-  ID, Choice, Number, Index: Word;
-  Attachment: file;
-  ByteCount: LongInt;
-  Downloaded: Boolean;
+  Name, Path: String[101];  { Name and path for getattach }
+  Selection: String[11];  { Selection for getattach }
+  Field: PJamSubfield;  { Field for getattach }
+  ID, Choice, Number, Index: Word;  { ID, choice, number and index for getattach }
+  Attachment: file;  { File opened using Path }
+  ByteCount: LongInt;  { Byte count from FileSize }
+  Downloaded: Boolean;  { Downloaded flag for getattach }
 begin
   Downloaded := False;
   repeat
@@ -198,11 +203,12 @@ begin
     if pynq(LangStr(1279), False) then killattach(Header, MsgNum);
 end;
 
+{ Update Browsing and abort during browsetitles. }
 procedure browsetitles(var MsgNum: LongInt; A, B: Boolean);
 var
-  Reserved: array[1..514] of Byte;
-  LastShown, Lines: Integer;
-  Deleted, PrivateMsg, ToUser, FromUser, Visible, Browsing: Boolean;
+  Reserved: array[1..514] of Byte;  { Reserved storage }
+  LastShown, Lines: Integer;  { Last shown and lines for browsetitles }
+  Deleted, PrivateMsg, ToUser, FromUser, Visible, Browsing: Boolean;  { Deleted through browsing flag for browsetitles }
 begin
   Browsing := True;
   abort := False;
@@ -269,10 +275,12 @@ begin
 end;
 
 { Checks posting access and optionally displays the first denial reason. }
+{ Return Denied. }
 function okpost(B: Boolean): Boolean;
 var
-  Denied: Boolean;
+  Denied: Boolean;  { Denied flag for okpost }
 
+  { Update Denied for okpost. }
   procedure Deny(MessageID: Word);
   begin
     if (not Denied) and B then
@@ -298,9 +306,10 @@ begin
 end;
 
 { Logs a posted message and updates the corresponding statistics. }
+{ Update Subject during logpost. }
 procedure logpost(B: Boolean);
 var
-  Subject: String;
+  Subject: String;  { Subject from getsubfield }
 begin
   Subject := getsubfield(6, PJamBuffer(msgptr));
   if Subject <> '' then
@@ -341,9 +350,10 @@ begin
   end;
 end;
 
+{ Update Recipient during notifyauthor. }
 procedure notifyauthor(Action: String);
 var
-  Recipient: String;
+  Recipient: String;  { Recipient from msgto }
 begin
   Recipient := msgto(mheader, False);
   if Recipient <> '' then
@@ -353,6 +363,7 @@ begin
   end;
 end;
 
+{ Evaluate okmsg using Mode and fromyou. }
 function okmsg(Mode: Byte): Boolean;
 begin
   case Mode of
@@ -362,6 +373,7 @@ begin
   end;
 end;
 
+{ Update showmsg during prevmsg. }
 procedure prevmsg(var MsgNum: LongInt);
 begin
   repeat
@@ -371,6 +383,7 @@ begin
   if (MsgNum >= lomsg) and (curmsg > -1) then showmsg := True;
 end;
 
+{ Update showmsg during nextmsg. }
 procedure nextmsg(var MsgNum: LongInt);
 begin
   repeat
@@ -380,9 +393,10 @@ begin
   if MsgNum <= himsg then showmsg := True;
 end;
 
+{ Update MsgNum and showmsg during nextmatch. }
 procedure nextmatch(var MsgNum: LongInt; Mode: Byte);
 var
-  Found: Integer;
+  Found: Integer;  { Indicates a matching entry }
 begin
   case Mode of
     4, 2, 3, 5, 6:
@@ -408,9 +422,10 @@ begin
   end;
 end;
 
+{ Update MsgNum and showmsg during prevmatch. }
 procedure prevmatch(var MsgNum: LongInt; Mode: Byte);
 var
-  Found: Integer;
+  Found: Integer;  { Indicates a matching entry }
 begin
   case Mode of
     4, 2, 3, 5, 6:
@@ -436,22 +451,24 @@ begin
   end;
 end;
 
+{ Read message and update LeaveReader. }
 procedure readmsg(var Done: Boolean; L: LongInt; B: Byte); { $2370 }
 var
-  CloseBase, Displayed, AutoRead, LeaveReader, OfferPost, ReadNext,
-    Backward, PrivateArea, PersonalScan: Boolean;
-  WriteOK, SkipMessage, SavedLoadFlag: Boolean;
-  Direction: ShortInt;
-  ReservedBeforeFile: Byte;
-  ExportFile: File;
-  SelectedNumber, AddressIndex: LongInt;
-  ReservedBeforeArea: LongInt;
-  AreaNumber: LongInt;
-  ReservedBeforeCommand: Byte;
-  CommandLine: String[80];
-  CommandKey: Char;
-  PendingCommand: Byte;
+  CloseBase, Displayed, AutoRead, LeaveReader, OfferPost, ReadNext,  { Close base, displayed, auto read, leave reader, offer post and read next for readmsg }
+    Backward, PrivateArea, PersonalScan: Boolean;  { Backward, private area and personal scan flag for readmsg }
+  WriteOK, SkipMessage, SavedLoadFlag: Boolean;  { Write ok, skip message and saved load flag flag for readmsg }
+  Direction: ShortInt;  { Direction for readmsg }
+  ReservedBeforeFile: Byte;  { Reserved storage }
+  ExportFile: File;  { File opened using expname }
+  SelectedNumber, AddressIndex: LongInt;  { Selected number and address index for readmsg }
+  ReservedBeforeArea: LongInt;  { Reserved storage }
+  AreaNumber: LongInt;  { Area number from FindAreaIdx }
+  ReservedBeforeCommand: Byte;  { Reserved storage }
+  CommandLine: String[80];  { Command line from LangStr }
+  CommandKey: Char;  { Command key for readmsg }
+  PendingCommand: Byte;  { Pending command for readmsg }
 
+  { Evaluate MustDelete using aacs and CurrentMsgArea. }
   function MustDelete: Boolean;
   begin
     MustDelete := (not aacs(CurrentMsgArea.SysOpACS)) and
@@ -459,6 +476,7 @@ var
        ((CurrentMsgArea.mbtype = 2) and (rnetmaildel in ThisUser.AC)));
   end;
 
+  { Check CanLeaveMessage for the caller and update ReadNext. }
   function CanLeaveMessage: Boolean;
   begin
     CanLeaveMessage := True;
@@ -474,6 +492,7 @@ var
       end;
   end;
 
+  { Set direction after delete and update ReadNext. }
   procedure SetDirectionAfterDelete;
   begin
     if CurrentMsgArea.MBFormat = 2 then
@@ -493,14 +512,15 @@ var
     end;
   end;
 
+  { Update OriginalArea and OriginalAreaName for readmsg. }
   procedure ForwardMessage(Action: Byte);
   var
-    Area, OriginalArea: Integer;
-    ReservedBeforeAnswer: LongInt;
-    Answer: String;
-    NewMessage: LongInt;
-    Ok, ReservedAfterOK, Selected, ReservedAfterSelected: Boolean;
-    OriginalAreaName: String;
+    Area, OriginalArea: Integer;  { Area and original area for ForwardMessage }
+    ReservedBeforeAnswer: LongInt;  { Reserved storage }
+    Answer: String;  { Answer from msgsubj }
+    NewMessage: LongInt;  { New message for ForwardMessage }
+    Ok, ReservedAfterOK, Selected, ReservedAfterSelected: Boolean;  { Ok, reserved after ok, selected and reserved after selected flag for ForwardMessage }
+    OriginalAreaName: String;  { Original area name for ForwardMessage }
   begin
     OriginalArea := board;
     OriginalAreaName := CurrentMsgArea.Name;
@@ -610,15 +630,16 @@ var
     end;
   end;
 
+  { Mark received and update tostat. }
   procedure MarkReceived;
   type
     PReceiptHeader = ^TReceiptHeader;
     TReceiptHeader = record
-      Prefix: array[0..39] of Byte;
-      Received: LongInt;
+      Prefix: array[0..39] of Byte;  { +0x00 Prefix entries in TReceiptHeader }
+      Received: LongInt;  { Received in TReceiptHeader }
     end;
   var
-    DateReceived: LongInt;
+    DateReceived: LongInt;  { Date received for MarkReceived }
     Ok: Boolean;
   begin
     if toyou and (not (3 in mheader^.Attr)) then

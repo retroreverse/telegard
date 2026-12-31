@@ -8,8 +8,8 @@ interface
 uses Common;
 
 var
-  EditLanguage: LanguageRec;
-  LanguageCount: Integer;
+  EditLanguage: LanguageRec;  { Working LanguageRec record }
+  LanguageCount: Integer;  { Language count in LANGEDIT }
 
 procedure lei(Before, Count: Integer);
 procedure lepi(Source, Before: Integer);
@@ -23,6 +23,7 @@ implementation
 uses
   SYSOP9, Common3, Sysop21;
 
+{ Update EditLanguage.Desc and EditLanguage.CheckMenus during lei. }
 procedure lei(Before, Count: Integer);
 var
   I: Integer;
@@ -49,6 +50,7 @@ begin
   LanguageCount := LanguageCount + Count;
 end;
 
+{ Call OpenFile and syslog from lepi. }
 procedure lepi(Source, Before: Integer);
 var
   I: Integer;
@@ -70,6 +72,7 @@ begin
   Inc(LanguageCount);
 end;
 
+{ Call OpenFile and syslog from led. }
 procedure led(Index: Integer);
 var
   I: Integer;
@@ -101,10 +104,11 @@ begin
   end;
 end;
 
+{ Update Step during lep. }
 procedure lep(Source, Before: Integer);
 var
-  I, Step, Count: Integer;
-  Other: LanguageRec;
+  I, Step, Count: Integer;  { I, step and count for lep }
+  Other: LanguageRec;  { Data read from LangFile }
 begin
   OpenFile(LangFile, 18, SizeOf(LanguageRec));
   Seek(LangFile, Source);
@@ -130,14 +134,15 @@ begin
   Close(LangFile);
 end;
 
+{ Update Key and FileName during lem. }
 procedure lem(Index: Word);
 var
   ReservedA: array[1..128] of Byte; { Original frame slots. }
-  FileName: String;
-  ReservedB: array[1..1028] of Byte;
-  ReservedC: Byte;
-  Key: Char;
-  ReservedD: Byte;
+  FileName: String;  { File name for lem }
+  ReservedB: array[1..1028] of Byte;  { Reserved storage }
+  ReservedC: Byte;  { Reserved storage }
+  Key: Char;  { Key for lem }
+  ReservedD: Byte;  { Reserved storage }
 begin
   Key := ' ';
   OpenFile(LangFile, 64, SizeOf(LanguageRec));
@@ -189,10 +194,11 @@ begin
   until (Key = 'Q') or HangUp;
 end;
 
+{ Update Key and LanguageCount during languageedit. }
 procedure languageedit;
 var
-  Key: Char;
-  Destination, Index: Word;
+  Key: Char;  { Key for languageedit }
+  Destination, Index: Word;  { Destination and index for languageedit }
   Reserved: String; { Original frame slot. }
 begin
   Key := #0;

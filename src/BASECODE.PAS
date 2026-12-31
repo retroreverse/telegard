@@ -1,3 +1,4 @@
+{ Radix conversion and name decoding. }
 unit BaseCode;
 
 {$A+,B+,F+,G-,I-,R-,S-,V-}
@@ -17,9 +18,10 @@ implementation
 uses JAM;
 
 
+{ Convert the value to the requested base and pad on the left with zeroes. }
 function RadixStr(Value: LongInt; Radix: Word; Width: Byte): String;
 var
-  Digits: String;
+  Digits: String;  { Digits for RadixStr }
 begin
   Digits := '';
   repeat
@@ -31,11 +33,12 @@ begin
   RadixStr := Digits
 end;
 
+{ Recover the original name from its encoded characters. }
 function DecodeName(Encoded: String): String;
 var
-  Decoded: String;
-  Key, LengthKey, Count: Byte;
-  Index: Integer;
+  Decoded: String;  { Decoded for DecodeName }
+  Key, LengthKey, Count: Byte;  { Key, length key and count for DecodeName }
+  Index: Integer;  { Index into Encoded }
 begin
   Decoded := '';
   Count := Length(Encoded);
