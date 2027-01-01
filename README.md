@@ -46,6 +46,12 @@ Outputs are written to `BUILD\TELEGARD.EXE` and `BUILD\TELEGARD.OVR` (or pass a 
 
 The original DOS distribution archive (`tg_301.zip`, 557,832 B) is attached to this repository's **GitHub Releases** so you have all default menus, data files, ANSI screens, and documentation needed to run the BBS. Extract `tg_301.zip` into a DOS / DOSBox directory and replace `TELEGARD.EXE` and `TELEGARD.OVR` with the freshly compiled binaries from `BUILD\`.
 
+## Lineage & Source Provenance
+
+- **BBS Lineage:** WWIV / Telegard lineage (`WWIV -> Telegard 2.5 -> Telegard 3.01`)
+- **Surviving Original / Donor Source:** Earlier released Telegard source (`Telegard 2.5`) plus sibling lineage source (`Renegade 1.19`, `Impulse 7.1`, `Illusion 3`)
+- **Original vs. Reconstructed Coverage:** 48 / 72 units (**66.7%**) match surviving earlier Telegard / lineage source; the remaining 24 / 72 units (**33.3%**) were reconstructed directly from the v3.01 binary (see [`docs/LINEAGE_MAP.md`](docs/LINEAGE_MAP.md) for the full unit-by-unit breakdown).
+
 ## Preservation & Rights Disclaimer
 
 I claim **no ownership, copyright, or rights of any kind** over this software or this reconstructed source code. All rights remain with the original author(s) and rights holder(s).
